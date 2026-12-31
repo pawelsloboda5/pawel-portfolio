@@ -340,6 +340,10 @@ details[open] .sign {
 
 /* A colour scheme chosen by the visitor drops shadows and gradients, so edges become borders. */
 @media (forced-colors: active) {
+  .button {
+    border: 2px solid ButtonText;
+  }
+
   .button-quiet {
     box-shadow: none;
     border: 1px solid ButtonText;
@@ -380,6 +384,12 @@ details[open] .sign {
 
   figure {
     break-inside: avoid;
+  }
+
+  /* A heading stays with what it heads. */
+  h2,
+  h3 {
+    break-after: avoid;
   }
 
   /* A closed panel prints open. The script in Base.astro does the same for older browsers. */

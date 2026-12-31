@@ -26,7 +26,8 @@ class AskAssistant extends HTMLElement {
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       const message = input.value.trim();
-      if (!message) return;
+      // A question sent while an answer is on its way stays in the field.
+      if (!message || this.busy) return;
       input.value = '';
       void this.ask(message);
     });
@@ -45,6 +46,8 @@ class AskAssistant extends HTMLElement {
     const log = this.log;
     if (!log) return;
     log.hidden = false;
+    // The conversation scrolls once it is long, so the keyboard has to be able to reach it.
+    log.tabIndex = 0;
 
     const message = document.createElement('div');
     message.className = 'msg';

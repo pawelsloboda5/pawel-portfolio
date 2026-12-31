@@ -617,6 +617,7 @@ CPR Metro teaches CPR and first aid at workplaces around Washington, DC. The sit
 ## Resume page
 
 - Page title: Resume | Pawel Sloboda
+- Description: Resume of Pawel Sloboda, Senior AI Systems Engineer at ChainIT.
 - Heading and role: Pawel Sloboda; Senior AI Systems Engineer
 - Contact line: pawelsloboda5@gmail.com, pawelbuilds.com, the GitHub address, the LinkedIn address. There is no phone number, street address or education.
 - Button: Print or save as PDF
@@ -627,6 +628,7 @@ CPR Metro teaches CPR and first aid at workplaces around Washington, DC. The sit
 
 ## Page not found
 
+- Page title: Page not found | Pawel Sloboda
 - Page not found
 - There’s no page here. The projects are on the home page.
 - Go to the home page

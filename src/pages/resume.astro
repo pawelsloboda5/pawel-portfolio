@@ -180,9 +180,17 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/
     gap: var(--space-4);
   }
 
+  /* On paper a line may be longer: the type is smaller and the sheet is fixed. */
   .body p,
   .body li {
     max-width: 68ch;
+  }
+
+  @media screen {
+    .body p,
+    .body li {
+      max-width: 54ch;
+    }
   }
 
   .entry {

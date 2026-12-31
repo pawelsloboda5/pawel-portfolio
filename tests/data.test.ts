@@ -76,7 +76,10 @@ describe('a number in a sentence has its date in the same paragraph', () => {
     ]),
     ...otherProjects.map((project) => [project.title, project.description] as [string, string]),
     ...profile.bio.map((text, i) => [`About, paragraph ${i + 1}`, text] as [string, string]),
-    ...calls.map((call) => [`hero, ${call.id}`, `${call.question} ${call.head} ${call.body}`] as [string, string])
+    ...calls.map((call) => [`hero, ${call.id}`, `${call.question} ${call.head} ${call.body}`] as [string, string]),
+    // An entry of the hero's panel is headed by the project and the date.
+    ...calls.map((call) => [`hero panel, ${call.id}`, `${call.project}, ${call.date}. ${call.source} ${call.limits}`] as [string, string]),
+    ...Object.entries(shots).map(([name, shot]) => [`caption, ${name}`, shot.caption] as [string, string])
   ];
 
   /** Paragraphs with a digit and no date, each with the reason it is allowed. */

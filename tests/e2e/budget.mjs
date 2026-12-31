@@ -28,6 +28,7 @@ const BUDGET = {
   inp: { limit: 100, unit: 'ms', name: 'Interaction to Next Paint (guessing, revealing, dragging)' },
   cls: { limit: 0.02, unit: '', name: 'Cumulative Layout Shift' },
   redraw: { limit: 8, unit: 'ms', name: 'Field redraw at 1,565 squares, slowest of 60' },
+  redrawShort: { limit: 8, unit: 'ms', name: 'The same on five shorter phones (320 × 568 to 412 × 760), the slowest of them' },
   script: { limit: 12 * 1024, unit: 'bytes', name: 'JavaScript, home page, before the assistant loads' },
   font: { limit: 75 * 1024, unit: 'bytes', name: 'Fonts' },
   total: { limit: 250 * 1024, unit: 'bytes', name: 'Home page, first load, before lazy images' }
@@ -40,6 +41,53 @@ const median = (values) => {
 
 const browser = await chromium.launch({ channel: 'chrome' });
 const samples = [];
+const extraHTTPHeaders = header ? { [header.split(':')[0]]: header.split(':').slice(1).join(':') } : undefined;
+
+/** One redraw per slider step, timed inside the page. Returns the slowest of 60. */
+const sixtySteps = (top) => {
+  const slider = document.querySelector('#call-guess');
+  let slowest = 0;
+  for (let step = 0; step < 60; step += 1) {
+    slider.value = String(Math.round((top * (step + 1)) / 61));
+    const began = performance.now();
+    slider.dispatchEvent(new Event('input', { bubbles: true }));
+    slowest = Math.max(slowest, performance.now() - began);
+  }
+  return slowest;
+};
+
+/**
+ * On a shorter screen the field is lower and its squares sit closer together, which is
+ * where a repaint is hardest to keep small. Reduced motion only shortens the way to the
+ * third question; the slider steps are the same.
+ */
+const SHORT = [
+  [320, 568, 2],
+  [360, 740, 3],
+  [375, 667, 2],
+  [412, 760, 2.625],
+  [390, 664, 3]
+];
+async function shortScreens() {
+  let slowest = 0;
+  for (const [width, height, deviceScaleFactor] of SHORT) {
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor, isMobile: true, hasTouch: true, reducedMotion: 'reduce', extraHTTPHeaders });
+    const page = await context.newPage();
+    const cdp = await context.newCDPSession(page);
+    await page.goto(`${base}/`, { waitUntil: 'load' });
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    const act = page.locator('call-it .act');
+    for (let press = 0; press < 4; press += 1) {
+      await act.tap();
+      await page.waitForTimeout(900);
+    }
+    const max = Number(await page.locator('#call-guess').getAttribute('max'));
+    if (max < 1000) throw new Error(`At ${width} × ${height} the third question was not reached: the slider runs to ${max}.`);
+    slowest = Math.max(slowest, await page.evaluate(sixtySteps, max));
+    await context.close();
+  }
+  return slowest;
+}
 
 for (let run = 0; run < runs; run += 1) {
   const context = await browser.newContext({
@@ -47,7 +95,7 @@ for (let run = 0; run < runs; run += 1) {
     deviceScaleFactor: 3,
     isMobile: true,
     hasTouch: true,
-    extraHTTPHeaders: header ? { [header.split(':')[0]]: header.split(':').slice(1).join(':') } : undefined
+    extraHTTPHeaders
   });
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
@@ -116,17 +164,7 @@ for (let run = 0; run < runs; run += 1) {
       await range.focus();
       for (let press = 0; press < 12; press += 1) await page.keyboard.press('ArrowLeft');
       // One redraw per slider step, timed inside the page, with the CPU still slowed.
-      redraw = await page.evaluate((top) => {
-        const slider = document.querySelector('#call-guess');
-        let slowest = 0;
-        for (let step = 0; step < 60; step += 1) {
-          slider.value = String(Math.round((top * (step + 1)) / 61));
-          const began = performance.now();
-          slider.dispatchEvent(new Event('input', { bubbles: true }));
-          slowest = Math.max(slowest, performance.now() - began);
-        }
-        return slowest;
-      }, max);
+      redraw = await page.evaluate(sixtySteps, max);
     } else {
       await range.focus();
       await page.keyboard.press('ArrowRight');
@@ -151,6 +189,7 @@ for (let run = 0; run < runs; run += 1) {
     inp: vitals.events.length ? Math.max(...vitals.events) : 0,
     interactions: vitals.events.length,
     redraw,
+    redrawShort: await shortScreens(),
     lcpElement,
     shifts: vitals.shifts,
     script: firstLoad.script + inlineBytes,

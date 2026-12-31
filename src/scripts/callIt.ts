@@ -29,6 +29,9 @@ interface Geometry {
   cols: number;
   /** Side of one square. */
   side: number;
+  /** Canvas pixels to one CSS pixel. */
+  ratio: number;
+  rows: number;
 }
 
 const FALL_MS = 900;
@@ -47,6 +50,10 @@ class CallIt extends HTMLElement {
   private falling = false;
   private frame = 0;
   private hold = 0;
+  /** When the button was last pressed. */
+  private pressedAt = -HOLD_MS;
+  /** The square a press on the field began on. */
+  private began = 0;
   /** How many squares the field shows as the guess, or -1 when it has to be drawn whole. */
   private painted = -1;
   private geo!: Geometry;
@@ -54,6 +61,8 @@ class CallIt extends HTMLElement {
 
   private canvas!: HTMLCanvasElement;
   private pen!: CanvasRenderingContext2D;
+  /** Every square at rest, drawn once for each size of the field and copied in from then on. */
+  private rest = document.createElement('canvas');
   private range!: HTMLInputElement;
   private output!: HTMLElement;
   private chip!: HTMLElement;
@@ -94,13 +103,20 @@ class CallIt extends HTMLElement {
     };
 
     this.range.addEventListener('input', () => this.sync());
-    this.act.addEventListener('click', () => this.press());
+    this.act.addEventListener('click', (event) => this.press(event));
     // The field is a control too: press or drag anywhere on it.
     canvas.addEventListener('pointerdown', (event) => this.pick(event, true));
     canvas.addEventListener('pointermove', (event) => {
       if (event.buttons) this.pick(event, false);
     });
     new ResizeObserver(() => this.redraw()).observe(canvas);
+    // When the answer goes, what is below moves up under the pointer. The second half of
+    // a double press must not open the panel there or take focus from the slider.
+    for (const type of ['mousedown', 'click'] as const) {
+      this.addEventListener(type, (event) => {
+        if (event.detail > 1 && performance.now() - this.pressedAt < HOLD_MS) event.preventDefault();
+      });
+    }
 
     this.load(0);
   }
@@ -130,7 +146,19 @@ class CallIt extends HTMLElement {
     this.canvas.height = Math.round(height * ratio);
     this.pen.setTransform(ratio, 0, 0, ratio, 0, 0);
     const top = rows === 1 ? (height - dy) / 2 : 0;
-    this.geo = { width, height, dx, dy, top, cols, side: Math.max(2, Math.min(dx, dy) * 0.7) };
+    const side = Math.max(2, Math.min(dx, dy) * 0.7);
+    this.geo = { width, height, dx, dy, top, cols, rows, ratio, side };
+
+    this.rest.width = this.canvas.width;
+    this.rest.height = this.canvas.height;
+    const under = this.rest.getContext('2d');
+    if (!under) return;
+    under.setTransform(ratio, 0, 0, ratio, 0, 0);
+    under.fillStyle = this.colour.rest;
+    for (let n = 0; n < max; n++) {
+      const [x, y] = this.spot(n);
+      under.fillRect(x, y, side, side);
+    }
   }
 
   private spot(n: number): [number, number] {
@@ -154,11 +182,9 @@ class CallIt extends HTMLElement {
 
     pen.clearRect(0, 0, width, height);
     pen.globalAlpha = this.shown ? 0.5 : 1;
-    pen.fillStyle = this.colour.rest;
-    for (let n = 0; n < max; n++) {
-      const [x, y] = this.spot(n);
-      pen.fillRect(x, y, side, side);
-    }
+    pen.setTransform(1, 0, 0, 1, 0, 0);
+    pen.drawImage(this.rest, 0, 0);
+    pen.setTransform(this.geo.ratio, 0, 0, this.geo.ratio, 0, 0);
     pen.globalAlpha = 1;
     if (tiny) return this.frameOne();
 
@@ -200,28 +226,37 @@ class CallIt extends HTMLElement {
   /**
    * Draws the guess. A drag asks for this on every step, so when the field already shows
    * a guess only the squares between the two are painted. The result is the same picture
-   * a whole draw gives: a square that leaves the guess is cleared to its cell first.
+   * a whole draw gives: a square that leaves the guess is first cleared, on whole canvas
+   * pixels so that no soft edge is left behind. That needs a pixel between two squares.
    */
   private paint(value: number) {
     const from = this.painted;
     const geo = this.geo;
-    const room = geo ? (Math.min(geo.dx, geo.dy) - geo.side) / 2 : 0;
-    const whole = this.call.max + value;
+    const pen = this.pen;
+    const between = geo ? (Math.min(geo.dx, geo.dy) - geo.side) * geo.ratio : 0;
+    // A whole draw copies the squares at rest in one go and then paints the guess.
+    const whole = value + 1;
     const cost = value >= from ? value - from : (from - value) * 2;
-    if (from < 0 || this.shown || room < 1 || cost >= whole) {
+    if (from < 0 || this.shown || between < 1 || cost >= whole) {
       this.draw(value, this.colour.guess);
     } else if (value > from) {
-      this.pen.fillStyle = this.colour.guess;
+      pen.fillStyle = this.colour.guess;
       for (let n = from; n < value; n++) {
         const [x, y] = this.spot(n);
-        this.pen.fillRect(x, y, geo.side, geo.side);
+        pen.fillRect(x, y, geo.side, geo.side);
       }
     } else {
-      this.pen.fillStyle = this.colour.rest;
+      const { ratio, side } = geo;
+      const pad = between >= 3 ? 1 : 0;
+      pen.fillStyle = this.colour.rest;
       for (let n = value; n < from; n++) {
         const [x, y] = this.spot(n);
-        this.pen.clearRect((n % geo.cols) * geo.dx, geo.top + Math.floor(n / geo.cols) * geo.dy, geo.dx, geo.dy);
-        this.pen.fillRect(x, y, geo.side, geo.side);
+        const left = Math.floor(x * ratio) - pad;
+        const top = Math.floor(y * ratio) - pad;
+        pen.setTransform(1, 0, 0, 1, 0, 0);
+        pen.clearRect(left, top, Math.ceil((x + side) * ratio) + pad - left, Math.ceil((y + side) * ratio) + pad - top);
+        pen.setTransform(ratio, 0, 0, ratio, 0, 0);
+        pen.fillRect(x, y, side, side);
       }
     }
     this.painted = geo && !this.shown ? value : -1;
@@ -264,9 +299,12 @@ class CallIt extends HTMLElement {
     this.sync();
   }
 
-  private press() {
+  private press(event: MouseEvent) {
     // A second press just after the first must not skip the answer.
     if (this.busy) return;
+    // Nor may the second half of a double press on "Call another one" show the next answer.
+    if (event.detail > 1 && performance.now() - this.pressedAt < HOLD_MS) return;
+    this.pressedAt = performance.now();
     if (!this.shown) return this.reveal();
     this.load((this.at + 1) % this.calls.length);
     this.range.focus();
@@ -323,17 +361,21 @@ class CallIt extends HTMLElement {
   }
 
   /**
-   * Sets the guess to the square under the pointer. A press on the last square of the
-   * guess takes it away, which is the only way the field can say "none".
+   * Sets the guess to the square under the pointer. A press on the first square, when it
+   * is the only one lit, takes it away: the only way the field can say "none".
    */
   private pick(event: PointerEvent, press: boolean) {
     if (this.shown || !this.geo) return;
     const { max } = this.call;
+    const { cols, rows, dx, dy, top } = this.geo;
     const box = this.canvas.getBoundingClientRect();
-    const col = Math.min(this.geo.cols - 1, Math.max(0, Math.floor((event.clientX - box.left) / this.geo.dx)));
-    const row = Math.max(0, Math.floor((event.clientY - box.top - this.geo.top) / this.geo.dy));
-    const upTo = Math.max(1, Math.min(max, row * this.geo.cols + col + 1));
-    this.range.value = String(press && upTo === Number(this.range.value) ? upTo - 1 : upTo);
+    const col = Math.min(cols - 1, Math.max(0, Math.floor((event.clientX - box.left) / dx)));
+    const row = Math.min(rows - 1, Math.max(0, Math.floor((event.clientY - box.top - top) / dy)));
+    const upTo = Math.max(1, Math.min(max, row * cols + col + 1));
+    // A finger that shifts within the square it pressed has not started a drag.
+    if (!press && upTo === this.began) return;
+    this.began = press ? upTo : 0;
+    this.range.value = String(press && upTo === 1 && this.range.value === '1' ? 0 : upTo);
     this.sync();
   }
 }

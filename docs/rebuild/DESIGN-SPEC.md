@@ -149,8 +149,8 @@ On desktop the headline and the line about Pawel take the left column; everythin
 | State | What shows |
 |---|---|
 | Asking | Field filled with yellow up to the guess. Number, "your guess" on yellow, slider, "Show the result" |
-| Dragging | Field, number and slider move together. The field accepts a press or drag as well. A press on the last square of the guess takes it away, which is how the field says “none” |
-| Revealing | Yellow squares past the real value fall off the field, last ones first, in 900 ms. The button has `aria-disabled` and ignores presses, so a double-click can't skip the answer and keyboard focus stays put. It stays off for at least 600 ms after every press, also when nothing falls |
+| Dragging | Field, number and slider move together. The field accepts a press or drag as well. A press on the first square, when it is the only one lit, takes it away, which is how the field says “none”. A finger that shifts inside the square it pressed has not started a drag |
+| Revealing | Yellow squares past the real value fall off the field, last ones first, in 900 ms. The button has `aria-disabled` and ignores presses, so a double-click can't skip the answer and keyboard focus stays put. It stays off for at least 600 ms after every press, also when nothing falls. The second half of a double press on “Call another one” is ignored too, by the button and by the panel that moves up under the pointer |
 | Shown | Field in cobalt at the real value. "measured" on cobalt. The slider's place is taken by the verdict: one Besley line, then what it means and what the visitor said. The button reads "Call another one". The verdict's height is reserved at the press, from a hidden copy of the same text, so nothing below it moves when the words arrive 900 ms later |
 | Shown, tiny value | If the real value is under 2% of the total, every guessed square falls, and then one square is framed in cobalt in the middle of the field. No cobalt shows during the fall, so the square does not jump. A note in the code says its position means nothing |
 | Next question | Focus moves to the slider, whose label is the new question |
@@ -216,7 +216,7 @@ Phone order. Desktop uses the same 5fr and 7fr grid.
 
 1. **Question** as h1, then a state line: name, state in words, date of the latest number.
 2. **What it is**: the description from `COPY.md`, then the project's one figure with its date, then a list of facts where there are any.
-3. **Evidence**, on the sheet colour: one or two blocks, chosen from the table below, closed by the `Measured` panel when the page reports a test: Kinetomo, agentic-swarm, the back-tester and CPR Metro. A count, such as SecuSpark's questions or the tool servers' rules, is not a test. It carries its date and where it comes from in its own sentence, and gets no panel, because the only things to put in one would be claims with no source.
+3. **Evidence**, on the sheet colour: one or two blocks, chosen from the table below, closed by the `Measured` panel when the page reports a test: Kinetomo, agentic-swarm, the back-tester and CPR Metro. A count, such as SecuSpark's questions or the tool servers' rules, is not a test. It carries its date in its own sentence, and gets no panel, because the only things to put in one would be claims with no source.
 4. **What went wrong**: heading and text. The public copy has this for ChainIT, SecuSpark, Kinetomo, agentic-swarm and the back-tester. The section is left out for the tool servers, FieldLiaison and CPR Metro until Pawel supplies something. Do not invent one.
 5. **Built with** as one sentence, then links: site, code.
 6. **Next question**: the next entry in the order of `src/data/work.ts`, which is ChainIT, Kinetomo, then the six rows of the home list. The last page links back to the first. Under the question come the name, the state and the date of its numbers, as in the home rows.
@@ -278,7 +278,8 @@ The first draft of this spec retired the chatbot. **Pawel's answer:** keep it. I
 - Four starter buttons, a text field with a visible label, a “Send” button, and the conversation above the field in a polite live region.
 - It is a custom element in TypeScript. Its script loads when the section comes near the screen, so the rest of the page does not pay for it.
 - Without JavaScript, and on paper, the section shows the four starter questions with their written answers.
-- When the server does not answer, a starter question gets that same written answer, marked as coming from the notes. Any other question gets one line with the email address. While an answer is on its way the starter buttons and “Send” are dimmed and do nothing.
+- When the server does not answer, a starter question gets that same written answer, marked as coming from the notes. Any other question gets one line with the email address. While an answer is on its way the starter buttons and “Send” are dimmed and do nothing, and a question typed in the meantime stays in the field.
+- The conversation scrolls once it is long. From its first line it can be reached and scrolled by keyboard.
 - It uses no yellow and no cobalt, apart from the focus ring.
 
 The server route has these limits:
@@ -308,7 +309,7 @@ It should earn a score: a fixed set of at least 50 questions, answers graded, th
 | JavaScript, home page | 12 KB compressed |
 | Fonts | 75 KB, two files |
 | Home page, first load | 250 KB before lazy images |
-| Field redraw at 1,565 squares | under 8 ms a frame on a mid-range phone. A drag paints only the squares that changed; the field is drawn whole on first paint, on a change of size and during the reveal |
+| Field redraw at 1,565 squares | under 8 ms a frame on a mid-range phone. A drag paints only the squares that changed, on phones from 320 × 568 up; the field is drawn whole on first paint, on a change of size and during the reveal |
 
 Core Web Vitals call 2.5 s, 200 ms and 0.1 good. These budgets are tighter because the page is mostly text.
 
@@ -321,7 +322,7 @@ Core Web Vitals call 2.5 s, 200 ms and 0.1 good. These budgets are tighter becau
 5. With reduced motion on, no animation runs.
 6. Contrast test green; axe finds nothing serious.
 7. Yellow and cobalt appear only where rule 1 allows. Search the CSS.
-8. Every number on the page has a date in the same sentence, caption or panel. `tests/data.test.ts` holds every paragraph in `src/data/` to this and names its one exception: the two certificate names in About, which have no date on record. Three counts that are written as words have none either and are listed in the pull request: the Kongregate plays, the two certificates and the two other people on Seekle.
+8. Every number on the page has a date in the same sentence, caption or panel. `tests/data.test.ts` holds the paragraphs of the projects, the jobs, About, the three questions, the hero's panel and the captions to this, by paragraph and by digit, and names its one exception: the two certificate names in About, which have no date on record. What it cannot see is listed in the pull request: counts written as words (the Kongregate plays, the two certificates, the two other people on Seekle), the assistant's count of the smaller projects, which is a count of the page itself, and a job's figures, which are dated by the job's own date line.
 9. Budgets met on the Vercel preview, with the median of five runs.
 10. `npm run build` and `npm run check:copy` pass, and all links return the right page, not only a 200.
 

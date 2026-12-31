@@ -268,4 +268,17 @@ const show = (n: number, unit: string) => n.toLocaleString('en-US') + unit;
       margin-top: 0;
     }
   }
+
+  /* A colour scheme chosen by the visitor drops the track's colours, so it gets an edge and a fill of its own. */
+  @media (forced-colors: active) {
+    input[type='range']::-webkit-slider-runnable-track {
+      forced-color-adjust: none;
+      background: linear-gradient(90deg, CanvasText var(--at, 50%), Canvas var(--at, 50%));
+      outline: 1px solid CanvasText;
+    }
+
+    input[type='range']::-moz-range-track {
+      border: 1px solid CanvasText;
+    }
+  }
 </style>

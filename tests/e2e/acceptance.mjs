@@ -476,6 +476,17 @@ for (const [width, height] of SCREENS) {
     await context.close();
   }
   record(4, 'printed, the three answers show without the game, panels are open, and no control prints', problems, `print styles on ${sheets} pages`);
+
+  // The resume is made to be printed, so its length on paper is part of the design.
+  const long = [];
+  for (const format of ['Letter', 'A4']) {
+    const { context, page } = await open('/resume', { width: 1024, height: 768 });
+    const pdf = await page.pdf({ format });
+    const count = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+    if (count !== 2) long.push(`the resume prints on ${count} sheets of ${format}, not 2`);
+    await context.close();
+  }
+  record(4, 'the resume prints on two sheets', long, 'Letter and A4');
 }
 
 /* ---------- 4. script off ---------- */
@@ -654,6 +665,34 @@ for (const [width, height] of SCREENS) {
   record(3, 'two quick presses never skip an answer, also when no square falls', problems, `${presses} double presses, by key and by pointer, with and without reduced motion`);
 }
 
+/* ---------- a double press on "Call another one" ---------- */
+
+{
+  const problems = [];
+  const widths = [320, 390, 430, 768, 1024, 1440];
+  for (const width of widths) {
+    const { context, page } = await open('/', { width, height: 844 });
+    await page.locator('call-it .act').click();
+    await page.waitForTimeout(REVEAL_MS);
+    await page.locator('call-it .act').dblclick();
+    await page.waitForTimeout(100);
+    const state = await page.evaluate(() => ({
+      open: document.querySelector('call-it details').open,
+      focus: document.activeElement?.id || document.activeElement?.tagName,
+      chip: document.querySelector('call-it [data-chip]').textContent.trim()
+    }));
+    if (state.open) problems.push(`at ${width} px a double press on “Call another one” opened the panel under it`);
+    if (state.chip !== 'your guess') problems.push(`at ${width} px a double press on “Call another one” did not leave the second question asking`);
+    if (state.focus !== 'call-guess') problems.push(`at ${width} px focus is on ${state.focus} after the double press, not the slider`);
+    // The panel still opens when it is pressed on purpose.
+    await page.waitForTimeout(HOLD_MS + 150);
+    await page.locator('call-it details summary').click();
+    if (!(await page.evaluate(() => document.querySelector('call-it details').open))) problems.push(`at ${width} px the panel does not open when pressed`);
+    await context.close();
+  }
+  record(3, 'a double press on “Call another one” lands on the next question and opens nothing', problems, `${widths.length} widths`);
+}
+
 /* ---------- the field can say "none", and the tiny answer does not jump ---------- */
 
 {
@@ -668,9 +707,22 @@ for (const [width, height] of SCREENS) {
   const firstSquare = [box.x + box.width / 6, box.y + box.height / 2];
   await page.mouse.click(...firstSquare);
   const one = await page.evaluate(heroState);
-  await page.mouse.click(...firstSquare);
+  // The second press shifts by a pixel before it lifts, as a finger does.
+  await page.mouse.move(...firstSquare);
+  await page.mouse.down();
+  await page.mouse.move(firstSquare[0] + 1, firstSquare[1] + 1);
+  await page.mouse.up();
   const none = await page.evaluate(heroState);
   if (one.value !== 1 || none.value !== 0) problems.push(`pressing the first square twice gave ${one.value} then ${none.value}, not 1 then 0`);
+  // Below the single row is still the square in that column, and a press on the last lit square leaves it lit.
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height - 2);
+  const below = await page.evaluate(heroState);
+  if (below.value !== 2) problems.push(`a press under the middle square of three gave ${below.value}, not 2`);
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  const again = await page.evaluate(heroState);
+  if (again.value !== 2) problems.push(`a second press on the last lit square changed the guess to ${again.value}`);
+  await page.mouse.click(...firstSquare);
+  await page.mouse.click(...firstSquare);
   if (none.valueText !== '0 of 3') problems.push(`the slider says “${none.valueText}” for none`);
 
   // Third question: one square in 1,565. While the guesses fall, no cobalt square sits in the corner.
@@ -718,7 +770,14 @@ for (const [width, height] of SCREENS) {
     { width: 390, height: 844, deviceScaleFactor: 3 },
     { width: 390, height: 844, deviceScaleFactor: 1 },
     { width: 1024, height: 768, deviceScaleFactor: 1.5 },
-    { width: 1440, height: 900, deviceScaleFactor: 1 }
+    { width: 1440, height: 900, deviceScaleFactor: 1 },
+    // Shorter phones, where the squares sit closest together.
+    { width: 320, height: 568, deviceScaleFactor: 1 },
+    { width: 320, height: 568, deviceScaleFactor: 2 },
+    { width: 360, height: 740, deviceScaleFactor: 3 },
+    { width: 375, height: 667, deviceScaleFactor: 2 },
+    { width: 412, height: 760, deviceScaleFactor: 2.625 },
+    { width: 390, height: 664, deviceScaleFactor: 3 }
   ];
   let compared = 0;
   for (const { width, height, deviceScaleFactor } of screens) {
@@ -746,13 +805,20 @@ for (const [width, height] of SCREENS) {
           return fills;
         };
         for (const part of [0.9, 0.2, 0.55, 0, 1, 0.37, 0.62]) move(Math.round(max * part));
+        // Then forty moves of every size, the same ones each run.
+        let seed = 7;
+        for (let turn = 0; turn < 40; turn += 1) {
+          seed = (seed * 1103515245 + 12345) % 2147483648;
+          move(seed % (max + 1));
+        }
         const at = Number(slider.value);
         const out = { max, up: move(at + 1), down: move(at), far: move(max) + move(0) };
         move(Math.round(max * 0.43));
         pen.fillRect = fill;
         return out;
       });
-      if (steps.up !== 1 || steps.down !== 1) problems.push(`${where}, question ${question + 1}: one step paints ${steps.up} squares going up and ${steps.down} going down, not 1`);
+      // One square, or none when the field is copied in whole with nothing lit.
+      if (steps.up > 1 || steps.down > 1) problems.push(`${where}, question ${question + 1}: one step paints ${steps.up} squares going up and ${steps.down} going down, not 1`);
       const picture = () => page.evaluate(() => document.querySelector('call-it canvas').toDataURL());
       const dragged = await picture();
       // A change of width and back makes the field draw itself whole at the same size.
@@ -770,7 +836,7 @@ for (const [width, height] of SCREENS) {
     }
     await context.close();
   }
-  record(9, 'a drag paints only the squares that changed, and the field matches a whole draw', problems, `${compared} fields: three questions at four screen sizes and pixel ratios`);
+  record(9, 'a drag paints only the squares that changed, and the field matches a whole draw', problems, `${compared} fields: three questions at ${screens.length} screen sizes and pixel ratios`);
 }
 
 /* ---------- 3. the two demos keep keyboard focus ---------- */
@@ -960,9 +1026,21 @@ for (const [width, height] of SCREENS) {
     });
     checked += 1;
     for (const text of cut) problems.push(`${path}: ${text}`);
+    const clash = await page.evaluate(() => {
+      const labels = [...document.querySelectorAll('.drawing .label')].map((el) => ({ text: el.textContent.trim(), box: el.getBoundingClientRect() }));
+      const out = [];
+      for (let a = 0; a < labels.length; a += 1) {
+        for (let b = a + 1; b < labels.length; b += 1) {
+          const [one, two] = [labels[a].box, labels[b].box];
+          if (one.left < two.right && two.left < one.right && one.top < two.bottom && two.top < one.bottom) out.push(`“${labels[a].text}” runs into “${labels[b].text}”`);
+        }
+      }
+      return out;
+    });
+    for (const text of clash) problems.push(`${path}: ${text}`);
     await context.close();
   }
-  record(1, 'at 390 px with text at 200%, no words are cut off at the edge of the screen', problems, `${checked} pages`);
+  record(1, 'at 390 px with text at 200%, no words are cut off at the edge of the screen and the drawing’s labels stay apart', problems, `${checked} pages`);
 }
 
 /* ---------- the assistant when its server is away ---------- */
@@ -989,6 +1067,12 @@ for (const [width, height] of SCREENS) {
   }));
   if (waiting.asked !== 1) problems.push(`a second starter pressed while waiting was taken as a question (${waiting.asked} asked)`);
   if (!waiting.dimmed) problems.push('while waiting, the starters and “Send” do not say they are off');
+  // A question typed and sent while waiting is not thrown away.
+  await page.locator('ask-assistant input').fill('Where have you worked?');
+  await page.locator('ask-assistant input').press('Enter');
+  const kept = await page.locator('ask-assistant input').inputValue();
+  if (kept !== 'Where have you worked?') problems.push(`a question sent while waiting was emptied from the field (“${kept}” left)`);
+  await page.locator('ask-assistant input').fill('');
   release();
   await page.waitForFunction(() => {
     const last = [...document.querySelectorAll('ask-assistant .log .msg')].at(-1);
@@ -1003,6 +1087,33 @@ for (const [width, height] of SCREENS) {
   if (answer.live) problems.push('after the answer, a control still says it is off');
   record(3, 'a starter question is answered even when the server is away, and a second press while waiting does nothing', problems, answer.note ? `answered from the notes: “${answer.note}”` : 'answered by the server');
   await context.close();
+
+  // A long answer makes the conversation scroll. It has to be reachable by keyboard, and axe is run on that state.
+  const after = [];
+  let runs = 0;
+  for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
+    const small = await open('/', { width, height });
+    await small.page.locator('#assistant').scrollIntoViewIfNeeded();
+    await small.page.waitForFunction(() => customElements.get('ask-assistant'));
+    const count = await small.page.locator('ask-assistant [data-prompt]').count();
+    for (let n = 0; n < count; n += 1) {
+      await small.page.locator('ask-assistant [data-prompt]').nth(n).click();
+      await small.page.waitForFunction(() => !document.querySelector('ask-assistant [aria-disabled]'));
+    }
+    const log = await small.page.evaluate(() => {
+      const el = document.querySelector('ask-assistant .log');
+      return { scrolls: el.scrollHeight > el.clientHeight + 1, tabIndex: el.tabIndex, name: el.getAttribute('aria-label') };
+    });
+    if (log.scrolls && log.tabIndex !== 0) after.push(`at ${width} px the conversation scrolls and the keyboard cannot reach it`);
+    if (!log.name) after.push(`at ${width} px the conversation has no name`);
+    const found = await new AxeBuilder({ page: small.page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
+    runs += 1;
+    for (const violation of found.violations) {
+      if (violation.impact === 'serious' || violation.impact === 'critical') after.push(`at ${width} px, after ${count} answers: ${violation.impact} ${violation.id}, e.g. ${violation.nodes[0].target.join(' ')}`);
+    }
+    await small.context.close();
+  }
+  record(6, 'axe finds nothing serious after the assistant has answered, and the conversation can be reached by keyboard', after, `${runs} widths, every starter question asked`);
 }
 
 /* ---------- 10. links ---------- */
