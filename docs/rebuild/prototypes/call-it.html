@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Call it: prototype for pawelbuilds.com</title>
+<style>
+@font-face{font-family:Besley;src:url(assets/fonts/besley-latin-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:Atkinson;src:url(assets/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2) format("woff2");font-weight:200 800;font-display:swap}
+/* Two colours carry meaning everywhere: yellow is a guess, cobalt is a measurement. Neither is used for anything else. */
+:root{--page:#d9e6ee;--sheet:#eef4f8;--ink:#0f1d29;--soft:#41525f;--rest:#a9bcc8;--guess:#ffc61a;--measured:#1a3ecf;--line:#0f1d2933}
+*{box-sizing:border-box;margin:0}
+html{background:var(--page);color:var(--ink);font:400 1.0625rem/1.5 Atkinson,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+h1,h2,h3{font-family:Besley,Georgia,serif;font-weight:640;letter-spacing:-.018em;line-height:1.08;text-wrap:balance}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:3px}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--measured);outline-offset:3px}
+.wrap{width:min(100% - 40px,1240px);margin-inline:auto}
+header .wrap{display:flex;align-items:center;gap:20px;height:56px}
+header strong{margin-right:auto;font-weight:700}
+header strong{white-space:nowrap}
+header a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
+
+.call{padding-block:12px 28px}
+h1{font-size:clamp(1.85rem,1.1rem + 3.15vw,3.9rem)}
+.who{margin-top:10px;color:var(--soft);max-width:44ch}
+.game{margin-top:18px}
+.question{font-weight:600;line-height:1.35;max-width:46ch;min-height:4em}
+.field{display:block;width:100%;margin-top:12px;touch-action:none;cursor:ew-resize}
+.readout{display:flex;align-items:baseline;gap:10px;min-height:56px;margin-top:4px}
+.readout output{font:700 2.75rem/1.1 Besley,serif;letter-spacing:-.03em}
+.readout .chip{padding:1px 8px;font-weight:650}
+.chip.g{background:var(--guess)}
+.chip.m{background:var(--measured);color:#fff}
+input[type=range]{appearance:none;width:100%;height:48px;background:none;margin:0;cursor:grab;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:linear-gradient(90deg,var(--guess) var(--at,50%),var(--rest) var(--at,50%))}
+input[type=range]::-moz-range-track{height:6px;background:var(--rest)}
+input[type=range]::-moz-range-progress{height:6px;background:var(--guess)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:28px;height:48px;margin-top:-21px;background:var(--guess);border:2px solid var(--ink)}
+input[type=range]::-moz-range-thumb{width:24px;height:44px;background:var(--guess);border:2px solid var(--ink);border-radius:0}
+input[type=range]:disabled{opacity:.45;cursor:default}
+.act{min-height:52px;width:100%;margin-top:10px;padding:0 24px;border:0;background:var(--ink);color:#fff;font-weight:650;cursor:pointer}
+@media (hover:hover){.act:hover{background:#2b4256}}
+.act:active{transform:translateY(2px)}
+.act[aria-disabled=true]{opacity:.45;cursor:default}
+html:not(.js) :is(.field,.readout,.controls){display:none}
+.verdict{max-width:52ch;min-height:48px}
+.verdict b{font:650 1.35rem/1.25 Besley,serif;display:block;margin-bottom:6px}
+[hidden]{display:none!important}
+
+.project{background:var(--sheet);padding-block:56px 64px}
+.project h2{font-size:clamp(1.75rem,1.2rem + 2.4vw,3.1rem);max-width:18ch}
+.state{margin-top:12px;color:var(--soft)}
+.project .lead{margin-top:18px;max-width:58ch}
+.shot{margin-top:28px}
+.shot img{display:block;width:100%;height:auto}
+figcaption{margin-top:8px;font-size:.9375rem;color:var(--soft);max-width:60ch}
+.runs{margin-top:36px}
+.run{padding-block:16px;border-top:1px solid var(--line)}
+.run h3{font:650 1.0625rem/1.4 Atkinson,sans-serif;letter-spacing:0}
+.bar{display:grid;grid-template-columns:6.4em 1fr 4.6em;align-items:center;gap:10px;margin-top:8px}
+.bar i{display:flex;align-items:center;height:26px;width:var(--w);min-width:3px;background:var(--rest)}
+.bar.k i{background:var(--measured)}
+.bar span{white-space:nowrap;font-variant-numeric:tabular-nums}
+.run p{margin-top:8px;color:var(--soft);font-size:.9375rem}
+details{margin-top:4px;border-block:1px solid var(--line)}
+summary{display:flex;align-items:center;min-height:56px;font-weight:650;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-left:auto;font:400 1.75rem/1 Besley,serif}
+details[open] summary::after{content:"\2212"}
+details dl{padding-bottom:20px;display:grid;gap:12px}
+dt{font-weight:650}
+dd{margin:0;color:var(--soft);max-width:56ch}
+
+.more{padding-block:56px 72px}
+.more h2{font-size:clamp(1.5rem,1.2rem + 1.4vw,2.25rem);margin-bottom:18px}
+.more a{display:grid;gap:2px;padding-block:14px;min-height:64px;border-top:1px solid var(--line);text-decoration:none}
+.more a:hover span{text-decoration:underline;text-decoration-thickness:3px}
+.more a span{font:600 1.2rem/1.3 Besley,serif}
+.more a small{font-size:1rem;color:var(--soft)}
+
+@media (max-width:359px){.bar{grid-template-columns:5.4em 1fr 4.4em;gap:6px;font-size:1rem}header .wrap{gap:10px}}
+@media (min-width:900px){
+  html{font-size:112.5%}
+  .call{padding-block:36px 56px}
+  .call .wrap{display:grid;grid-template-columns:5fr 7fr;column-gap:72px;align-items:start}
+  .who{margin-top:20px}
+  .game{margin-top:0}
+  .question{min-height:2.8em}
+  .act{width:auto;min-width:240px}
+  .controls{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+  .act{margin-top:0}
+  .project .wrap{display:grid;grid-template-columns:5fr 7fr;column-gap:72px}
+  .project h2,.state,.project .lead{grid-column:1}
+  .intro{grid-column:1}
+  .shot{grid-column:2;grid-row:1;margin-top:0}
+  .runs{grid-column:1/-1;margin-top:56px}
+  details dl{grid-template-columns:repeat(3,1fr);gap:40px}
+  .more a{grid-template-columns:7fr 5fr;align-items:center}
+}
+@media (min-width:1200px){
+  .runs{display:grid;grid-template-columns:repeat(3,1fr);gap:0 40px}
+  .runs details{grid-column:1/-1;margin-top:20px}
+}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+<header><div class="wrap"><strong>Pawel Sloboda</strong><a href="#work">Work</a><a href="#more">Results</a><a href="mailto:pawelsloboda5@gmail.com">Email</a></div></header>
+
+<main>
+<section class="call" aria-labelledby="t">
+  <div class="wrap">
+    <div>
+      <h1 id="t">I build AI systems, then I measure whether they work.</h1>
+      <p class="who">I’m a Senior AI Systems Engineer at ChainIT. Before you read my results, call one.</p>
+    </div>
+    <div class="game">
+      <p class="question" id="q">In 2025 my hackathon team built a phishing filter in 22 hours. We saved one test of its rules, on 1,565 phishing emails. How many did they catch?</p>
+      <canvas class="field" id="field" aria-hidden="true"></canvas>
+      <div class="readout"><output id="num" for="guess">780</output><span class="chip g" id="tag">your guess</span></div>
+      <div class="controls">
+        <input type="range" id="guess" min="0" max="1565" value="780" aria-labelledby="q">
+        <div class="verdict" id="verdict" aria-live="polite" hidden></div>
+        <button class="act" id="act">Show the result</button>
+      </div>
+      <noscript><p class="verdict"><b>They caught 1.</b>They marked 71 more for review and passed the rest. We never scored the AI step.</p></noscript>
+    </div>
+  </div>
+</section>
+
+<section class="project" id="work">
+  <div class="wrap">
+    <div class="intro">
+      <h2>Can an AI edit a video faster with its own editor?</h2>
+      <p class="state">Kinetomo. A working Windows prototype, not released. Tested December 2026.</p>
+      <p class="lead">Type a sentence in your terminal and the timeline rearranges itself while you watch. Every edit is logged with its author and can be undone, whether a person or an agent made it.</p>
+    </div>
+    <figure class="shot"><img src="assets/kinetomo.webp" width="1200" height="675" alt="The Kinetomo editor in September 2026: a media list, a preview showing a colour-bar test pattern, and a timeline with three video clips and one audio clip."><figcaption>The editor in September 2026, with test footage loaded.</figcaption></figure>
+    <div class="runs">
+      <div class="run"><h3>Make a first cut</h3>
+        <div class="bar k" >Kinetomo<i style="--w:28.7%"></i><span>49 s</span></div>
+        <div class="bar">Claude alone<i style="--w:100%"></i><span>171 s</span></div></div>
+      <div class="run"><h3>Make one small change</h3>
+        <div class="bar k">Kinetomo<i style="--w:48.4%"></i><span>15 s</span></div>
+        <div class="bar">Claude alone<i style="--w:100%"></i><span>31 s</span></div></div>
+      <div class="run"><h3>Time the captions</h3>
+        <div class="bar k">Kinetomo<i style="--w:100%"></i><span>87 ms off</span></div>
+        <div class="bar">Claude alone<i style="--w:67.8%"></i><span>59 ms off</span></div>
+        <p>Kinetomo is worse here.</p></div>
+      <details><summary>How this was measured</summary><dl>
+        <div><dt>What was tested</dt><dd>One synthetic talk, in December 2026. Shorter bars are better in all three charts.</dd></div>
+        <div><dt>What it can’t tell you</dt><dd>How it does on real footage, or on more than one video.</dd></div>
+        <div><dt>What happened before</dt><dd>In the first scoreboard, plain Claude finished 3 of 3 videos and Kinetomo finished none. Two days later it could finish one.</dd></div>
+      </dl></details>
+    </div>
+  </div>
+</section>
+
+<section class="more" id="more"><div class="wrap">
+  <h2>Questions the other projects answer</h2>
+  <a href="#"><span>Is a 21,289% return ever real?</span><small>Crude-oil back-tester, January 2026</small></a>
+  <a href="#"><span>What breaks when two players answer at the same moment?</span><small>SecuSpark, free to start</small></a>
+  <a href="#"><span>What happens when one agent hangs and nobody notices?</span><small>agentic-swarm, public code</small></a>
+  <a href="#"><span>Can a CRM keep saving when the signal drops?</span><small>FieldLiaison</small></a>
+</div></section>
+</main>
+
+<script>
+const calls=[
+ {q:'In 2025 my hackathon team built a phishing filter in 22 hours. We saved one test of its rules, on 1,565 phishing emails. How many did they catch?',max:1565,start:780,real:1,unit:'',
+  head:'They caught 1.',body:'They marked 71 more for review and passed the rest. We never scored the AI step. I’d rather tell you than leave it out.'},
+ {q:'Four AI models wrote programs that run many agents at once. One model’s programs scored 20% for safety. What did it score with my plugin, agentic-swarm?',max:100,start:50,real:77,unit:'%',base:20,
+  head:'77%, up from 20%.',body:'The other three went from 30 to 94, 22 to 92 and 19 to 89 (June 2026). A Claude model graded the written programs. No live runs were tested.'},
+ {q:'December 2026, first scoreboard. Plain Claude finished 3 of 3 videos. How many did Kinetomo, the video editor I built, finish?',max:3,start:2,real:0,unit:'',
+  head:'None.',body:'I re-ordered the plan around finishing a video. Two days later it could.'}
+];
+const $=id=>document.getElementById(id),cv=$('field'),cx=cv.getContext('2d'),range=$('guess'),still=matchMedia('(prefers-reduced-motion: reduce)');
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C={rest:css('--rest'),guess:css('--guess'),measured:css('--measured'),ink:css('--ink')};
+let i=0,shown=false,busy=false,raf=0,geo;
+function layout(){
+  const c=calls[i],w=cv.clientWidth,h=innerWidth<900?Math.min(232,innerHeight*.27):Math.min(430,innerHeight*.46);
+  // Largest square pitch at which every dot fits
+  let p=Math.sqrt(w*h/c.max); while(Math.floor(w/p)*Math.floor(h/p)<c.max)p-=.05;
+  const cols=Math.floor(w/p),r=devicePixelRatio||1;
+  cv.style.height=h+'px';cv.width=w*r;cv.height=h*r;cx.setTransform(r,0,0,r,0,0);
+  geo={w,h,p:w/cols<p*1.2?w/cols:p,py:Math.min(p*1.2,h/Math.ceil(c.max/cols)),cols};
+}
+function draw(lit,color,fall){
+  const c=calls[i],{w,h,p,py,cols}=geo,s=Math.max(2,Math.min(p,py)*.7);
+  const tiny=fall===undefined&&c.real>0&&c.real<c.max/50;
+  cx.clearRect(0,0,w,h);
+  for(let n=0;n<c.max;n++){
+    const x=(n%cols)*p+(p-s)/2,y=Math.floor(n/cols)*py+(py-s)/2;
+    cx.fillStyle=C.rest;cx.globalAlpha=shown?.5:1;cx.fillRect(x,y,s,s);cx.globalAlpha=1;
+    if(shown&&tiny)continue;
+    if(n<lit&&!(fall!==undefined&&n>=c.real)){cx.fillStyle=color;cx.fillRect(x,y,s,s)}
+    else if(fall!==undefined&&n<fall.from&&n>=c.real){
+      // Wrong guesses drop off the field, last ones first
+      const t=Math.max(0,fall.t*1.7-.7*(1-n/fall.from)),d=t*t*h*1.6;
+      if(y+d<h){cx.fillStyle=C.guess;cx.fillRect(x,y+d,s,s)}
+    }
+  }
+  if(shown&&tiny){ // One square in 1,565 needs pointing at. Its place in the field means nothing.
+    const x=Math.floor(cols*.5)*p+(p-s)/2,y=Math.floor(h/py*.5)*py+(py-s)/2,g=s*2.2;
+    cx.clearRect(x-g,y-g,s+g*2,s+g*2);cx.fillStyle=C.measured;cx.fillRect(x,y,s,s);cx.strokeStyle=C.measured;cx.lineWidth=3;cx.strokeRect(x-g,y-g,s+g*2,s+g*2);
+  }
+}
+function sync(){
+  const c=calls[i],v=+range.value;$('num').value=v.toLocaleString('en-US')+c.unit;
+  range.style.setProperty('--at',v/c.max*100+'%');range.setAttribute('aria-valuetext',v.toLocaleString('en-US')+c.unit);draw(v,C.guess);
+}
+function load(n){
+  i=n;shown=false;cancelAnimationFrame(raf);const c=calls[i];$('q').textContent=c.q;range.max=c.max;range.value=c.start;range.disabled=false;
+  $('verdict').hidden=true;range.hidden=false;$('act').textContent='Show the result';$('tag').textContent='your guess';$('tag').className='chip g';layout();sync();
+}
+function reveal(){
+  const c=calls[i],from=+range.value;shown=busy=true;range.disabled=true;$('act').setAttribute('aria-disabled','true');
+  const end=()=>{busy=false;$('act').removeAttribute('aria-disabled');draw(c.real,C.measured);$('num').value=c.real.toLocaleString('en-US')+c.unit;$('tag').textContent='measured';$('tag').className='chip m';
+    const gap=Math.abs(from-c.real),v=$('verdict');v.innerHTML=`<b></b><span></span>`;v.firstChild.textContent=(gap===0?'You called it. ':'')+c.head;
+    v.lastChild.textContent=(gap===0?'':`You said ${from.toLocaleString('en-US')}${c.unit}. `)+c.body;v.hidden=false;range.hidden=true;
+    $('act').textContent=i<calls.length-1?'Call another one':'Start again'};
+  if(still.matches||from<=c.real)return end();
+  const t0=performance.now();(function step(t){const k=Math.min(1,(t-t0)/900);draw(c.real,C.measured,{from,t:k});k<1?raf=requestAnimationFrame(step):end()})(t0);
+}
+range.addEventListener('input',sync);
+$('act').addEventListener('click',()=>{if(busy)return;if(shown){load((i+1)%calls.length);range.focus()}else reveal()});
+// The field is a control too: press or drag anywhere on it
+const pick=e=>{if(shown)return;const c=calls[i],b=cv.getBoundingClientRect(),x=Math.floor((e.clientX-b.left)/geo.p),y=Math.floor((e.clientY-b.top)/geo.py);range.value=Math.max(0,Math.min(c.max,y*geo.cols+x+1));sync()};
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pick(e)});cv.addEventListener('pointermove',e=>e.buttons&&pick(e));
+addEventListener('resize',()=>{layout();shown?draw(calls[i].real,C.measured):sync()});
+load(0);
+</script>
+</body>
+</html>

@@ -2,24 +2,30 @@
   "name": "pawel-portfolio",
   "type": "module",
   "version": "0.0.1",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "check": "astro check",
+    "test": "vitest run",
+    "check:copy": "node scripts/check-copy.mjs",
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/react": "^4.4.0",
-    "@astrojs/sitemap": "^3.6.0",
-    "@tailwindcss/vite": "^4.1.14",
-    "@types/react": "^19.2.0",
-    "@types/react-dom": "^19.2.0",
-    "astro": "^5.14.1",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "tailwindcss": "^4.1.14"
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.5"
   },
   "devDependencies": {
-    "@astrojs/vercel": "^8.2.9"
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/vercel": "^12.0.3",
+    "@axe-core/playwright": "^4.14.1",
+    "fontkit": "^3.1.1",
+    "playwright-core": "^1.66.1",
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }

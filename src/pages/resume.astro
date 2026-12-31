@@ -1,0 +1,278 @@
+---
+/**
+ * A resume written from the same data files as the rest of the site, so the two can't
+ * disagree. It prints on one or two sheets.
+ */
+import Base from '../layouts/Base.astro';
+import TopNav from '../components/TopNav.astro';
+import { experiences } from '../data/experiences';
+import { profile } from '../data/profile';
+import { socialLinks } from '../data/links';
+import { contactEmail, work } from '../data/work';
+import { siteConfig } from '../utils/seo';
+
+// A plate whose figure was later struck out gets the correction here, not the figure alone.
+const projects = work
+  .filter((item) => item.kind === 'project')
+  .map((item) => ({
+    ...item,
+    line: [item.say, item.back?.was ? item.wentWrong?.[0] : item.figure && `${item.figure.value} ${item.figure.label}`]
+      .filter(Boolean)
+      .join(' ')
+  }));
+const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+---
+
+<Base
+  title={`Resume | ${profile.name}`}
+  description={`Resume of ${profile.name}, ${profile.role} at ChainIT.`}
+>
+  <header class="top no-print">
+    <TopNav />
+  </header>
+  <main id="content" class="sheet">
+    <header class="head">
+      <h1>{profile.name}</h1>
+      <p class="role">{profile.role}</p>
+      <p class="contact">
+        <a href={socialLinks.email}>{contactEmail}</a>
+        <a href={siteConfig.url}>{short(siteConfig.url)}</a>
+        <a href={socialLinks.github}>{short(socialLinks.github)}</a>
+        <a href={socialLinks.linkedin}>LinkedIn</a>
+      </p>
+      <print-button class="no-print">
+        <button type="button" class="button needs-js">Print or save as PDF</button>
+      </print-button>
+    </header>
+
+    <section aria-labelledby="r-summary">
+      <h2 id="r-summary">Summary</h2>
+      <div class="body">
+        <p>{profile.hero.tagline} {profile.bio[0]}</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="r-work">
+      <h2 id="r-work">Experience</h2>
+      <div class="body">
+        {
+          experiences.map((job) => (
+            <article class="entry">
+              <h3>
+                {job.title}, {job.company}
+              </h3>
+              <p class="soft">{[job.duration, job.location].filter(Boolean).join(', ')}</p>
+              {job.description.map((line) => (
+                <p>{line}</p>
+              ))}
+              {job.work && (
+                <ul class="plain-list">
+                  {job.work.map((piece) => (
+                    <li>
+                      <b>{piece.title}.</b> {piece.text}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section aria-labelledby="r-projects">
+      <h2 id="r-projects">Projects</h2>
+      <div class="body">
+        {
+          projects.map((item) => (
+            <article class="entry">
+              <h3>{item.title}</h3>
+              <p class="soft">{item.state}</p>
+              <p>{item.line}</p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section aria-labelledby="r-tools">
+      <h2 id="r-tools">Tools</h2>
+      <div class="body">
+        <p>{profile.skills.join('; ')}.</p>
+        <p>{profile.bio[3]}</p>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<script>
+  class PrintButton extends HTMLElement {
+    connectedCallback() {
+      this.querySelector('button')?.addEventListener('click', () => window.print());
+    }
+  }
+  if (!customElements.get('print-button')) customElements.define('print-button', PrintButton);
+</script>
+
+<style>
+  .top {
+    display: flex;
+    align-items: center;
+    min-height: 56px;
+    padding-inline: var(--gutter);
+  }
+
+  .sheet {
+    max-width: 1000px;
+    margin-inline: auto;
+    padding: var(--space-5) var(--gutter) var(--space-8);
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .head {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: start;
+  }
+
+  h1 {
+    font-family: var(--display);
+    font-weight: 780;
+    font-stretch: 68%;
+    font-size: clamp(3rem, 14vw, 6rem);
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+  }
+
+  .role {
+    font-size: 1.25rem;
+    font-weight: 650;
+  }
+
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-4);
+  }
+
+  .contact a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  section {
+    display: grid;
+    gap: var(--space-3);
+    border-top: 1px solid var(--line);
+    padding-top: var(--space-4);
+  }
+
+  h2 {
+    font-family: var(--display);
+    font-weight: 740;
+    font-stretch: 80%;
+    font-size: 1.5rem;
+    line-height: 1.1;
+  }
+
+  h3 {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .body {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .body p,
+  .body li {
+    max-width: 68ch;
+  }
+
+  .entry {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .entry .plain-list {
+    margin-top: var(--space-2);
+    gap: var(--space-2);
+  }
+
+  @media (min-width: 900px) {
+    section {
+      grid-template-columns: 11rem minmax(0, 1fr);
+      gap: var(--space-5);
+    }
+  }
+
+  @media print {
+    @page {
+      margin: 12mm 13mm;
+    }
+
+    :global(html) {
+      font-size: 9pt;
+    }
+
+    :global(body) {
+      line-height: 1.38;
+    }
+
+    .sheet {
+      padding: 0;
+      gap: 12pt;
+      max-width: none;
+    }
+
+    h1 {
+      font-size: 34pt;
+    }
+
+    .contact a {
+      min-height: 0;
+      text-decoration: none;
+    }
+
+    section {
+      grid-template-columns: 7rem minmax(0, 1fr);
+      gap: 10pt;
+      padding-top: 8pt;
+    }
+
+    /* Plain blocks here: a grid that runs across a page can print one row over another. */
+    .body,
+    .entry {
+      display: block;
+    }
+
+    .body > * + * {
+      margin-top: 7pt;
+    }
+
+    .entry > * + * {
+      margin-top: 1.5pt;
+    }
+
+    .entry .plain-list {
+      gap: 2pt;
+      margin-top: 2pt;
+    }
+
+    /* Entries may run across a page, but a heading stays with what follows it. */
+    h2,
+    h3,
+    .entry .soft {
+      break-after: avoid;
+    }
+
+    p,
+    li {
+      orphans: 2;
+      widows: 2;
+    }
+  }
+</style>

@@ -1,85 +1,40 @@
-/**
- * SEO Utilities
- * Helper functions and configurations for SEO optimization
- */
+/** Page metadata and structured data, built from the same data files as the pages. */
 
 import { socialLinks } from '../data/links';
 import { experiences } from '../data/experiences';
-import { featuredProjects } from '../data/featuredProjects';
+import { profile } from '../data/profile';
+import { work } from '../data/work';
+import type { WorkPage } from '../types/work';
 
-/**
- * Site Configuration
- */
 export const siteConfig = {
-  name: 'Pawel Sloboda',
-  title: 'Pawel Sloboda | Full-Stack Software Engineer',
-  description: 'Full-stack software engineer specializing in building exceptional digital experiences with modern web technologies, AI integration, and cloud infrastructure.',
-  url: 'https://pawelsloboda.dev', // Update to your actual domain
-  author: 'Pawel Sloboda',
-  email: 'pawelsloboda5@gmail.com',
-  keywords: [
-    'Full-Stack Developer',
-    'Software Engineer',
-    'AI Integration',
-    'React',
-    'Next.js',
-    'TypeScript',
-    'Azure OpenAI',
-    'Vector Search',
-    'RAG',
-    'Machine Learning',
-    'Web Development',
-    'Cloud Infrastructure',
-    'Pawel Sloboda'
-  ],
-  social: {
-    github: socialLinks.github,
-    linkedin: socialLinks.linkedin,
-    email: socialLinks.email
-  }
+  name: profile.name,
+  title: profile.pageTitle,
+  description: profile.metaDescription,
+  imageAlt: 'The name Pawel Sloboda in tall dark blue letters on sky blue.',
+  url: 'https://pawelbuilds.com',
+  author: profile.name,
+  email: socialLinks.email.replace('mailto:', '')
 } as const;
 
-/**
- * Generate JSON-LD structured data for Person/Profile
- */
 export function generatePersonSchema() {
   return {
     '@context': 'https://schema.org',
     '@type': 'Person',
     name: siteConfig.name,
-    jobTitle: 'Full-Stack Software Engineer',
+    jobTitle: profile.role,
     description: siteConfig.description,
     url: siteConfig.url,
     email: siteConfig.email,
-    image: `${siteConfig.url}/my-picture.png`,
-    sameAs: [
-      socialLinks.github,
-      socialLinks.linkedin
-    ],
-    worksFor: experiences.map(exp => ({
+    sameAs: [socialLinks.github, socialLinks.linkedin, socialLinks.x],
+    worksFor: {
       '@type': 'Organization',
-      name: exp.company,
-      ...(exp.url && { url: exp.url })
-    })),
-    knowsAbout: [
-      'Full-Stack Development',
-      'AI Integration',
-      'Machine Learning',
-      'Web Development',
-      'React',
-      'Next.js',
-      'TypeScript',
-      'Python',
-      'Azure OpenAI',
-      'Vector Search',
-      'Cloud Infrastructure'
-    ]
+      name: experiences[0].company,
+      ...(experiences[0].url && { url: experiences[0].url })
+    },
+    knowsAbout: [...profile.skills]
   };
 }
 
-/**
- * Generate JSON-LD structured data for Website
- */
 export function generateWebsiteSchema() {
   return {
     '@context': 'https://schema.org',
@@ -87,87 +42,37 @@ export function generateWebsiteSchema() {
     name: siteConfig.title,
     description: siteConfig.description,
     url: siteConfig.url,
-    author: {
-      '@type': 'Person',
-      name: siteConfig.name
-    },
+    author: { '@type': 'Person', name: siteConfig.name },
     inLanguage: 'en-US'
   };
 }
 
-/**
- * Generate JSON-LD structured data for Portfolio
- */
 export function generatePortfolioSchema() {
   return {
     '@context': 'https://schema.org',
     '@type': 'CreativeWork',
-    name: `${siteConfig.name} - Portfolio`,
+    name: `${siteConfig.name}: work`,
     description: siteConfig.description,
     url: siteConfig.url,
-    author: {
-      '@type': 'Person',
-      name: siteConfig.name,
-      jobTitle: 'Full-Stack Software Engineer'
-    },
-    workExample: featuredProjects.map(project => ({
-      '@type': 'CreativeWork',
-      name: project.title,
-      description: project.tagline,
-      url: project.liveUrl,
-      ...(project.imageUrl && { image: `${siteConfig.url}${project.imageUrl}` })
-    }))
+    author: { '@type': 'Person', name: siteConfig.name, jobTitle: profile.role },
+    workExample: work
+      .filter((item) => item.kind === 'project')
+      .map((item) => ({
+        '@type': 'CreativeWork',
+        name: item.title,
+        description: item.summary,
+        url: `${siteConfig.url}/work/${item.slug}`
+      }))
   };
 }
 
-/**
- * Generate Open Graph meta tags
- */
-export function generateOpenGraphTags(options: {
-  title?: string;
-  description?: string;
-  image?: string;
-  url?: string;
-  type?: 'website' | 'article' | 'profile';
-}) {
+export function generateWorkSchema(item: WorkPage) {
   return {
-    'og:title': options.title || siteConfig.title,
-    'og:description': options.description || siteConfig.description,
-    'og:type': options.type || 'website',
-    'og:url': options.url || siteConfig.url,
-    'og:image': options.image || `${siteConfig.url}/portfolio-logo.png`,
-    'og:image:alt': `${siteConfig.name} - Full-Stack Software Engineer`,
-    'og:site_name': siteConfig.name
+    '@context': 'https://schema.org',
+    '@type': item.kind === 'job' ? 'WebPage' : 'CreativeWork',
+    name: item.title,
+    description: item.summary,
+    url: `${siteConfig.url}/work/${item.slug}`,
+    author: { '@type': 'Person', name: siteConfig.name, url: siteConfig.url }
   };
-}
-
-/**
- * Generate Twitter Card meta tags
- */
-export function generateTwitterCardTags(options: {
-  title?: string;
-  description?: string;
-  image?: string;
-}) {
-  return {
-    'twitter:card': 'summary_large_image',
-    'twitter:title': options.title || siteConfig.title,
-    'twitter:description': options.description || siteConfig.description,
-    'twitter:image': options.image || `${siteConfig.url}/portfolio-logo.png`,
-    'twitter:image:alt': `${siteConfig.name} - Full-Stack Software Engineer`
-  };
-}
-
-/**
- * Generate canonical URL
- */
-export function generateCanonicalUrl(path: string = ''): string {
-  return `${siteConfig.url}${path}`;
-}
-
-/**
- * Generate meta keywords string
- */
-export function generateKeywords(): string {
-  return siteConfig.keywords.join(', ');
 }

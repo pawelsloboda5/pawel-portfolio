@@ -1,0 +1,220 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import Plate from '../../components/Plate.astro';
+import TopNav from '../../components/TopNav.astro';
+import Shot from '../../components/Shot.astro';
+import BarPair from '../../components/BarPair.astro';
+import Measured from '../../components/Measured.astro';
+import DuelDemo from '../../components/DuelDemo.astro';
+import SwarmDemo from '../../components/SwarmDemo.astro';
+import MonthsDrawing from '../../components/MonthsDrawing.astro';
+import { nextWork, work } from '../../data/work';
+import { shots } from '../../data/shots';
+import { generateWorkSchema, siteConfig } from '../../utils/seo';
+import type { WorkPage } from '../../types/work';
+
+export const getStaticPaths = (() =>
+  work.map((item) => ({ params: { slug: item.slug }, props: { item } }))) satisfies GetStaticPaths;
+
+interface Props {
+  item: WorkPage;
+}
+
+const { item } = Astro.props;
+const next = nextWork(item.slug);
+const shot = shots[item.slug];
+const title = `${item.title}: ${item.summary} | ${siteConfig.name}`;
+const evidenceHeading = item.question ?? (item.kind === 'job' ? 'What I built there' : 'The evidence');
+---
+
+<Base
+  title={title}
+  description={item.say}
+  image={`/og/${item.slug}.png`}
+  imageAlt={`${item.title} in tall letters on a plain colour.`}
+  themeColour={item.colours.a}
+  schema={[generateWorkSchema(item)]}
+>
+  <main id="content">
+    <Plate plate={item} as="h1" variant="page">
+      <TopNav slot="top" />
+    </Plate>
+
+    <section class="paper" aria-labelledby="what-heading">
+      <div class="paper-in split">
+        <h2 id="what-heading">What it is</h2>
+        <div class="prose">
+          {item.description.map((paragraph) => <p>{paragraph}</p>)}
+          {
+            item.facts && item.facts.length > 0 && (
+              <ul class="plain-list">
+                {item.facts.map((fact) => (
+                  <li>{fact}</li>
+                ))}
+              </ul>
+            )
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="paper ruled" aria-labelledby="evidence-heading">
+      <div class="paper-in split">
+        <h2 id="evidence-heading">{evidenceHeading}</h2>
+        <div class="evidence">
+          {
+            item.evidence.map((kind) => {
+              if (kind === 'duel') return <DuelDemo />;
+              if (kind === 'swarm') return <SwarmDemo />;
+              if (kind === 'months') return <MonthsDrawing />;
+              if (kind === 'shot' && shot) return <Shot shot={shot} />;
+              if (kind === 'bars' && item.bars)
+                return (
+                  <div class="bars">
+                    {item.bars.map((pair) => (
+                      <BarPair pair={pair} />
+                    ))}
+                  </div>
+                );
+              if ((kind === 'work-items' || kind === 'servers') && item.rows)
+                return (
+                  <div class="rows">
+                    {item.rows.map((row) => (
+                      <div class="row">
+                        <h3>{row.title}</h3>
+                        <p>{row.text}</p>
+                      </div>
+                    ))}
+                  </div>
+                );
+              return null;
+            })
+          }
+          {item.measured && <Measured panel={item.measured} />}
+          {
+            item.slug === 'chainit' && (
+              <p class="links">
+                <a href="/work/tool-servers">Two of these tools are public: read about the tool servers</a>
+              </p>
+            )
+          }
+        </div>
+      </div>
+    </section>
+
+    {
+      item.wentWrong && (
+        <section class="paper ruled" aria-labelledby="wrong-heading">
+          <div class="paper-in split">
+            <h2 id="wrong-heading">What went wrong</h2>
+            <div class="prose">
+              {item.wentWrong.map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      (item.builtWith.length > 0 || item.links.length > 0) && (
+        <section class="paper ruled" aria-labelledby="built-heading">
+          <div class="paper-in split">
+            <h2 id="built-heading">{item.builtWith.length > 0 ? 'Built with' : 'Links'}</h2>
+            <div class="prose">
+              {item.builtWith.length > 0 && <p>{item.builtWith.join(', ')}.</p>}
+              {item.links.length > 0 && (
+                <p class="links">
+                  {item.links.map((link) => (
+                    <a href={link.href}>{link.label}</a>
+                  ))}
+                </p>
+              )}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    <a class="next" href={`/work/${next.slug}`} style={`--a:${next.colours.a};--b:${next.colours.b}`}>
+      <span class="next-label">Next</span>
+      <span class="next-name">{next.title}</span>
+    </a>
+  </main>
+</Base>
+
+<style>
+  .ruled {
+    padding-top: 0;
+  }
+
+  .ruled .paper-in {
+    border-top: 1px solid var(--line);
+    padding-top: var(--space-7);
+  }
+
+  .evidence {
+    display: grid;
+    gap: var(--space-6);
+    min-width: 0;
+  }
+
+  .bars {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .rows {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .row {
+    display: grid;
+    gap: var(--space-2);
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--line);
+  }
+
+  .next {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-6) var(--gutter);
+    background: var(--a);
+    color: var(--b);
+    text-decoration: none;
+  }
+
+  .next-label {
+    font-weight: 700;
+  }
+
+  .next-name {
+    font-family: var(--display);
+    font-weight: 780;
+    font-stretch: 62%;
+    font-size: clamp(3rem, 15vw, 8rem);
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .next:focus-visible {
+    outline-offset: -7px;
+  }
+
+  @media (hover: hover) {
+    .next:hover .next-name {
+      text-decoration: underline;
+      text-decoration-thickness: 0.06em;
+      text-underline-offset: 0.08em;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .ruled .paper-in {
+      padding-top: var(--space-8);
+    }
+  }
+</style>

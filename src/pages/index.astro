@@ -1,19 +1,136 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import Hero from '../components/Hero.astro';
+import Base from '../layouts/Base.astro';
+import Plate from '../components/Plate.astro';
+import TopNav from '../components/TopNav.astro';
+import Shot from '../components/Shot.astro';
+import MoreProjects from '../components/MoreProjects.astro';
+import Jobs from '../components/Jobs.astro';
 import About from '../components/About.astro';
-import Experience from '../components/Experience.astro';
-import Projects from '../components/Projects.astro';
-import Contact from '../components/Contact.astro';
+import Assistant from '../components/Assistant.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { contactEmail, contactPlate, heroPlate, work } from '../data/work';
+import { shots } from '../data/shots';
+import { socialLinks } from '../data/links';
+import { profile } from '../data/profile';
+import { generatePersonSchema, generatePortfolioSchema, generateWebsiteSchema } from '../utils/seo';
+
+const schema = [generatePersonSchema(), generateWebsiteSchema(), generatePortfolioSchema()];
 ---
 
-<Layout 
-  title="Pawel Sloboda | Full-Stack Software Engineer"
-  description="Full-stack software engineer specializing in building exceptional digital experiences with modern web technologies, AI integration, and cloud infrastructure."
->
-  <Hero />
-  <About />
-  <Experience />
-  <Projects />
-  <Contact />
-</Layout>
+<Base themeColour={heroPlate.colours.a} schema={schema}>
+  <main id="content">
+    <Plate plate={heroPlate} as="h1" variant="hero" frontBar="What I got wrong">
+      <TopNav slot="top" home />
+      <p slot="more" class="meta">{profile.hero.intro}</p>
+      <p slot="back-more" class="back-link">
+        <a href="/work/back-tester">Read about the back-tester</a>
+      </p>
+    </Plate>
+
+    <div id="projects">
+      {
+        work.map((item) => (
+          <>
+            <Plate plate={item} href={`/work/${item.slug}`} linkName={item.linkName} />
+            {shots[item.slug] && (
+              <div class="paper detail">
+                <div class="paper-in detail-in">
+                  <Shot shot={shots[item.slug]} />
+                  <p>{shots[item.slug].text}</p>
+                </div>
+              </div>
+            )}
+          </>
+        ))
+      }
+    </div>
+
+    <MoreProjects />
+    <Jobs />
+    <About />
+    <Assistant />
+
+    <Plate plate={contactPlate} as="p" variant="contact" nameHref={socialLinks.email}>
+      <h2 slot="top" class="contact-title">Get in touch</h2>
+      <div slot="more" class="contact-more">
+        <copy-address>
+          <button type="button" class="copy needs-js" data-copy={contactEmail}>Copy address</button>
+          <span class="visually-hidden" role="status"></span>
+        </copy-address>
+        <p class="links">
+          <a href={socialLinks.github}>GitHub</a>
+          <a href={socialLinks.linkedin}>LinkedIn</a>
+          <a href={socialLinks.x}>X</a>
+          <a href="/resume">Resume</a>
+        </p>
+      </div>
+      <SiteFooter slot="after" />
+    </Plate>
+  </main>
+</Base>
+
+<script>
+  import '../scripts/copy.ts';
+</script>
+
+<style>
+  .meta {
+    margin-top: var(--space-3);
+    max-width: 44ch;
+  }
+
+  .back-link a,
+  .contact-more .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 650;
+  }
+
+  .detail {
+    padding-block: var(--space-5) var(--space-7);
+  }
+
+  .detail-in {
+    gap: var(--space-4);
+  }
+
+  .contact-title {
+    font: inherit;
+    font-weight: 700;
+  }
+
+  .contact-more {
+    margin-top: var(--space-4);
+    display: grid;
+    gap: var(--space-2);
+    justify-items: start;
+  }
+
+  .copy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    min-width: 9.5em;
+    padding: 0 var(--space-4);
+    box-shadow: inset 0 0 0 2px currentColor;
+    font-weight: 650;
+  }
+
+  .copy:active {
+    transform: translateY(2px);
+  }
+
+  @media (min-width: 900px) {
+    .detail {
+      padding-block: var(--space-7) var(--space-8);
+    }
+
+    .detail-in {
+      grid-template-columns: 7fr 5fr;
+      gap: var(--space-7);
+      align-items: start;
+    }
+  }
+</style>

@@ -1,0 +1,98 @@
+---
+/**
+ * Two bars on one scale that starts at zero. The measured thing is filled; the comparison
+ * is an outline. Each value is printed in its own column, so it can't run off the screen.
+ */
+import type { BarPairData } from '../types/work';
+
+interface Props {
+  pair: BarPairData;
+}
+
+const { pair } = Astro.props;
+const top = Math.max(pair.mine.value, pair.other.value);
+const rows = [
+  { ...pair.mine, kind: 'mine' },
+  { ...pair.other, kind: 'other' }
+];
+const unit = pair.unit === '%' ? '%' : ` ${pair.unit}`;
+---
+
+<figure class="pair">
+  <figcaption>{pair.label}, {pair.date}</figcaption>
+  <dl>
+    {
+      rows.map((row) => (
+        <div class="bar-row">
+          <dt>{row.name}</dt>
+          <dd>
+            <span class:list={['bar', row.kind]} style={`--share:${(row.value / top) * 100}%`} aria-hidden="true" />
+            <span class="value">{`${row.value}${unit}`}</span>
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+  {pair.note && <p class="caption">{pair.note}</p>}
+</figure>
+
+<style>
+  .pair {
+    margin: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  figcaption {
+    font-weight: 650;
+  }
+
+  dl {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .bar-row {
+    display: grid;
+    grid-template-columns: 7.2em minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  dt {
+    line-height: 1.25;
+  }
+
+  dd {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 4.2em;
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  .bar {
+    display: block;
+    height: 28px;
+    width: max(var(--share), 3px);
+  }
+
+  .mine {
+    background: var(--ink);
+  }
+
+  .other {
+    box-shadow: inset 0 0 0 2px var(--ink);
+  }
+
+  .value {
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 359px) {
+    .bar-row {
+      grid-template-columns: 5.4em minmax(0, 1fr);
+    }
+  }
+</style>

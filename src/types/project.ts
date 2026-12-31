@@ -1,46 +1,19 @@
-/**
- * Featured Project Type Definition
- * Represents the structure of a featured project for portfolio display
- */
-
 export interface FeaturedProject {
-  /** Unique identifier for the project */
   id: string;
-  
-  /** Display title of the project */
   title: string;
-  
-  /** Brief tagline or subtitle */
+  /** One line under the name. */
   tagline: string;
-  
-  /** Main description of the project (supports HTML for inline links) */
   description: string;
-  
-  /** Shortened description for mobile viewports (optional, falls back to description) */
+  /** A shorter description, also quoted by the assistant. */
   mobileDescription?: string;
-  
-  /** Array of technology/tool names used in the project */
   techStack: string[];
-  
-  /** Live project URL */
+  /** Empty when there is no public page. */
   liveUrl: string;
-  
-  /** GitHub repository URL (optional) */
   githubUrl?: string;
-  
-  /** Project image URL or path (optional, defaults to gradient if not provided) */
-  imageUrl?: string;
-  
-  /** Image gradient colors for fallback display */
-  imageGradient?: {
-    from: string;
-    to: string;
-  };
-  
-  /** Metrics and outcomes (optional, for extended display) */
+  /** What the project's screenshot shows. The picture itself is in src/data/shots.ts. */
+  imageAlt?: string;
+  /** Results and lessons. */
   outcomes?: string[];
-  
-  /** Key features (optional, for extended display) */
   features?: string[];
 }
 

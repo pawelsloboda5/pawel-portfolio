@@ -1,0 +1,105 @@
+---
+/**
+ * A simulation for the agentic-swarm page: 24 agents, one set to hang, run all at once
+ * or in waves. Finished squares are filled and the hung one is outlined, and each keeps
+ * its number, so no state depends on colour.
+ */
+const agents = Array.from({ length: 24 }, (_, i) => i + 1);
+---
+
+<swarm-demo class="demo">
+  <p class="label">A simulation with one agent set to hang.</p>
+  <noscript>
+    <p>
+      All at once: 23 of 24 agents finish, and the run waits for agent 17 with no end. In waves of six: agent 17 times
+      out, is tried once more, and the report names it as missing.
+    </p>
+  </noscript>
+
+  <div class="dots needs-js" aria-hidden="true">
+    {agents.map((n) => <i data-agent={n}>{n}</i>)}
+  </div>
+  <p class="status needs-js" aria-live="polite">24 agents. One of them is going to hang.</p>
+  <div class="keys needs-js">
+    <button type="button" class="button" data-run="all">All at once</button>
+    <button type="button" class="button" data-run="waves">In waves</button>
+    <button type="button" class="button-quiet" data-stop hidden>Stop</button>
+  </div>
+</swarm-demo>
+
+<script>
+  import '../scripts/swarm.ts';
+</script>
+
+<style>
+  .demo {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .label {
+    font-weight: 650;
+  }
+
+  .dots {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 6px;
+    max-width: 34rem;
+  }
+
+  .dots i {
+    display: grid;
+    place-items: center;
+    height: 38px;
+    font-style: normal;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    box-shadow: inset 0 0 0 1px var(--edge);
+  }
+
+  /* Working: a thick ink frame. Done: filled. Hung or missing: a dashed frame. */
+  .dots :global(.run) {
+    box-shadow: inset 0 0 0 4px var(--ink);
+  }
+
+  .dots :global(.ok) {
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: none;
+  }
+
+  .dots :global(.hung),
+  .dots :global(.gone) {
+    box-shadow: none;
+    outline: 3px dashed var(--ink);
+    outline-offset: -3px;
+  }
+
+  .dots :global(.gone) {
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+  }
+
+  .status {
+    font-weight: 650;
+    min-height: 3em;
+    max-width: 34rem;
+  }
+
+  .keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  @media (min-width: 900px) {
+    .dots {
+      gap: 8px;
+    }
+
+    .dots i {
+      height: 48px;
+    }
+  }
+</style>

@@ -1,0 +1,447 @@
+---
+/**
+ * A full-screen colour plate. The front says what was built. If the plate has a back,
+ * a bar turns it over to show what went wrong, in the same two colours swapped.
+ * Without script both sides are stacked, front first.
+ */
+import type { Plate } from '../types/work';
+import PlateName from './PlateName.astro';
+
+interface Props {
+  plate: Plate;
+  /** Element for the name. */
+  as?: 'h1' | 'h2' | 'p';
+  /** Where "Read about ..." goes. Left out on the work's own page. */
+  href?: string;
+  variant?: 'home' | 'hero' | 'page' | 'contact';
+  /** Makes the name itself a link. */
+  nameHref?: string;
+  frontBar?: string;
+  /** Replaces the title in “Read about …”. */
+  linkName?: string;
+}
+
+const { plate, as = 'h2', href, variant = 'home', nameHref, frontBar = 'What went wrong', linkName } = Astro.props;
+const { back } = plate;
+// The back's heading takes the level of the name it replaces, which is inert while the plate is turned.
+const BackHeading = as === 'p' ? 'h2' : as;
+const backTitle = variant === 'hero' ? 'What I got wrong' : `${plate.title}: what went wrong`;
+const hasTop = Astro.slots.has('top');
+---
+
+<section
+  class:list={['plate', `plate-${variant}`, { turns: Boolean(back) }]}
+  id={plate.id}
+  style={`--a:${plate.colours.a};--b:${plate.colours.b}`}
+  aria-label={plate.title}
+>
+  <div class="turn">
+    <div class="side front">
+      <div class="top">
+        {hasTop ? <slot name="top" /> : <b>{plate.state}</b>}
+      </div>
+      <PlateName
+        lines={plate.lines}
+        title={variant === 'contact' ? plate.lines.join('') : plate.title}
+        as={as}
+        size={variant === 'hero' ? 'hero' : 'plate'}
+        href={nameHref}
+        transitionName={variant === 'home' || variant === 'page' ? `name-${plate.id}` : undefined}
+      />
+      <div class="grid">
+        <div class="words">
+          {hasTop && variant === 'page' && <p class="state">{plate.state}</p>}
+          <p class="say">{plate.say}</p>
+          <slot name="more" />
+          {
+            href && (
+              <p class="read">
+                <a href={href}>Read about {linkName ?? plate.title}</a>
+              </p>
+            )
+          }
+        </div>
+        {
+          plate.figure && (
+            <p class="fig">
+              <b>{plate.figure.value}</b>
+              <span>{plate.figure.label}</span>
+            </p>
+          )
+        }
+        <slot name="aside" />
+      </div>
+      <slot name="after" />
+      {
+        back && (
+          <button class="foot needs-js" type="button" data-turn="back">
+            {frontBar}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <path d="M5 9a8 8 0 0 1 14-1M19 3v5h-5M19 15a8 8 0 0 1-14 1M5 21v-5h5" />
+            </svg>
+          </button>
+        )
+      }
+    </div>
+    {
+      back && (
+        <div class="side back">
+          <div class="top">
+            <BackHeading class="back-title" tabindex="-1">
+              {backTitle}
+            </BackHeading>
+          </div>
+          <div class="grid">
+            <div class="figs">
+              {back.was && (
+                <>
+                  <p class="was">
+                    <span class="visually-hidden">Was </span>
+                    <s>{back.was.value}</s>
+                  </p>
+                  <p class="lab">{back.was.label}</p>
+                </>
+              )}
+              <p class="now">{back.now.value}</p>
+              <p class="lab">{back.now.label}</p>
+            </div>
+            <div class="why">
+              {back.why.map((line) => (
+                <p>{line}</p>
+              ))}
+              <slot name="back-more" />
+            </div>
+          </div>
+          <button class="foot needs-js" type="button" data-turn="front">
+            Back to the front
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <path d="M5 9a8 8 0 0 1 14-1M19 3v5h-5M19 15a8 8 0 0 1-14 1M5 21v-5h5" />
+            </svg>
+          </button>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<script>
+  import '../scripts/plates.ts';
+</script>
+
+<style>
+  .plate {
+    --pad: var(--gutter);
+    overflow: clip;
+    background: var(--b);
+  }
+
+  .turn {
+    perspective: 1800px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side {
+    min-width: 0;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    padding: 0 var(--pad);
+  }
+
+  .plate-page .side {
+    min-height: 78svh;
+  }
+
+  /* The first plate rests its words on the bar. */
+  .plate-hero .front .grid {
+    justify-content: flex-end;
+  }
+
+  .front {
+    background: var(--a);
+    color: var(--b);
+  }
+
+  .back {
+    background: var(--b);
+    color: var(--a);
+  }
+
+  /* With script the two sides share one cell and only one is ever painted. */
+  :global(.js) .side {
+    grid-area: 1 / 1;
+  }
+
+  :global(.js) .back,
+  :global(.js) .turned .front {
+    visibility: hidden;
+  }
+
+  :global(.js) .turned .back {
+    visibility: visible;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* The side that leaves tips to its edge in the first half. The other rises in the second. */
+    :global(.js) .front,
+    :global(.js) .turned .back {
+      transform: rotateX(0deg);
+      transition:
+        transform calc(var(--turn) / 2) cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--turn) / 2),
+        visibility 0s linear calc(var(--turn) / 2);
+    }
+
+    :global(.js) .turned .front {
+      transform: rotateX(88deg);
+      transition:
+        transform calc(var(--turn) / 2) cubic-bezier(0.6, 0, 0.9, 0.5),
+        visibility 0s linear calc(var(--turn) / 2);
+    }
+
+    :global(.js) .back {
+      transform: rotateX(-88deg);
+      transition:
+        transform calc(var(--turn) / 2) cubic-bezier(0.6, 0, 0.9, 0.5),
+        visibility 0s linear calc(var(--turn) / 2);
+    }
+
+    /* Nothing moves on load or resize, only after a press. */
+    :global(.js) .plate:not(.moving) .side {
+      transition: none;
+    }
+  }
+
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-4);
+    align-items: center;
+    min-height: 56px;
+    line-height: 1.3;
+  }
+
+  .back-title {
+    font: inherit;
+    font-weight: 700;
+  }
+
+  .grid {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .say {
+    font-size: 1.375rem;
+    line-height: 1.32;
+    margin-top: var(--space-4);
+    max-width: 30ch;
+    text-wrap: pretty;
+  }
+
+  .state {
+    margin-top: var(--space-4);
+    font-weight: 700;
+  }
+
+  .state + .say {
+    margin-top: var(--space-2);
+  }
+
+  .read {
+    margin-top: var(--space-2);
+    font-weight: 650;
+  }
+
+  .read a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .fig {
+    margin-top: auto;
+    padding-top: var(--space-5);
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .fig b,
+  .was,
+  .now {
+    font-family: var(--display);
+    font-weight: 750;
+    font-stretch: 80%;
+    font-size: clamp(4rem, 21vw, 8rem);
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+
+  .fig span,
+  .lab {
+    max-width: 42ch;
+  }
+
+  .was {
+    position: relative;
+    width: max-content;
+    max-width: 100%;
+    opacity: 0.62;
+    margin-top: var(--space-5);
+  }
+
+  .was s {
+    text-decoration: none;
+  }
+
+  .was::after {
+    content: '';
+    position: absolute;
+    left: -2%;
+    right: -2%;
+    top: 46%;
+    height: 0.09em;
+    background: currentColor;
+  }
+
+  .now {
+    margin-top: var(--space-5);
+  }
+
+  .lab + .now {
+    margin-top: var(--space-3);
+  }
+
+  .lab {
+    margin-top: var(--space-1);
+  }
+
+  .why {
+    margin-top: auto;
+    padding-top: var(--space-5);
+    max-width: 46ch;
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 64px;
+    margin: var(--space-4) calc(var(--pad) * -1) 0;
+    padding: 0 var(--pad);
+    width: calc(100% + var(--pad) * 2);
+    font-weight: 650;
+    font-size: 1.125rem;
+    background: var(--b);
+    color: var(--a);
+  }
+
+  .back .foot {
+    background: var(--a);
+    color: var(--b);
+  }
+
+  .foot:focus-visible {
+    outline-offset: -7px;
+  }
+
+  /* The label sits in the middle of the bar, so 4 px of padding moves it 2 px. */
+  .foot:active {
+    padding-top: 4px;
+  }
+
+  .foot svg {
+    width: 26px;
+    height: 26px;
+    flex: none;
+  }
+
+  /* A side with no bar still needs room under its last line. */
+  .side:not(:has(.foot)) {
+    padding-bottom: var(--space-5);
+  }
+
+  :global(html:not(.js)) .side {
+    min-height: 0;
+    padding-bottom: var(--space-6);
+  }
+
+  :global(html:not(.js)) .front {
+    min-height: 100svh;
+  }
+
+  :global(html:not(.js)) .plate-page .front {
+    min-height: 78svh;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .foot svg {
+      transition: transform var(--quick) ease-out;
+    }
+
+    .foot:hover svg {
+      transform: rotate(90deg);
+    }
+  }
+
+  @media (min-width: 900px) {
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-7);
+      margin-top: 36px;
+      align-items: end;
+    }
+
+    .say {
+      margin-top: 0;
+    }
+
+    .plate-hero .words {
+      grid-column: 2;
+    }
+
+    .plate-hero .say {
+      font-size: 2rem;
+      line-height: 1.2;
+    }
+
+    .fig,
+    .why {
+      margin-top: 0;
+      padding-top: 0;
+    }
+
+    .fig b,
+    .was,
+    .now {
+      font-size: 9.5rem;
+    }
+
+    .was {
+      margin-top: 0;
+    }
+  }
+
+  /* On paper both sides are stacked, front first, and there is nothing to press. */
+  @media print {
+    .side,
+    :global(.js) .side {
+      grid-area: auto;
+      visibility: visible !important;
+      transform: none !important;
+      min-height: 0 !important;
+      padding-bottom: var(--space-5);
+      break-inside: avoid;
+    }
+
+    .foot {
+      display: none !important;
+    }
+  }
+</style>
