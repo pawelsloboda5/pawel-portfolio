@@ -621,7 +621,7 @@ CPR Metro teaches CPR and first aid at workplaces around Washington, DC. The sit
 - Button: Print or save as PDF
 - Summary: I build AI systems, then I measure whether they work. I write software by directing AI coding agents, mostly Claude Code, Codex and Cursor, and I do it at high volume. The agents are fast, and they sound sure of themselves when they’re wrong. So I set the design and the rules, build the checks, and review what comes back.
 - Experience: the four jobs above, with the seven pieces of ChainIT work from /work/chainit
-- Projects: Kinetomo, SecuSpark, agentic-swarm, Crude-oil back-tester, Public tool servers, FieldLiaison, CPR Metro. Each has its state, its line and its figure from the plate.
+- Projects: Kinetomo, SecuSpark, agentic-swarm, Crude-oil back-tester, Public tool servers, FieldLiaison, CPR Metro. Each has its state, its line and its figure from the plate. The back-tester has its correction in place of the figure.
 - Tools: the tools sentence from About, then: I speak English and Polish. I’m a US citizen, and I previously held a DoD Public Trust determination (not active). I also hold two Microsoft certifications, AZ-900 and AI-900.
 
 ## Page not found

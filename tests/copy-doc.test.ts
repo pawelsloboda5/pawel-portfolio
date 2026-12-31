@@ -292,7 +292,7 @@ function build(): string {
     `- Button: ${fixed.resume[0]}`,
     `- Summary: ${profile.hero.tagline} ${profile.bio[0]}`,
     '- Experience: the four jobs above, with the seven pieces of ChainIT work from /work/chainit',
-    `- Projects: ${projects.map((item) => item.title).join(', ')}. Each has its state, its line and its figure from the plate.`,
+    `- Projects: ${projects.map((item) => item.title).join(', ')}. Each has its state, its line and its figure from the plate. The back-tester has its correction in place of the figure.`,
     `- Tools: the tools sentence from About, then: ${profile.bio[3]}`,
     '',
     '## Page not found',

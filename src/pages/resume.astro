@@ -11,7 +11,15 @@ import { socialLinks } from '../data/links';
 import { contactEmail, work } from '../data/work';
 import { siteConfig } from '../utils/seo';
 
-const projects = work.filter((item) => item.kind === 'project');
+// A plate whose figure was later struck out gets the correction here, not the figure alone.
+const projects = work
+  .filter((item) => item.kind === 'project')
+  .map((item) => ({
+    ...item,
+    line: [item.say, item.back?.was ? item.wentWrong?.[0] : item.figure && `${item.figure.value} ${item.figure.label}`]
+      .filter(Boolean)
+      .join(' ')
+  }));
 const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 ---
 
@@ -80,7 +88,7 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/
             <article class="entry">
               <h3>{item.title}</h3>
               <p class="soft">{item.state}</p>
-              <p>{[item.say, item.figure && `${item.figure.value} ${item.figure.label}`].filter(Boolean).join(' ')}</p>
+              <p>{item.line}</p>
             </article>
           ))
         }
@@ -203,11 +211,15 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/
 
   @media print {
     @page {
-      margin: 14mm;
+      margin: 12mm 13mm;
     }
 
     :global(html) {
-      font-size: 10pt;
+      font-size: 9pt;
+    }
+
+    :global(body) {
+      line-height: 1.38;
     }
 
     .sheet {
@@ -231,12 +243,36 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/
       padding-top: 8pt;
     }
 
-    .body {
-      gap: 8pt;
+    /* Plain blocks here: a grid that runs across a page can print one row over another. */
+    .body,
+    .entry {
+      display: block;
     }
 
-    .entry {
-      break-inside: avoid;
+    .body > * + * {
+      margin-top: 7pt;
+    }
+
+    .entry > * + * {
+      margin-top: 1.5pt;
+    }
+
+    .entry .plain-list {
+      gap: 2pt;
+      margin-top: 2pt;
+    }
+
+    /* Entries may run across a page, but a heading stays with what follows it. */
+    h2,
+    h3,
+    .entry .soft {
+      break-after: avoid;
+    }
+
+    p,
+    li {
+      orphans: 2;
+      widows: 2;
     }
   }
 </style>
