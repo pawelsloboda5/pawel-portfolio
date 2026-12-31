@@ -279,6 +279,111 @@ for (const [width, height, limit, name] of [
   await context.close();
 }
 
+// On a window shorter than the plate, the back still has to be read from its top.
+for (const [width, height] of [[320, 568], [844, 390]]) {
+  const { context, page } = await open('/', { width, height });
+  const problems = [];
+  const count = await page.locator('.plate.turns').count();
+  for (let i = 0; i < count; i += 1) {
+    const plate = page.locator('.plate.turns').nth(i);
+    const id = await plate.getAttribute('id');
+    const bar = plate.locator('.front [data-turn]');
+    await bar.scrollIntoViewIfNeeded();
+    await bar.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(TURN_MS + 500);
+    const after = await plate.evaluate((el) => {
+      const heading = el.querySelector('.back .back-title');
+      const box = heading.getBoundingClientRect();
+      return { top: Math.round(box.top), bottom: Math.round(box.bottom), focused: document.activeElement === heading, screen: window.innerHeight };
+    });
+    if (!after.focused) problems.push(`${id}: focus did not land on the back's heading`);
+    if (after.top < -1 || after.bottom > after.screen + 1) problems.push(`${id}: the back's heading is at ${after.top} px, off a ${after.screen} px screen`);
+    await plate.locator('.back [data-turn]').focus();
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(TURN_MS + 500);
+    const home = await plate.evaluate((el) => {
+      const box = el.querySelector('.front [data-turn]').getBoundingClientRect();
+      return { top: Math.round(box.top), bottom: Math.round(box.bottom), screen: window.innerHeight };
+    });
+    if (home.bottom < 1 || home.top > home.screen - 1) problems.push(`${id}: after turning back, the bar is at ${home.top} px, off the screen`);
+  }
+  record(3, `at ${width} × ${height} the back is read from its top`, problems, `${count} plates turned`);
+  await context.close();
+}
+
+/* ---------- printed ---------- */
+
+{
+  const problems = [];
+  for (const path of ['/', '/work/kinetomo']) {
+    const { context, page } = await open(path, { width: 816, height: 1056 });
+    await page.emulateMedia({ media: 'print' });
+    const found = await page.evaluate(() => {
+      const out = [];
+      for (const back of document.querySelectorAll('.plate .back')) {
+        const style = getComputedStyle(back);
+        if (style.visibility !== 'visible' || back.getBoundingClientRect().height < 20) out.push(`the back of ${back.closest('.plate').id} does not print`);
+      }
+      const bars = [...document.querySelectorAll('.plate .foot')].filter((bar) => getComputedStyle(bar).display !== 'none').length;
+      if (bars) out.push(`${bars} bars print`);
+      for (const panel of document.querySelectorAll('details')) {
+        // A panel the page has taken away altogether is not one that failed to open.
+        if (!panel.checkVisibility()) continue;
+        const body = [...panel.children].find((child) => child.tagName !== 'SUMMARY');
+        if (body && body.getBoundingClientRect().height < 4) out.push(`a closed panel prints closed: “${panel.querySelector('summary').textContent.trim().slice(0, 30)}”`);
+      }
+      return [...new Set(out)];
+    });
+    for (const problem of found) problems.push(`${path}: ${problem}`);
+    await context.close();
+  }
+  record(4, 'printed, both sides of every plate show, with no bars, and panels are open', problems, 'print styles on / and /work/kinetomo');
+}
+
+/* ---------- the duel demo ---------- */
+
+{
+  // Whatever the gap between the two presses, the round has to end and say how.
+  const { context, page } = await open('/work/secuspark', { width: 390, height: 844 });
+  const problems = [];
+  let rounds = 0;
+  for (const mode of ['open', 'locked']) {
+    await page.locator(`duel-demo input[value="${mode}"]`).check();
+    for (const gap of ['both', 0, 300, 700, 1200]) {
+      if (gap === 'both') {
+        await page.locator('duel-demo [data-player="both"]').click();
+      } else {
+        await page.locator('duel-demo [data-player="A"]').click();
+        if (gap) await page.waitForTimeout(gap);
+        await page.locator('duel-demo [data-player="B"]').click();
+      }
+      await page.waitForTimeout(2400);
+      const state = await page.evaluate(() => {
+        const demo = document.querySelector('duel-demo');
+        return {
+          end: demo.querySelector('.log .end')?.textContent ?? '',
+          count: demo.querySelector('[data-count]').textContent,
+          round: demo.querySelector('[data-round]').textContent,
+          again: !demo.querySelector('[data-reset]').hidden,
+          dimmed: [...demo.querySelectorAll('[data-player]')].every((key) => key.getAttribute('aria-disabled') === 'true')
+        };
+      });
+      rounds += 1;
+      const what = `${mode === 'locked' ? 'with' : 'without'} the lock, ${gap === 'both' ? 'both at once' : `${gap} ms apart`}`;
+      if (!state.end || !state.again) problems.push(`${what}: the round never ended (${state.count} of 2)`);
+      if (!state.dimmed) problems.push(`${what}: a spent button still looks live`);
+      if (mode === 'locked' && (state.count !== '2' || state.round !== '4')) problems.push(`${what}: ended at ${state.count} of 2, round ${state.round}`);
+      // Without the lock, answers under 900 ms apart both read old state; later ones don't.
+      const lost = mode === 'open' && (gap === 'both' || gap < 900);
+      if (mode === 'open' && (state.count === '1') !== lost) problems.push(`${what}: ended at ${state.count} of 2`);
+      await page.locator('duel-demo [data-reset]').click();
+    }
+  }
+  record(3, 'the duel demo ends whatever the gap between the two answers', problems, `${rounds} rounds`);
+  await context.close();
+}
+
 /* ---------- 4. script off ---------- */
 
 {

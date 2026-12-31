@@ -1,7 +1,7 @@
 /**
  * Takes screenshots of pages for a person to look at. Not a test: it asserts nothing.
  *   node tests/shots/shoot.mjs <base-url> <out-dir> <spec> [<spec> ...]
- * A spec is path@WIDTHxHEIGHT[:full][:turn=N][:at=selector][:nojs][:dpr=1][:name=label]
+ * A spec is path@WIDTHxHEIGHT[:full][:turn=N][:at=selector][:nojs][:dpr=1][:wait=ms][:name=label]
  * Chrome can't draw a picture taller than 16,384 px, so use dpr=1 for a long page.
  */
 import { chromium } from 'playwright-core';
@@ -45,6 +45,9 @@ for (const spec of specs) {
     await page.evaluate((sel) => document.querySelector(sel)?.scrollIntoView({ block: 'start' }), at);
     await page.waitForTimeout(250);
   }
+
+  const wait = Number(flag('wait'));
+  if (wait) await page.waitForTimeout(wait);
 
   if (flag('full')) {
     // Walk down the page so pictures that load on approach are there for the picture.

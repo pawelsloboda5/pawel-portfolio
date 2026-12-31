@@ -1,143 +1,107 @@
 /**
- * The duel re-creation. Each answer reads how many answers the round has, then writes that
- * number plus one. Two answers inside half a second both read the old number unless the
- * lock is on.
+ * The duel re-creation. Each answer reads the round at once and writes a moment later.
+ * A second answer that arrives in between reads old state, unless the lock is on.
+ * The round itself is in src/lib/duelRound.ts; this file only draws it.
  */
 
-const TOGETHER_MS = 500;
-const STEP_MS = 450;
+import { Round, type Player } from '../lib/duelRound';
+
+/** How long an answer takes between reading the round and writing to it. */
+const WRITE_MS = 900;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
-type Player = 'A' | 'B';
-
 class DuelDemo extends HTMLElement {
-  private count = 0;
-  private round = 3;
-  private waiting: Player | null = null;
-  private timer: ReturnType<typeof setTimeout> | undefined;
-  private answered = new Set<Player>();
-  private run = 0;
+  private round = this.fresh();
+  private timers = new Set<ReturnType<typeof setTimeout>>();
 
   connectedCallback() {
     this.addEventListener('click', (event) => {
       const target = event.target as Element;
       if (target.closest('[data-reset]')) return this.reset();
       const key = target.closest<HTMLElement>('[data-player]');
-      if (!key) return;
+      if (!key || key.getAttribute('aria-disabled') === 'true') return;
       const who = key.dataset.player;
-      if (who === 'both') this.together();
+      if (who === 'both') this.press('A', 'B');
       else if (who === 'A' || who === 'B') this.press(who);
     });
     this.addEventListener('change', () => this.reset());
   }
 
-  private get locked() {
-    return this.querySelector<HTMLInputElement>('input[value="locked"]')?.checked ?? false;
+  private fresh() {
+    return new Round(this.querySelector<HTMLInputElement>('input[value="locked"]')?.checked ?? false);
   }
 
-  private press(player: Player) {
-    if (this.answered.has(player)) return;
-    if (this.waiting && this.waiting !== player) {
-      clearTimeout(this.timer);
-      this.waiting = null;
-      return this.together();
-    }
-    if (this.waiting) return;
-    this.waiting = player;
-    this.timer = setTimeout(() => {
-      this.waiting = null;
-      void this.alone(player);
-    }, TOGETHER_MS);
+  /** One or both players answer. All of them read before any of them writes. */
+  private press(...players: Player[]) {
+    for (const player of players) this.log(this.round.answer(player));
+    for (const player of players) if (this.round.due(player)) this.later(player);
+    this.keys();
   }
 
-  private async alone(player: Player) {
-    this.answered.add(player);
-    const before = this.count;
-    const done = await this.steps([
-      `Player ${player} reads the round: ${before} of 2 answers.`,
-      `Player ${player} writes ${before + 1} of 2.`
-    ]);
-    if (!done) return;
-    this.setCount(before + 1);
-    if (this.count === 2) this.finish(true);
+  private later(player: Player) {
+    const round = this.round;
+    const timer = setTimeout(
+      () => {
+        this.timers.delete(timer);
+        if (round !== this.round) return;
+        const { lines, next } = round.write(player);
+        this.log(lines);
+        this.show('[data-count]', round.count);
+        if (next) this.later(next);
+        if (round.done) this.finish(round.ok);
+      },
+      still.matches ? 0 : WRITE_MS
+    );
+    this.timers.add(timer);
   }
 
-  private together() {
-    if (this.answered.size) return;
-    this.answered.add('A').add('B');
-    if (this.locked) {
-      void this.steps([
-        'Player A takes the lock and reads the round: 0 of 2 answers.',
-        'Player B waits for the lock.',
-        'Player A writes 1 of 2 and lets go of the lock.',
-        'Player B takes the lock and reads the round: 1 of 2 answers.',
-        'Player B writes 2 of 2.'
-      ]).then((done) => {
-        if (!done) return;
-        this.setCount(2);
-        this.finish(true);
-      });
-    } else {
-      void this.steps([
-        'Player A reads the round: 0 of 2 answers.',
-        'Player B reads the round: 0 of 2 answers.',
-        'Player A writes 1 of 2.',
-        'Player B writes 1 of 2.'
-      ]).then((done) => {
-        if (!done) return;
-        this.setCount(1);
-        this.finish(false);
-      });
-    }
-  }
-
-  /** Writes the lines one at a time. Resolves false if the demo was reset meanwhile. */
-  private async steps(lines: string[]) {
-    const mine = this.run;
-    const log = this.querySelector('.log');
+  private log(lines: string[], end = false) {
+    const list = this.querySelector('.log');
     for (const line of lines) {
-      if (!still.matches) await new Promise((resolve) => setTimeout(resolve, STEP_MS));
-      if (mine !== this.run || !log) return false;
       const item = document.createElement('li');
+      if (end) item.className = 'end';
       item.textContent = line;
-      log.append(item);
+      list?.append(item);
     }
-    return true;
   }
 
-  private setCount(count: number) {
-    this.count = count;
-    const out = this.querySelector('[data-count]');
-    if (out) out.textContent = String(count);
+  private show(selector: string, value: number) {
+    const out = this.querySelector(selector);
+    if (out) out.textContent = String(value);
+  }
+
+  /** A key that can do nothing more says so, and keeps its place in the tab order. */
+  private keys() {
+    for (const key of this.querySelectorAll<HTMLElement>('[data-player]')) {
+      const who = key.dataset.player;
+      const spent = who === 'both' ? this.round.answered.size > 0 : this.round.answered.has(who as Player);
+      if (spent) key.setAttribute('aria-disabled', 'true');
+      else key.removeAttribute('aria-disabled');
+    }
   }
 
   private finish(ok: boolean) {
-    const log = this.querySelector('.log');
-    if (ok) {
-      this.round += 1;
-      const out = this.querySelector('[data-round]');
-      if (out) out.textContent = String(this.round);
-    }
-    const item = document.createElement('li');
-    item.className = 'end';
-    item.textContent = ok
-      ? 'Both answers are in. The round moves on to 4.'
-      : 'Both answers read old state. The round shows 1 of 2 and waits for an answer that already came.';
-    log?.append(item);
+    if (ok) this.show('[data-round]', 4);
+    this.log(
+      [
+        ok
+          ? 'Both answers are in. The round moves on to 4.'
+          : 'Both answers read old state. The round shows 1 of 2 and waits for an answer that already came.'
+      ],
+      true
+    );
     const reset = this.querySelector<HTMLElement>('[data-reset]');
     if (reset) reset.hidden = false;
   }
 
   private reset() {
-    this.run += 1;
-    clearTimeout(this.timer);
-    this.waiting = null;
-    this.answered.clear();
-    this.round = 3;
-    this.setCount(0);
-    const round = this.querySelector('[data-round]');
-    if (round) round.textContent = '3';
+    for (const timer of this.timers) clearTimeout(timer);
+    this.timers.clear();
+    this.round = this.fresh();
+    this.show('[data-count]', 0);
+    this.show('[data-round]', 3);
     this.querySelector('.log')?.replaceChildren();
+    this.keys();
     const reset = this.querySelector<HTMLElement>('[data-reset]');
     if (reset) reset.hidden = true;
   }

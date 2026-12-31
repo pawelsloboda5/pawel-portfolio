@@ -22,7 +22,7 @@ export const featuredProjects: FeaturedProject[] = [
       'The SecuSpark inventory: a blue slime character with four gear slots, beside a grid of items such as a Packet Slicer and a Rootkit Scythe.',
     outcomes: [
       'Live duels sometimes never finished, because two answers landing almost together both read old state. One database function now locks, checks, scores and advances the round.',
-      'Checkout failed silently for a week after a provider key expired. Every failed checkout now raises an alert, and a health check runs every hour.',
+      'In 2026 checkout failed silently for a week after a provider key expired. Every failed checkout now raises an alert, and a health check runs every hour.',
       '21,466 automated tests passed on the release of 2 December 2026.'
     ],
     features: [
@@ -118,7 +118,7 @@ export const featuredProjects: FeaturedProject[] = [
   {
     id: 'back-tester',
     title: 'Crude-oil back-tester',
-    tagline: 'The 21,289% return that wasn’t real',
+    tagline: 'The 21,289% return of January 2026 that wasn’t real',
     description:
       'A Python back-tester for micro crude-oil futures. In January 2026 one run reported a 21,289% return. The price file had several contract months mixed together, so the test was buying one contract and “selling” another. On clean data the same strategy lost 152%, more than the whole starting balance, with the loss limits switched off. I stopped at back-testing. The code is public.',
     mobileDescription:

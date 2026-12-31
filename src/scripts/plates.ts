@@ -20,8 +20,14 @@ for (const plate of document.querySelectorAll<HTMLElement>('.plate.turns')) {
     const toBack = bar.dataset.turn === 'back';
     const wait = still.matches ? 0 : TURN_MS;
 
-    // Read the new side from its top, not from wherever the bar happened to be.
-    plate.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' });
+    // Read the back from its top, not from wherever the bar happened to be. A plate taller
+    // than the window goes to the window's top, because "nearest" would keep its foot in
+    // view and leave the heading above the screen. On the way back, focus returns to the
+    // front's bar, so that is what has to be on screen.
+    const tall = plate.getBoundingClientRect().height > window.innerHeight;
+    const behavior = still.matches ? 'auto' : 'smooth';
+    if (toBack || !tall) plate.scrollIntoView({ block: toBack && tall ? 'start' : 'nearest', behavior });
+    else front.querySelector('[data-turn]')?.scrollIntoView({ block: 'nearest', behavior });
 
     plate.classList.add('moving');
     plate.classList.toggle('turned', toBack);
@@ -32,8 +38,13 @@ for (const plate of document.querySelectorAll<HTMLElement>('.plate.turns')) {
       ? back.querySelector<HTMLElement>('.back-title')
       : front.querySelector<HTMLElement>('[data-turn]');
 
-    // The arriving side becomes visible at half time. Focus can't land on it before then.
-    setTimeout(() => target?.focus({ preventScroll: true }), wait / 2 + 30);
+    // The arriving side becomes visible at half time, and focus can't land on it before
+    // then. A late frame can delay that, so keep trying until focus is where it should be.
+    const land = (triesLeft: number) => {
+      target?.focus({ preventScroll: true });
+      if (document.activeElement !== target && triesLeft > 0) requestAnimationFrame(() => land(triesLeft - 1));
+    };
+    setTimeout(() => land(30), wait / 2 + 30);
     setTimeout(() => {
       plate.classList.remove('moving');
       busy = false;

@@ -29,8 +29,22 @@ const phone = shot.phone ? await sources(shot.phone.src) : undefined;
     {
       phone && (
         <>
-          <source media="(max-width: 599px)" type="image/avif" srcset={phone.avif.srcSet.attribute} sizes="100vw" />
-          <source media="(max-width: 599px)" type="image/webp" srcset={phone.webp.srcSet.attribute} sizes="100vw" />
+          <source
+            media="(max-width: 599px)"
+            type="image/avif"
+            srcset={phone.avif.srcSet.attribute}
+            sizes="100vw"
+            width={shot.phone?.src.width}
+            height={shot.phone?.src.height}
+          />
+          <source
+            media="(max-width: 599px)"
+            type="image/webp"
+            srcset={phone.webp.srcSet.attribute}
+            sizes="100vw"
+            width={shot.phone?.src.width}
+            height={shot.phone?.src.height}
+          />
         </>
       )
     }

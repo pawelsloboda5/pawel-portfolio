@@ -158,7 +158,7 @@ Each row shows the name and the first sentence. It opens to the rest.
 - Built with Next.js 16, Cloudflare Workers, D1, Drizzle.
 - Link: https://usidlaws.com
 
-**CyberCane.** A phishing filter for health clinics, built in 22 hours at a September 2025 hackathon. I led the team of three. It checks each message against fixed rules, then shows the closest known attack beside its verdict. It’s a prototype. The one saved evaluation tested only the rules: they caught 1 of 1,565 phishing emails and marked 71 for review. The AI step was never scored.
+**CyberCane.** A phishing filter for health clinics, built in 22 hours at a September 2025 hackathon. I led the team of three. It checks each message against fixed rules, then shows the closest known attack beside its verdict. It’s a prototype. The one saved evaluation, from September 2025, tested only the rules: they caught 1 of 1,565 phishing emails and marked 71 for review. The AI step was never scored.
 
 - Built with Next.js, FastAPI, PostgreSQL, pgvector, OpenAI.
 - Link: https://www.loom.com/share/bbf84dcad8484863bbf4febc4674518b
@@ -188,7 +188,7 @@ Each row shows the name and the first sentence. It opens to the rest.
 - Built with C, Docker.
 - Code on GitHub: https://github.com/pawelsloboda5/FFmpeg/tree/engine/43dbc011fa
 
-**CalWORKs analysis.** Uses Census survey data on 167,262 California households to estimate who qualifies for the state’s cash aid. An early version dropped households with no income before the test ran. I fixed that and added a check for it (2024).
+**CalWORKs analysis.** Uses Census survey data on 167,262 California households to estimate who qualifies for the state’s cash aid (2024). An early version dropped households with no income before the test ran. I fixed that and added a check for it.
 
 - Built with Python, pandas, Census PUMS.
 - Code on GitHub: https://github.com/pawelsloboda5/calworks-analysis
@@ -257,7 +257,7 @@ Starter questions, each with the written answer. With script off these are the w
 > Public tool servers for coding agents: Built at ChainIT, open without a login  
 > FieldLiaison: A phone-first CRM for clinical liaisons  
 > CPR Metro: A website for an on-site CPR training company  
-> Crude-oil back-tester: The 21,289% return that wasn’t real  
+> Crude-oil back-tester: The 21,289% return of January 2026 that wasn’t real  
 >   
 > There are 13 smaller ones too. Which one do you want to know about?
 
@@ -418,7 +418,7 @@ SecuSpark turns certification study into a role-playing game you play in the bro
 
 Live duels sometimes never finished, because two answers landing almost together both read old state. One database function now locks, checks, scores and advances the round.
 
-Checkout failed silently for a week after a provider key expired. Every failed checkout now raises an alert, and a health check runs every hour.
+In 2026 checkout failed silently for a week after a provider key expired. Every failed checkout now raises an alert, and a health check runs every hour.
 
 **Built with** TypeScript, Next.js 16, React 19, Supabase, OpenAI, Playwright, TLA+.
 
@@ -466,7 +466,7 @@ The first test was flawed: one model’s answers were cut off, so the judge grad
 
 ### /work/back-tester
 
-- Page title: Crude-oil back-tester: The 21,289% return that wasn’t real | Pawel Sloboda
+- Page title: Crude-oil back-tester: The 21,289% return of January 2026 that wasn’t real | Pawel Sloboda
 - Share image alt text: Crude-oil back-tester in tall letters on a plain colour.
 - The plate at the top is the one from the home page, with the same back.
 
@@ -586,8 +586,10 @@ CPR Metro teaches CPR and first aid at workplaces around Washington, DC. The sit
 - Both answers read old state. The round shows 1 of 2 and waits for an answer that already came.
 - Without the lock, two answers that arrive together both read “0 of 2 answers” and both write “1 of 2”, so the round waits for an answer that already came. With the lock, the second answer waits, reads “1 of 2” and writes “2 of 2”, and the round moves on.
 - Status line: Round 3. 0 of 2 answers recorded.
-- Steps, one at a time: Player A reads the round: 0 of 2 answers. Player B reads the round: 0 of 2 answers. Player A writes 1 of 2. Player B writes 1 of 2.
-- Steps with the lock: Player A takes the lock and reads the round: 0 of 2 answers. Player B waits for the lock. Player A writes 1 of 2 and lets go of the lock. Player B takes the lock and reads the round: 1 of 2 answers. Player B writes 2 of 2.
+- An answer reads the round when its button is pressed and writes a moment later. A second answer that arrives in between reads the old number.
+- Steps without the lock, both at once: Player A reads the round: 0 of 2 answers. Player B reads the round: 0 of 2 answers. Player A writes 1 of 2. Player B writes 1 of 2.
+- Steps with the lock, both at once: Player A takes the lock and reads the round: 0 of 2 answers. Player B waits for the lock. Player A writes 1 of 2 and lets go of the lock. Player B takes the lock and reads the round: 1 of 2 answers. Player B writes 2 of 2 and lets go of the lock.
+- A button that can do nothing more is dimmed.
 
 **The agent simulation, on the agentic-swarm page**
 

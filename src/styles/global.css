@@ -19,7 +19,6 @@
 
   --turn: 620ms;
   --quick: 160ms;
-  --ease-turn: cubic-bezier(0.5, 0, 0.2, 1);
   --radius: 0;
 
   --display: Anybody, 'Arial Narrow', Impact, sans-serif;
@@ -305,5 +304,11 @@ button {
 @media print {
   .no-print {
     display: none !important;
+  }
+
+  /* A closed panel prints open. The script in Base.astro does the same for older browsers. */
+  details::details-content {
+    content-visibility: visible !important;
+    display: block !important;
   }
 }

@@ -27,10 +27,7 @@ const unit = pair.unit === '%' ? '%' : ` ${pair.unit}`;
           <dt>{row.name}</dt>
           <dd>
             <span class:list={['bar', row.kind]} style={`--share:${(row.value / top) * 100}%`} aria-hidden="true" />
-            <span class="value">
-              {row.value}
-              {unit}
-            </span>
+            <span class="value">{`${row.value}${unit}`}</span>
           </dd>
         </div>
       ))

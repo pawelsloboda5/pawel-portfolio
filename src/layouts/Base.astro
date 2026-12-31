@@ -27,7 +27,7 @@ const {
   noindex = false
 } = Astro.props;
 
-const canonical = new URL(Astro.url.pathname, siteConfig.url).href;
+const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), siteConfig.url).href;
 const imageUrl = new URL(image, siteConfig.url).href;
 
 const fontCss = `
@@ -70,6 +70,21 @@ const fontCss = `
     {schema.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} />)}
 
     <script is:inline set:html={FIT_SCRIPT}></script>
+    <script is:inline>
+      // A closed panel prints open, then closes again.
+      addEventListener('beforeprint', () => {
+        for (const panel of document.querySelectorAll('details:not([open])')) {
+          panel.open = true;
+          panel.dataset.printing = '';
+        }
+      });
+      addEventListener('afterprint', () => {
+        for (const panel of document.querySelectorAll('details[data-printing]')) {
+          panel.open = false;
+          delete panel.dataset.printing;
+        }
+      });
+    </script>
     <noscript>
       <style>
         .needs-js {

@@ -27,7 +27,7 @@ The site's claim is that Pawel builds AI systems and then measures them honestly
 
 ## Rules the whole site follows
 
-1. **A plate owns two colours, and the back swaps them.** The pair appears on that plate, on the top of that work's own page and in its share image. It is used nowhere else. Everything between plates is black ink on white paper.
+1. **A plate owns two colours, and the back swaps them.** The pair appears on that plate, on the top of that work's own page, in its share image, and on the “Next” band that leads to it from the page before. It is used nowhere else. Everything between plates is black ink on white paper.
 2. **The bar turns the plate.** A plate with no recorded failure has no bar. Do not invent a back.
 3. **Every number has its date and its test within reach**: in the same sentence, the caption, or the “How this was measured” panel under it.
 4. **State is written in words**: “Live”, “A working Windows prototype, not released”, “Public code”. No coloured dots or badges.
@@ -49,7 +49,6 @@ The site's claim is that Pawel builds AI systems and then measures them honestly
 
   --turn: 620ms;                          /* a plate turning over */
   --quick: 160ms;                         /* page changes */
-  --ease-turn: cubic-bezier(.5, 0, .2, 1);
   --radius: 0;
 }
 ```
@@ -92,7 +91,7 @@ The root size is 17 px, and 18 px from 900 px up.
 | Name on a plate | fitted | fitted | 0.86 | Anybody 640 to 800 | See “Name fit” |
 | Figure | 82 | 171 | 0.9 | Anybody 750, width 80 | `clamp(4rem, 21vw, 8rem)`, then 9.5rem from 900 px |
 | Section heading on paper | 40 | 72 | 0.95 | Anybody 760, width 72 | `text-wrap: balance` |
-| Row title | 24 | 27 | 1.1 | Anybody 700, width 85 | |
+| Row title | 24 | 25 | 1.1 | Anybody 700, width 85 | |
 | Plate sentence | 23.4 | 24.75 | 1.32 | Instrument 400 | 30 characters wide at most |
 | Bar, top row, labels, links | 17 to 19 | 18 to 20 | 1.3 | Instrument 650 | |
 | Body | 17 | 18 | 1.5 | Instrument 400 | 60 characters wide at most |
@@ -116,7 +115,7 @@ Each plate name is one to three lines. Every line is set at the same size and st
 
 - **Phone (up to 599 px):** one column, 20 px side margins. This is the design; the others adapt it.
 - **Tablet (600 to 899 px):** one column, 40 px margins.
-- **Desktop (900 px and up):** 48 px margins. On a plate, the sentence takes the left half and the figure the right, both resting on the bottom edge. On paper, 1240 px maximum and two columns, 5fr and 7fr with a 64 px gap: heading on the left, content on the right.
+- **Desktop (900 px and up):** 48 px margins. On a plate, the sentence takes the left half and the figure the right, both resting on the bottom edge. The first plate has no figure, so its sentence sits on the right, under the end of the name. On paper, 1240 px maximum and two columns, 5fr and 7fr with a 64 px gap: heading on the left, content on the right.
 - A plate is at least `100svh` high and grows if its text needs more. Nothing scrolls sideways at 320 px.
 
 ## Site map
@@ -178,9 +177,9 @@ Anatomy of the front: top row (state, in bold), name, sentence, a text link “R
 | Back | Background `b`, text `a`. The bar reads “Back to the front”. Keyboard focus is on the back's heading |
 | Returned | The front again. Focus is on the front's bar |
 | One side only | No bar. The text link is the only control |
-| Not fully on screen when pressed | The plate scrolls to the nearest edge of the window, so the new side is read from its top |
+| Not fully on screen when pressed | The plate scrolls to the nearest edge of the window, so the new side is read from its top. A plate taller than the window goes to the window's top when it turns to its back, and on the way back the front's bar is kept on screen |
 | Reduced motion | The sides swap at once |
-| No JavaScript, or printed | Both sides stacked, front first, with no bars |
+| No JavaScript, or printed | Both sides stacked, front first, with no bars. Printed, closed panels are open |
 | Hover on the bar | The turn icon rotates a quarter turn. Inside `@media (hover: hover)` |
 
 The hidden side has `visibility: hidden` and the `inert` attribute, so it is out of the tab order and unseen by a screen reader. The bar is a `<button>`. A struck-out figure carries a visually hidden “was” before it, and a struck line drawn in CSS.
@@ -191,7 +190,7 @@ Thirteen ruled rows on paper. Name in Anybody, then the first sentence of the de
 
 ### 4. Where I've worked
 
-Four entries in one list, newest first. Each has company, title, dates and text, all visible. ChainIT shows its two sentences and a link to its page, because its seven pieces of work are there. From 900 px, dates and company take the left column.
+Four entries in one list, newest first. Each has company, title, dates and text, all visible. ChainIT shows its two sentences and a link to its page, because its seven pieces of work are there. From 1100 px, dates and company take the left column. Between 900 and 1100 px that column would be 160 px wide, so the entry stays stacked.
 
 ### 5. About
 
@@ -211,11 +210,11 @@ The footer is the bottom of this plate: the copyright line, the note about the c
 
 Phone order. Desktop uses the paper grid.
 
-1. **The plate**, as on the home page, with the name as `h1`. Its top row is the site header: “Pawel Sloboda” (to the home page), “Work”, “Email”. The state moves to a line above the sentence. The plate is 78svh high at least, so the page below shows.
+1. **The plate**, as on the home page, with the name as `h1`. Its top row is the site header: “Pawel Sloboda” (to the home page), “Work”, “Resume”, “Email”. With script off both sides are stacked, so the page then has two first-level headings, the name and the back's. The state moves to a line above the sentence. The plate is 78svh high at least, so the page below shows.
 2. **What it is**: the description from `COPY.md`.
 3. **Evidence**: one block from the table below, under the project's question as a heading.
-4. **What went wrong**: heading and full text, for the five plates that turn. This is the long version of the back.
-5. **How this was measured**: the `Measured` panel, when `COPY.md` has its answers.
+4. **How this was measured**: the `Measured` panel, when `COPY.md` has its answers. It closes the evidence block, so each number has its test directly under it.
+5. **What went wrong**: heading and full text, for the five plates that turn. This is the long version of the back.
 6. **Built with** as one sentence, then links: site, code.
 7. **Next**: a band in the next work's two colours with its name, linking to its page.
 
@@ -236,7 +235,7 @@ Phone order. Desktop uses the paper grid.
 
 **Component: `Shot`.** A `<figure>` with a picture and a caption. No states.
 
-**Component: `DuelDemo`** (SecuSpark). Two buttons, “Player A answers” and “Player B answers”, and a switch between “Without the lock” and “With the lock”. Pressing both within half a second without the lock shows both answers reading round 3, both writing round 4, and the duel stuck. With the lock, the second answer waits, reads round 4, and the duel moves on. Each step is a line of text in a live region, so the demo works without sight. It is labelled “A small re-creation, not the real game”.
+**Component: `DuelDemo`** (SecuSpark). Three buttons, “Player A answers”, “Player B answers” and “Both at the same moment”, and a switch between “Without the lock” and “With the lock”. An answer reads the round when its button is pressed and writes 900 ms later. Without the lock, a second answer inside that time also reads “0 of 2”, both write “1 of 2”, and the round is stuck. With the lock, the second answer waits, reads “1 of 2”, writes “2 of 2”, and the round moves on. Every answer that arrives is written, so the demo always ends, and a button that can do nothing more is dimmed. Each step is a line of text in a live region, so the demo works without sight. It is labelled “A small re-creation, not the real game”. The round's rules are in `src/lib/duelRound.ts` and have their own unit tests.
 
 **Component: `SwarmDemo`** (agentic-swarm). Twenty-four numbered squares, one set to hang, and two buttons: “All at once” and “In waves”. All at once: 23 finish and the run waits for agent 17 with a rising count of minutes. In waves: six at a time, agent 17 times out, is tried once more, and the report names it as missing. A “Stop” button shows while it runs. It is labelled “A simulation with one agent set to hang”. Finished squares are filled, the hung one is outlined, and each carries its number, so no state depends on colour alone.
 
@@ -254,7 +253,7 @@ Pawel is keeping it. It moves from a floating button to a section on paper calle
 The server route has these limits before it goes live:
 
 - A limit on requests per address, and a ceiling on model calls per server instance per hour. Past either one, the route answers from the written fallback, not from the model, and says so.
-- Messages are capped at 500 characters, history at 12 turns, and replies at 500 tokens.
+- A new message is capped at 500 characters, history at 12 turns of at most 1,000 characters each, and replies at 500 tokens.
 - The key is read from `process.env` at request time. From Astro 6 on, `import.meta.env` values are written into the build, so a key must never be read from there.
 - A monthly spending cap at the provider. This is set in the provider's account, not in code.
 

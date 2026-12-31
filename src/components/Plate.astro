@@ -350,8 +350,9 @@ const hasTop = Astro.slots.has('top');
     outline-offset: -7px;
   }
 
+  /* The label sits in the middle of the bar, so 4 px of padding moves it 2 px. */
   .foot:active {
-    padding-top: 2px;
+    padding-top: 4px;
   }
 
   .foot svg {
@@ -427,11 +428,20 @@ const hasTop = Astro.slots.has('top');
     }
   }
 
+  /* On paper both sides are stacked, front first, and there is nothing to press. */
   @media print {
-    .side {
+    .side,
+    :global(.js) .side {
+      grid-area: auto;
+      visibility: visible !important;
+      transform: none !important;
       min-height: 0 !important;
       padding-bottom: var(--space-5);
       break-inside: avoid;
+    }
+
+    .foot {
+      display: none !important;
     }
   }
 </style>

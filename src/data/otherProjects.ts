@@ -53,7 +53,7 @@ export const otherProjects: OtherProject[] = [
     id: 'cybercane',
     title: 'CyberCane',
     description:
-      'A phishing filter for health clinics, built in 22 hours at a September 2025 hackathon. I led the team of three. It checks each message against fixed rules, then shows the closest known attack beside its verdict. It’s a prototype. The one saved evaluation tested only the rules: they caught 1 of 1,565 phishing emails and marked 71 for review. The AI step was never scored.',
+      'A phishing filter for health clinics, built in 22 hours at a September 2025 hackathon. I led the team of three. It checks each message against fixed rules, then shows the closest known attack beside its verdict. It’s a prototype. The one saved evaluation, from September 2025, tested only the rules: they caught 1 of 1,565 phishing emails and marked 71 for review. The AI step was never scored.',
     techStack: ['Next.js', 'FastAPI', 'PostgreSQL', 'pgvector', 'OpenAI'],
     githubUrl: repoLinks.cyberCane,
     externalUrl: projectLinks.cyberCaneDemo,
@@ -107,7 +107,7 @@ export const otherProjects: OtherProject[] = [
     id: 'calworks-analysis',
     title: 'CalWORKs analysis',
     description:
-      'Uses Census survey data on 167,262 California households to estimate who qualifies for the state’s cash aid. An early version dropped households with no income before the test ran. I fixed that and added a check for it (2024).',
+      'Uses Census survey data on 167,262 California households to estimate who qualifies for the state’s cash aid (2024). An early version dropped households with no income before the test ran. I fixed that and added a check for it.',
     techStack: ['Python', 'pandas', 'Census PUMS'],
     githubUrl: repoLinks.calworks,
     category: 'Data'
