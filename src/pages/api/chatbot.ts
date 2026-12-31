@@ -42,8 +42,8 @@ function toOpenAIHistory(history: ClientMessage[]) {
 }
 
 function getApiKey(): string | undefined {
-  // Prefer runtime env (Vercel) with fallback to build-time env (local dev)
-  return process.env.OPENAI_API_KEY || (import.meta as any).env?.OPENAI_API_KEY;
+  // Read at request time only. A value read from import.meta.env is written into the build.
+  return process.env.OPENAI_API_KEY;
 }
 
 export const POST: APIRoute = async ({ request }) => {

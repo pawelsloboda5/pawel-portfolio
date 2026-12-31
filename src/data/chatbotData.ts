@@ -95,7 +95,7 @@ export const keywordPatterns: KeywordPattern[] = [
     response: quote(profile.bio[0])
   },
   {
-    keywords: ['about', 'background', 'school', 'degree', 'football', 'games', 'kongregate'],
+    keywords: ['about', 'background', 'games', 'kongregate', 'scratch'],
     priority: 9,
     response: quote(profile.bio[2])
   },

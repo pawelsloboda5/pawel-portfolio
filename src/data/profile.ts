@@ -23,7 +23,7 @@ export const profile = {
   bio: [
     'I write software by directing AI coding agents, mostly Claude Code, Codex and Cursor, and I do it at high volume. The agents are fast, and they sound sure of themselves when they’re wrong. So I set the design and the rules, build the checks, and review what comes back.',
     'My own results get the same treatment. In January 2026 a 21,289% trading return turned out to be a bad data file. In December 2026 my video editor lost its first test to plain Claude, which finished three videos out of three. Mine finished none.',
-    'I started in Scratch and Stencyl, then moved to HTML5 and JavaScript. As a young teenager I published browser games on Kongregate, where they were played tens of thousands of times. I came back to coding in 2022, while I studied computer technology at Bowie State University (B.S., 3.5 GPA) and played college football.',
+    'I started in Scratch and Stencyl, then moved to HTML5 and JavaScript. As a young teenager I published browser games on Kongregate, where they were played tens of thousands of times. I came back to coding in 2022.',
     'I speak English and Polish. I’m a US citizen, and I previously held a DoD Public Trust determination (not active). I also hold two Microsoft certifications, AZ-900 and AI-900.'
   ],
 

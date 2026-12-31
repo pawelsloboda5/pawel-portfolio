@@ -7,6 +7,31 @@ import { projectLinks, repoLinks } from './links';
 
 export const otherProjects: OtherProject[] = [
   {
+    id: 'cackpot',
+    title: 'Cackpot',
+    description:
+      'Cackpot is a street-heist game for Windows, in development. The server judges every shot, and police respond to what you do. I write the rules and make the design decisions. AI coding agents build it under tests I set. It isn’t released and has no players yet.',
+    techStack: [],
+    category: 'Games'
+  },
+  {
+    id: 'seekle',
+    title: 'Seekle',
+    description:
+      'Seekle is a sales-lead tool. AI agents read public posts and listings for signs that a company is ready to buy, and your votes on a few leads steer the next search. I led development. Two other people also wrote code.',
+    techStack: [],
+    externalUrl: projectLinks.seekle,
+    category: 'AI'
+  },
+  {
+    id: 'missionindex',
+    title: 'MissionIndex',
+    description:
+      'MissionIndex is a demo I built in four days in March 2026. You ask one question, and it decides whether the answer is in a table or a document, then replies with a citation. It runs on demo data.',
+    techStack: [],
+    category: 'AI'
+  },
+  {
     id: 'apicus',
     title: 'Apicus',
     description:

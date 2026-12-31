@@ -6,6 +6,7 @@
 export const socialLinks = {
   github: 'https://github.com/pawelsloboda5',
   linkedin: 'https://www.linkedin.com/in/pawel-sloboda-383181216/',
+  x: 'https://x.com/pawelbuilds',
   email: 'mailto:pawelsloboda5@gmail.com',
   portfolioRepo: 'https://github.com/pawelsloboda5/pawel-portfolio'
 } as const;
@@ -20,6 +21,7 @@ export const projectLinks = {
   cprMetro: 'https://www.cprmetro.org',
   chainitToolServer: 'https://sdk.chainit.online/docs/mcp',
   usidLaws: 'https://usidlaws.com',
+  seekle: 'https://www.seekleai.com',
   cyberCaneDemo: 'https://www.loom.com/share/bbf84dcad8484863bbf4febc4674518b'
 } as const;
 

@@ -96,9 +96,9 @@ export const featuredProjects: FeaturedProject[] = [
     title: 'FieldLiaison',
     tagline: 'A phone-first CRM for clinical liaisons',
     description:
-      'Clinical liaisons spend the day driving between referral sources. FieldLiaison is a CRM I’ve worked on that plans the route, logs a visit at the door and keeps saving when the signal drops. Its public page lists 8.7 million provider records (December 2026).',
+      'Clinical liaisons spend the day driving between referral sources. FieldLiaison is a CRM I built that plans the route, logs a visit at the door and keeps saving when the signal drops. Its public page lists 8.7 million provider records (December 2026).',
     mobileDescription:
-      'A CRM I’ve worked on for clinical liaisons, who spend the day on the road. It plans the route, logs a visit at the door and keeps saving when the signal drops.',
+      'A CRM I built for clinical liaisons, who spend the day on the road. It plans the route, logs a visit at the door and keeps saving when the signal drops.',
     techStack: ['Next.js', 'React', 'TypeScript', 'PostgreSQL'],
     liveUrl: projectLinks.fieldliaison,
     imageUrl: '/projects/fieldliaison-home.webp',

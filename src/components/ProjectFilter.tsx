@@ -4,6 +4,7 @@ import type { ProjectCategory } from '../types/projectCategory';
 const categories: ProjectCategory[] = [
   'All',
   'AI',
+  'Games',
   'Web apps',
   'Data',
   'Tools',
