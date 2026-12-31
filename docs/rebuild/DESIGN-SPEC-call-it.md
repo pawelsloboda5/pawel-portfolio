@@ -1,4 +1,6 @@
-# Design spec for the rebuild
+# Design spec for “Call it” (not built)
+
+Pawel chose “Both sides” on 30 December 2026. The build spec is `DESIGN-SPEC.md`. This file is kept because that spec borrows its bar charts, its “How this was measured” panel and its two simulations from here.
 
 Written 30 December 2026. The words come from `docs/rebuild/COPY.md`. The three directions are working pages in `docs/rebuild/prototypes/`. Open them from disk, no build needed.
 
