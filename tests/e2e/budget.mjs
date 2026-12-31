@@ -11,6 +11,7 @@
 
 import { chromium } from 'playwright-core';
 import { writeFileSync } from 'node:fs';
+import { brotliCompressSync } from 'node:zlib';
 
 const args = process.argv.slice(2);
 const [base, reportPath] = args.filter((arg) => !arg.startsWith('--'));
@@ -101,12 +102,19 @@ for (let run = 0; run < runs; run += 1) {
   await page.waitForTimeout(1200);
 
   const vitals = await page.evaluate(() => window.__vitals);
+  // Script written into the page counts too. It travels inside the document, so it is
+  // compressed here on its own to give it a size.
+  const inline = await page.evaluate(() =>
+    [...document.querySelectorAll('script:not([src]):not([type="application/ld+json"])')].map((s) => s.textContent).join('\n')
+  );
+  const inlineBytes = brotliCompressSync(Buffer.from(inline)).length;
   samples.push({
     lcp: vitals.lcp,
     cls: vitals.cls,
     inp: vitals.events.length ? Math.max(...vitals.events) : 0,
     interactions: vitals.events.length,
-    script: firstLoad.script,
+    script: firstLoad.script + inlineBytes,
+    inlineScript: inlineBytes,
     font: firstLoad.font,
     total: Object.values(firstLoad).reduce((sum, value) => sum + value, 0),
     files: firstFiles
@@ -129,6 +137,7 @@ for (const row of rows) {
 const sample = samples[0];
 console.log(`\nFirst load, run 1: ${sample.files.length} files`);
 for (const file of sample.files) console.log(`  ${String(file.bytes).padStart(7)}  ${file.kind.padEnd(8)} ${file.encoding.padEnd(5)} ${file.url.slice(0, 80)}`);
+console.log(`Script written into the page: ${sample.inlineScript} bytes compressed, counted in the JavaScript row.`);
 if (!sample.interactions) console.log('\nNo interaction was timed over 16 ms, so the turn is reported as 0 ms.');
 
 if (reportPath) writeFileSync(reportPath, JSON.stringify({ base, when: new Date().toISOString(), runs, rows, samples }, null, 2));
