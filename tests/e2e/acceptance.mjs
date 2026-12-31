@@ -35,6 +35,8 @@ const SCREENS = [
 ];
 /** The reveal takes 900 ms. This is long enough for it to have ended. */
 const REVEAL_MS = 1300;
+/** How long the hero's button stays off after a press that drops no squares. */
+const HOLD_MS = 600;
 
 const results = [];
 const record = (check, name, problems, note = '') => {
@@ -158,7 +160,7 @@ const heroState = () => {
   const range = host.querySelector('#call-guess');
   return {
     question: host.querySelector('.question').textContent.trim(),
-    number: host.querySelector('output').textContent.trim(),
+    number: host.querySelector('.readout .number').textContent.trim(),
     chip: host.querySelector('[data-chip]').textContent.trim(),
     button: act.textContent.trim(),
     busy: act.getAttribute('aria-disabled') === 'true',
@@ -257,6 +259,7 @@ for (const [width, height] of SCREENS) {
   if (exact.body.startsWith('You said')) problems.push('an exact guess still says “You said”');
 
   // Pressing the field sets the guess.
+  await page.waitForTimeout(HOLD_MS + 150);
   await page.locator('call-it .act').click();
   const box = await page.locator('call-it canvas').boundingBox();
   await page.mouse.click(box.x + 6, box.y + 6);
@@ -445,7 +448,34 @@ for (const [width, height] of SCREENS) {
     for (const problem of found) problems.push(`${path}: ${problem}`);
     await context.close();
   }
-  record(4, 'printed, the three answers show without the game, and panels are open', problems, 'print styles on / and /work/kinetomo');
+
+  // Paper has nothing to press: no control prints, and the written version of each one does.
+  let sheets = 0;
+  for (const path of PAGES) {
+    const { context, page } = await open(path, { width: 816, height: 1056 });
+    await page.emulateMedia({ media: 'print' });
+    const found = await page.evaluate(() => {
+      const out = [];
+      const shown = (el) => el.checkVisibility() && el.getBoundingClientRect().height > 1;
+      for (const control of document.querySelectorAll('button, input, [role="group"]')) {
+        if (shown(control)) out.push(`a control prints: “${(control.textContent.trim() || control.getAttribute('aria-label') || control.id).slice(0, 30)}”`);
+      }
+      for (const text of document.querySelectorAll('.no-js')) if (!shown(text)) out.push('the written version of a demo does not print');
+      const written = document.querySelectorAll('ask-assistant .written details');
+      if (written.length && ![...written].every(shown)) out.push('the assistant’s written answers do not print');
+      for (const bar of document.querySelectorAll('.bar')) {
+        if (getComputedStyle(bar).printColorAdjust !== 'exact') {
+          out.push('a bar is a background the printer may leave out');
+          break;
+        }
+      }
+      return [...new Set(out)];
+    });
+    sheets += 1;
+    for (const problem of found) problems.push(`${path}: ${problem}`);
+    await context.close();
+  }
+  record(4, 'printed, the three answers show without the game, panels are open, and no control prints', problems, `print styles on ${sheets} pages`);
 }
 
 /* ---------- 4. script off ---------- */
@@ -492,6 +522,8 @@ for (const [width, height] of SCREENS) {
     const dead = await plain.page.evaluate(() =>
       [...document.querySelectorAll('.needs-js')].filter((el) => el.checkVisibility()).map((el) => el.className)
     );
+    const unwritten = await plain.page.evaluate(() => [...document.querySelectorAll('.no-js')].filter((el) => !el.checkVisibility()).length);
+    if (unwritten) problems.push(`${path}: without script, the written version of a demo is hidden`);
     await plain.context.close();
 
     if (path === '/') {
@@ -542,7 +574,7 @@ for (const [width, height] of SCREENS) {
       await guess(page, 'End');
       await page.locator('call-it .act').click();
       const state = await page.evaluate(heroState);
-      if (state.chip !== 'measured' || state.busy) problems.push('the reveal still takes time with reduced motion');
+      if (state.chip !== 'measured' || !state.head) problems.push('the reveal still takes time with reduced motion');
       await still('just after a reveal');
     }
     await context.close();
@@ -576,6 +608,401 @@ for (const [width, height] of SCREENS) {
     }
   }
   record(6, 'axe finds nothing serious or critical', problems, `${passes} rule passes over ${PAGES.length + 1} pages at two widths, the home page also after a reveal`);
+}
+
+
+/* ---------- 3. a double press when nothing falls ---------- */
+
+{
+  const problems = [];
+  let presses = 0;
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    for (const [width, height] of [[390, 844], [1440, 900]]) {
+      const { context, page } = await open('/', { width, height, reducedMotion });
+      for (const how of ['Enter', 'Space', 'click']) {
+        // The starting guess is under the first answer, so no square falls and the answer is there at once.
+        const asking = await page.evaluate(heroState);
+        if (how === 'click') {
+          await page.locator('call-it .act').dblclick();
+        } else {
+          await page.locator('call-it .act').focus();
+          await page.keyboard.press(how);
+          await page.keyboard.press(how);
+        }
+        presses += 1;
+        const shown = await page.evaluate(heroState);
+        const what = `${how} twice at ${width} px${reducedMotion === 'reduce' ? ', reduced motion' : ''}`;
+        if (shown.question !== asking.question) problems.push(`${what}: the second press skipped the answer`);
+        if (shown.chip !== 'measured' || !shown.head) problems.push(`${what}: the answer is not showing`);
+        // Once the button is live again, go round to the first question.
+        await page.waitForTimeout(HOLD_MS + 150);
+        const live = await page.evaluate(heroState);
+        if (live.busy) problems.push(`${what}: the button is still off ${HOLD_MS + 150} ms after the press`);
+        for (let i = 0; i < CALLS; i += 1) {
+          await page.locator('call-it .act').click();
+          const state = await page.evaluate(heroState);
+          if (state.chip === 'measured') await page.waitForTimeout(REVEAL_MS);
+        }
+        const back = await page.evaluate(heroState);
+        if (back.question !== asking.question || back.chip !== 'your guess') {
+          await page.reload({ waitUntil: 'load' });
+        }
+      }
+      await context.close();
+    }
+  }
+  record(3, 'two quick presses never skip an answer, also when no square falls', problems, `${presses} double presses, by key and by pointer, with and without reduced motion`);
+}
+
+/* ---------- the field can say "none", and the tiny answer does not jump ---------- */
+
+{
+  const { context, page } = await open('/', { width: 390, height: 844 });
+  const problems = [];
+  await page.locator('call-it .act').click();
+  await page.waitForTimeout(REVEAL_MS);
+  await page.locator('call-it .act').click();
+  const second = await page.evaluate(heroState);
+  if (second.max !== 3) problems.push(`the second question runs to ${second.max}, so this check needs rewriting`);
+  const box = await page.locator('call-it canvas').boundingBox();
+  const firstSquare = [box.x + box.width / 6, box.y + box.height / 2];
+  await page.mouse.click(...firstSquare);
+  const one = await page.evaluate(heroState);
+  await page.mouse.click(...firstSquare);
+  const none = await page.evaluate(heroState);
+  if (one.value !== 1 || none.value !== 0) problems.push(`pressing the first square twice gave ${one.value} then ${none.value}, not 1 then 0`);
+  if (none.valueText !== '0 of 3') problems.push(`the slider says “${none.valueText}” for none`);
+
+  // Third question: one square in 1,565. While the guesses fall, no cobalt square sits in the corner.
+  await page.locator('call-it .act').click();
+  await page.waitForTimeout(HOLD_MS + 150);
+  await page.locator('call-it .act').click();
+  await guess(page, 'End');
+  await page.locator('call-it .act').click();
+  await page.waitForTimeout(300);
+  const cobalt = () => {
+    const canvas = document.querySelector('call-it canvas');
+    const want = getComputedStyle(canvas).getPropertyValue('--measured').trim();
+    const [r, g, b] = [1, 3, 5].map((at) => parseInt(want.slice(at, at + 2), 16));
+    const { data, width, height } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+    let count = 0;
+    let left = width;
+    let top = height;
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        const i = (y * width + x) * 4;
+        if (data[i + 3] > 200 && Math.abs(data[i] - r) < 12 && Math.abs(data[i + 1] - g) < 12 && Math.abs(data[i + 2] - b) < 12) {
+          count += 1;
+          left = Math.min(left, x);
+          top = Math.min(top, y);
+        }
+      }
+    }
+    return { count, left: left / width, top: top / height };
+  };
+  const falling = await page.evaluate(cobalt);
+  if (falling.count) problems.push(`a cobalt square shows during the fall, ${Math.round(falling.left * 100)}% across`);
+  await page.waitForTimeout(REVEAL_MS);
+  const shown = await page.evaluate(cobalt);
+  if (!shown.count) problems.push('no cobalt square shows after the fall');
+  else if (shown.left < 0.3 || shown.left > 0.7 || shown.top < 0.2 || shown.top > 0.8) problems.push(`the framed square is at ${Math.round(shown.left * 100)}% across and ${Math.round(shown.top * 100)}% down, not in the middle`);
+  record(2, 'the field can set a guess of none, and the framed square appears in the middle without a jump', problems, 'questions 2 and 3 at 390 × 844');
+  await context.close();
+}
+
+/* ---------- a drag paints only what changed, and the picture is the one a whole draw gives ---------- */
+
+{
+  const problems = [];
+  const screens = [
+    { width: 390, height: 844, deviceScaleFactor: 3 },
+    { width: 390, height: 844, deviceScaleFactor: 1 },
+    { width: 1024, height: 768, deviceScaleFactor: 1.5 },
+    { width: 1440, height: 900, deviceScaleFactor: 1 }
+  ];
+  let compared = 0;
+  for (const { width, height, deviceScaleFactor } of screens) {
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor });
+    const page = await context.newPage();
+    await page.goto(base + '/', { waitUntil: 'load' });
+    await page.evaluate(() => document.fonts.ready);
+    const where = `${width} px at ×${deviceScaleFactor}`;
+    for (let question = 0; question < 3; question += 1) {
+      // Up, down, to both ends and by single steps, the way a drag moves.
+      const steps = await page.evaluate(() => {
+        const slider = document.querySelector('#call-guess');
+        const max = Number(slider.max);
+        const pen = CanvasRenderingContext2D.prototype;
+        const fill = pen.fillRect;
+        let fills = 0;
+        pen.fillRect = function (...args) {
+          fills += 1;
+          return fill.apply(this, args);
+        };
+        const move = (value) => {
+          fills = 0;
+          slider.value = String(value);
+          slider.dispatchEvent(new Event('input', { bubbles: true }));
+          return fills;
+        };
+        for (const part of [0.9, 0.2, 0.55, 0, 1, 0.37, 0.62]) move(Math.round(max * part));
+        const at = Number(slider.value);
+        const out = { max, up: move(at + 1), down: move(at), far: move(max) + move(0) };
+        move(Math.round(max * 0.43));
+        pen.fillRect = fill;
+        return out;
+      });
+      if (steps.up !== 1 || steps.down !== 1) problems.push(`${where}, question ${question + 1}: one step paints ${steps.up} squares going up and ${steps.down} going down, not 1`);
+      const picture = () => page.evaluate(() => document.querySelector('call-it canvas').toDataURL());
+      const dragged = await picture();
+      // A change of width and back makes the field draw itself whole at the same size.
+      await page.setViewportSize({ width: width + 48, height });
+      await page.waitForTimeout(150);
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(150);
+      const whole = await picture();
+      compared += 1;
+      if (dragged !== whole) problems.push(`${where}, question ${question + 1}: after a drag the field is not the picture a whole draw gives`);
+      await page.locator('call-it .act').click();
+      await page.waitForTimeout(REVEAL_MS);
+      await page.locator('call-it .act').click();
+      await page.waitForTimeout(HOLD_MS + 150);
+    }
+    await context.close();
+  }
+  record(9, 'a drag paints only the squares that changed, and the field matches a whole draw', problems, `${compared} fields: three questions at four screen sizes and pixel ratios`);
+}
+
+/* ---------- 3. the two demos keep keyboard focus ---------- */
+
+{
+  const problems = [];
+  const duel = await open('/work/secuspark', { width: 1024, height: 768 });
+  await duel.page.locator('duel-demo [data-player="both"]').click();
+  await duel.page.locator('duel-demo [data-reset]').waitFor({ state: 'visible' });
+  await duel.page.locator('duel-demo [data-reset]').focus();
+  await duel.page.keyboard.press('Enter');
+  const afterReset = await duel.page.evaluate(() => document.activeElement?.getAttribute('data-player') ?? document.activeElement?.tagName);
+  if (afterReset !== 'A') problems.push(`after “Start again” focus is on ${afterReset}, not the first player’s button`);
+  const says = await duel.page.evaluate(() => [...document.querySelectorAll('duel-demo > p')].filter((p) => p.checkVisibility()).map((p) => p.textContent.replace(/\s+/g, ' ').trim()));
+  if (!says.some((text) => text.startsWith('An answer reads the round'))) problems.push('with script on, the duel has no sentence saying what it shows');
+  await duel.context.close();
+
+  const swarm = await open('/work/agentic-swarm', { width: 1024, height: 768 });
+  await swarm.page.locator('swarm-demo [data-run="all"]').click();
+  await swarm.page.locator('swarm-demo [data-stop]').waitFor({ state: 'visible' });
+  await swarm.page.locator('swarm-demo [data-stop]').focus();
+  await swarm.page.keyboard.press('Enter');
+  const stopped = await swarm.page.evaluate(() => ({
+    focus: document.activeElement?.getAttribute('data-run') ?? document.activeElement?.tagName,
+    working: document.querySelectorAll('swarm-demo .run').length,
+    status: document.querySelector('swarm-demo .status').textContent
+  }));
+  if (stopped.focus !== 'all') problems.push(`after “Stop” focus is on ${stopped.focus}, not the first button`);
+  if (stopped.working) problems.push(`after “Stop” ${stopped.working} squares still look as if they are working`);
+  if (stopped.status !== 'Stopped.') problems.push(`after “Stop” the status reads “${stopped.status}”`);
+  // "Stop" also goes away when a run ends on its own.
+  await swarm.page.locator('swarm-demo [data-run="waves"]').click();
+  await swarm.page.locator('swarm-demo [data-stop]').focus();
+  await swarm.page.locator('swarm-demo [data-stop]').waitFor({ state: 'hidden', timeout: 15000 });
+  const ended = await swarm.page.evaluate(() => document.activeElement?.getAttribute('data-run') ?? document.activeElement?.tagName);
+  if (ended !== 'all') problems.push(`when a run ends with focus on “Stop”, focus goes to ${ended}`);
+  await swarm.context.close();
+  record(3, 'the two demos never drop keyboard focus', problems, '“Start again”, “Stop”, and a run that ends on its own');
+}
+
+/* ---------- 8. dates within reach ---------- */
+
+{
+  const problems = [];
+  let lines = 0;
+  for (const slug of SLUGS) {
+    const { context, page } = await open(`/work/${slug}`);
+    const next = await page.evaluate(() => ({
+      question: document.querySelector('.next .next-question').textContent.trim(),
+      under: document.querySelector('.next .soft').textContent.trim()
+    }));
+    lines += 1;
+    if (/\d/.test(next.question) && !/\b20\d\d\b/.test(next.under)) problems.push(`/work/${slug}: “${next.question}” has a number and “${next.under}” has no date`);
+    await context.close();
+  }
+  const home = await open('/');
+  const panel = await home.page.evaluate(() => {
+    const details = document.querySelector('call-it details.measured');
+    return details ? [...details.querySelectorAll('dl > div')].map((row) => row.textContent.replace(/\s+/g, ' ').trim()) : null;
+  });
+  if (!panel) problems.push('the hero has no “How these three were measured” panel');
+  else {
+    if (panel.length !== CALLS) problems.push(`the hero’s panel has ${panel.length} entries, not ${CALLS}`);
+    for (const row of panel) if (!/\b20\d\d\b/.test(row)) problems.push(`the hero’s panel has an entry with no date: “${row.slice(0, 50)}”`);
+  }
+  await home.context.close();
+  record(8, 'a number in a “Next question” link has its date under it, and each hero question has its test within reach', problems, `${lines} links, ${panel?.length ?? 0} entries in the hero’s panel`);
+}
+
+/* ---------- layout the first pass missed ---------- */
+
+{
+  const problems = [];
+  // The panel's answers are readable columns, or stacked.
+  for (const [slug, width] of [['kinetomo', 1024], ['agentic-swarm', 1024], ['kinetomo', 900], ['back-tester', 1440]]) {
+    const { context, page } = await open(`/work/${slug}`, { width, height: 900 });
+    const narrow = await page.evaluate(() => {
+      const panel = document.querySelector('details.measured');
+      panel.open = true;
+      return [...panel.querySelectorAll('dd')].map((dd) => Math.round(dd.getBoundingClientRect().width)).filter((w) => w < 240);
+    });
+    if (narrow.length) problems.push(`/work/${slug} at ${width} px: an answer in the panel is ${narrow[0]} px wide`);
+    await context.close();
+  }
+
+  // Percentages share one scale that ends at 100.
+  {
+    const { context, page } = await open('/work/agentic-swarm', { width: 390, height: 844 });
+    const off = await page.evaluate(() =>
+      [...document.querySelectorAll('.bar-row')]
+        .map((row) => [row.querySelector('.value').textContent.trim(), row.querySelector('.bar').style.getPropertyValue('--share')])
+        .filter(([value, share]) => value.endsWith('%') && share !== value)
+    );
+    for (const [value, share] of off) problems.push(`a bar for ${value} is drawn at ${share}`);
+    await context.close();
+  }
+
+  // The drawing's labels stay at reading size and clear of each other on the smallest phone.
+  for (const width of [320, 360, 1440]) {
+    const { context, page } = await open('/work/back-tester', { width, height: 800 });
+    const labels = await page.evaluate(() => {
+      const frame = document.querySelector('.months .drawing').getBoundingClientRect();
+      return [...document.querySelectorAll('.months .label')].map((el) => {
+        const box = el.getBoundingClientRect();
+        return { text: el.textContent, size: parseFloat(getComputedStyle(el).fontSize), l: box.left, r: box.right, t: box.top, b: box.bottom, inside: box.left >= frame.left - 1 && box.right <= frame.right + 1 };
+      });
+    });
+    if (labels.length !== 4) problems.push(`the drawing has ${labels.length} labels at ${width} px`);
+    for (const label of labels) {
+      if (label.size < 15) problems.push(`“${label.text}” is ${label.size} px at ${width} px`);
+      if (!label.inside) problems.push(`“${label.text}” runs outside the drawing at ${width} px`);
+    }
+    for (let i = 0; i < labels.length; i += 1) {
+      for (let j = i + 1; j < labels.length; j += 1) {
+        const [a, b] = [labels[i], labels[j]];
+        if (a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b) problems.push(`“${a.text}” and “${b.text}” overlap at ${width} px`);
+      }
+    }
+    await context.close();
+  }
+
+  // No text under 15 px anywhere, pictures included.
+  for (const path of PAGES) {
+    for (const width of [320, 1440]) {
+      const { context, page } = await open(path, { width, height: 800 });
+      const small = await page.evaluate(() => {
+        const out = [];
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          const el = walker.currentNode.parentElement;
+          if (walker.currentNode.textContent.trim().length < 1 || !el.checkVisibility()) continue;
+          if (el.closest('script, style, noscript, title, desc, .visually-hidden')) continue;
+          let size = parseFloat(getComputedStyle(el).fontSize);
+          const svg = el.closest('svg');
+          if (svg && svg.viewBox.baseVal.width) size *= svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+          if (size < 14.95) out.push(`“${walker.currentNode.textContent.trim().slice(0, 30)}” at ${size.toFixed(1)} px`);
+        }
+        return [...new Set(out)].slice(0, 4);
+      });
+      for (const text of small) problems.push(`${path} at ${width} px: ${text}`);
+      await context.close();
+    }
+  }
+
+  // The rules between jobs are as long as the list's own.
+  {
+    const { context, page } = await open('/', { width: 768, height: 900 });
+    const short = await page.evaluate(() => {
+      const list = document.querySelector('.jobs').getBoundingClientRect();
+      return [...document.querySelectorAll('.jobs .job')].map((job) => Math.round(list.right - job.getBoundingClientRect().right)).filter((gap) => gap > 1);
+    });
+    if (short.length) problems.push(`a rule between jobs stops ${short[0]} px short of the list’s rule`);
+    await context.close();
+  }
+  record(1, 'panel columns, percent bars, the drawing’s labels, text size and the job rules', problems, 'what the independent check found in the layout');
+}
+
+/* ---------- very large text on a phone ---------- */
+
+{
+  const problems = [];
+  let checked = 0;
+  for (const path of PAGES) {
+    const { context, page } = await open(path, { width: 390, height: 844 });
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '200%';
+    });
+    await page.waitForTimeout(150);
+    const cut = await page.evaluate(() => {
+      const out = [];
+      const edge = document.documentElement.clientWidth + 1;
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        const el = node.parentElement;
+        if (node.textContent.trim().length < 1 || !el.checkVisibility() || el.closest('.visually-hidden, .skip, svg, [hidden]')) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        for (const box of range.getClientRects()) {
+          if (box.width > 1 && (box.right > edge || box.left < -1)) {
+            out.push(`“${node.textContent.trim().slice(0, 30)}” reaches ${Math.round(box.right)} px`);
+            break;
+          }
+        }
+      }
+      return [...new Set(out)].slice(0, 4);
+    });
+    checked += 1;
+    for (const text of cut) problems.push(`${path}: ${text}`);
+    await context.close();
+  }
+  record(1, 'at 390 px with text at 200%, no words are cut off at the edge of the screen', problems, `${checked} pages`);
+}
+
+/* ---------- the assistant when its server is away ---------- */
+
+{
+  const { context, page } = await open('/', { width: 390, height: 844 });
+  const problems = [];
+  await page.locator('#assistant').scrollIntoViewIfNeeded();
+  await page.locator('ask-assistant [data-prompt]').first().waitFor({ state: 'visible' });
+  await page.waitForFunction(() => customElements.get('ask-assistant'));
+  // Hold the answer back, so the waiting state can be looked at. A real server is left to answer.
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  await page.route('**/api/chatbot', async (route) => {
+    await held;
+    await route.fallback();
+  });
+  const starters = page.locator('ask-assistant [data-prompt]');
+  await starters.nth(0).click();
+  await starters.nth(1).click({ force: true });
+  const waiting = await page.evaluate(() => ({
+    asked: [...document.querySelectorAll('ask-assistant .log .msg')].filter((msg) => msg.querySelector('.who').textContent === 'You').length,
+    dimmed: [...document.querySelectorAll('ask-assistant [data-prompt], ask-assistant button[type="submit"]')].every((el) => el.getAttribute('aria-disabled') === 'true')
+  }));
+  if (waiting.asked !== 1) problems.push(`a second starter pressed while waiting was taken as a question (${waiting.asked} asked)`);
+  if (!waiting.dimmed) problems.push('while waiting, the starters and “Send” do not say they are off');
+  release();
+  await page.waitForFunction(() => {
+    const last = [...document.querySelectorAll('ask-assistant .log .msg')].at(-1);
+    return last && last.querySelector('.who').textContent === 'Assistant' && !last.textContent.includes('Looking that up.');
+  });
+  const answer = await page.evaluate(() => {
+    const last = [...document.querySelectorAll('ask-assistant .log .msg')].at(-1);
+    return { text: last.querySelector('.text').textContent, note: last.querySelector('.note')?.textContent ?? '', live: [...document.querySelectorAll('ask-assistant [aria-disabled]')].length };
+  });
+  if (answer.text.includes('I couldn’t reach the server')) problems.push('a starter question got “I couldn’t reach the server” although the page holds its written answer');
+  if (!answer.text.includes('SecuSpark')) problems.push(`the answer to the first starter does not name the projects: “${answer.text.slice(0, 50)}”`);
+  if (answer.live) problems.push('after the answer, a control still says it is off');
+  record(3, 'a starter question is answered even when the server is away, and a second press while waiting does nothing', problems, answer.note ? `answered from the notes: “${answer.note}”` : 'answered by the server');
+  await context.close();
 }
 
 /* ---------- 10. links ---------- */

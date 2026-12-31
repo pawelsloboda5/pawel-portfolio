@@ -3,6 +3,7 @@
 ---
 
 <figure class="months">
+  <div class="drawing">
   <svg viewBox="0 0 360 230" role="img" aria-labelledby="months-title months-desc">
     <title id="months-title">Two contract months in one price file</title>
     <desc id="months-desc">
@@ -16,13 +17,13 @@
     </g>
     <circle cx="110" cy="182" r="7" fill="currentColor"></circle>
     <circle cx="260" cy="58" r="7" fill="var(--sheet)" stroke="currentColor" stroke-width="2.5"></circle>
-    <g fill="currentColor" font-size="16" font-weight="650">
-      <text x="10" y="212">One contract month</text>
-      <text x="10" y="36">Another contract month</text>
-      <text x="14" y="152" font-weight="400">Bought here</text>
-      <text x="272" y="50" font-weight="400" text-anchor="start">“Sold”</text>
-    </g>
   </svg>
+  <!-- The labels are page text laid over the picture, so they stay at reading size on a small phone. -->
+  <p class="label month" style="left:2.8%;top:6%" aria-hidden="true">Another contract month</p>
+  <p class="label month" style="left:2.8%;top:84%" aria-hidden="true">One contract month</p>
+  <p class="label" style="left:3.9%;top:57%" aria-hidden="true">Bought here</p>
+  <p class="label" style="left:75.5%;top:9%" aria-hidden="true">“Sold”</p>
+  </div>
   <figcaption class="caption">
     A drawing, not real prices. The price file had several contract months mixed together, so the test was buying one
     contract and “selling” another.
@@ -35,11 +36,25 @@
     max-width: 520px;
   }
 
+  .drawing {
+    position: relative;
+  }
+
   svg {
     width: 100%;
     height: auto;
-    font-family: var(--text);
     overflow: visible;
+  }
+
+  .label {
+    position: absolute;
+    font-size: 0.9375rem;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .month {
+    font-weight: 650;
   }
 
   figcaption {

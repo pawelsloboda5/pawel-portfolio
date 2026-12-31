@@ -9,7 +9,7 @@ import Measured from '../../components/Measured.astro';
 import DuelDemo from '../../components/DuelDemo.astro';
 import SwarmDemo from '../../components/SwarmDemo.astro';
 import MonthsDrawing from '../../components/MonthsDrawing.astro';
-import { nextWork, stateLine, work } from '../../data/work';
+import { nextLine, nextWork, stateLine, work } from '../../data/work';
 import { shots } from '../../data/shots';
 import { generateWorkSchema, siteConfig } from '../../utils/seo';
 import type { WorkPage } from '../../types/work';
@@ -167,9 +167,7 @@ const title = `${item.title}: ${item.summary} | ${siteConfig.name}`;
         <a class="next" href={`/work/${next.slug}`}>
           <span class="next-label">Next question</span>
           <span class="next-question" style={`view-transition-name:q-${next.slug}`}>{next.question}</span>
-          <span class="soft">
-            {next.title}. {next.state}.
-          </span>
+          <span class="soft">{nextLine(next)}</span>
         </a>
       </div>
     </nav>
@@ -211,9 +209,10 @@ const title = `${item.title}: ${item.summary} | ${siteConfig.name}`;
     gap: var(--space-1);
   }
 
+  /* The size stops growing at the width of a phone, so very large text can't push a figure off the screen. */
   .figure b,
   .figure s {
-    font: 700 2.75rem/1.1 var(--display);
+    font: 700 min(2.75rem, 13vw) / 1.1 var(--display);
     letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
   }

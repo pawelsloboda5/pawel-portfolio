@@ -1,7 +1,7 @@
 ---
 /**
  * A resume written from the same data files as the rest of the site, so the two can't
- * disagree. It prints on one or two sheets.
+ * disagree. It prints on two sheets.
  */
 import Base from '../layouts/Base.astro';
 import SiteHeader from '../components/SiteHeader.astro';
@@ -16,7 +16,10 @@ const projects = work
   .filter((item) => item.kind === 'project')
   .map((item) => ({
     ...item,
-    line: [item.say, item.correction ? item.wentWrong?.[0] : item.figure && `${item.figure.value} ${item.figure.label}`]
+    line: [
+      item.say,
+      item.correction ? item.wentWrong?.slice(0, 2).join(' ') : item.figure && `${item.figure.value} ${item.figure.label}`
+    ]
       .filter(Boolean)
       .join(' ')
   }));
@@ -38,7 +41,7 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/
         <a href={socialLinks.email}>{contactEmail}</a>
         <a href={siteConfig.url}>{short(siteConfig.url)}</a>
         <a href={socialLinks.github}>{short(socialLinks.github)}</a>
-        <a href={socialLinks.linkedin}>LinkedIn</a>
+        <a href={socialLinks.linkedin}>{short(socialLinks.linkedin)}</a>
       </p>
       <print-button class="no-print">
         <button type="button" class="button needs-js">Print or save as PDF</button>
@@ -120,17 +123,19 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/
     margin-inline: auto;
     padding: var(--space-5) var(--gutter) var(--space-8);
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
   }
 
   .head {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
     justify-items: start;
   }
 
   h1 {
-    font-size: clamp(2.4rem, 1.4rem + 5vw, 4.5rem);
+    font-size: min(clamp(2.4rem, 1.4rem + 5vw, 4.5rem), 15vw);
   }
 
   .role {
@@ -144,14 +149,17 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/
     gap: 0 var(--space-4);
   }
 
+  /* An address is one long word, so it may break anywhere before it runs off a narrow screen. */
   .contact a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+    overflow-wrap: anywhere;
   }
 
   section {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
     border-top: 1px solid var(--line);
     padding-top: var(--space-4);
@@ -168,6 +176,7 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/
 
   .body {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
   }
 
@@ -222,7 +231,7 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/
     }
 
     section {
-      grid-template-columns: 7rem minmax(0, 1fr);
+      grid-template-columns: 8.5rem minmax(0, 1fr);
       gap: 10pt;
       padding-top: 8pt;
     }

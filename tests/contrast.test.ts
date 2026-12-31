@@ -80,6 +80,19 @@ describe('text and controls', () => {
     expect(pair('rest', 'page')).toBeLessThan(AA_LARGE);
   });
 
+  // The rest of the spec's table: pairs that are below 3:1 on purpose. The value printed
+  // beside each bar and guess carries the meaning, and the number here keeps the table true.
+  it.each([
+    ['guess', 'page', 1.24],
+    ['guess', 'rest', 1.25],
+    ['rest', 'page', 1.54],
+    ['rest', 'sheet', 1.77]
+  ] as const)('--%s on --%s is the ratio the spec prints', (fg, bg, printed) => {
+    const measured = pair(fg, bg);
+    expect(measured).toBeLessThan(AA_LARGE);
+    expect(Math.abs(measured - printed)).toBeLessThan(0.01);
+  });
+
   it('tells the browser the page colour', () => {
     const layout = readFileSync('src/layouts/Base.astro', 'utf8');
     expect(layout).toContain(`<meta name="theme-color" content="${token('page')}" />`);
@@ -130,5 +143,14 @@ describe('where colours may appear', () => {
       // The bar of the thing that was measured.
       'src/components/BarPair.astro': { measured: 1 }
     });
+  });
+
+  it('draws the site icon as the field with one measured square', () => {
+    // The icon is a picture of a measurement: grey squares at rest and one in cobalt.
+    const icon = readFileSync('public/favicon.svg', 'utf8').toLowerCase();
+    const colours = [...new Set([...icon.matchAll(/#[0-9a-f]{6}\b/g)].map(([hex]) => hex))].sort();
+    expect(colours).toEqual([token('measured'), token('page'), token('rest')].map((c) => c.toLowerCase()).sort());
+    expect(icon.split(token('measured').toLowerCase()).length - 1).toBe(1);
+    expect(icon).not.toContain(token('guess').toLowerCase());
   });
 });

@@ -53,7 +53,7 @@ export const work: WorkPage[] = [
     wentWrong: [
       'The code map was slow and incomplete in late September 2026: it answered 49% of 294 calls.',
       'Few people used the company assistant: one to eight a week from mid-July to late September 2026.',
-      'The old test sets for document search always scored 100%, so they couldn’t catch anything. I replaced them with 200 real questions from developers.'
+      'The old test sets for document search always scored 100%, so they couldn’t catch anything. By late September 2026 I had replaced them with 200 real questions from developers.'
     ],
     builtWith: [],
     links: [{ label: 'chainit.com', href: chainit.url ?? '' }]
@@ -102,13 +102,13 @@ export const work: WorkPage[] = [
     facts: [...(kinetomo.outcomes ?? []).slice(1), ...(kinetomo.features ?? [])],
     wentWrong: [
       (kinetomo.outcomes ?? [])[0],
-      'In the later test, on one synthetic talk, its caption timing was worse than plain Claude’s: 87 milliseconds off against 59.'
+      'In the later test, in December 2026 on one synthetic talk, its caption timing was worse than plain Claude’s: 87 milliseconds off against 59.'
     ],
     measured: {
       tested: 'One synthetic talk, in December 2026. Shorter bars are better in all three charts.',
       cantTell: 'How it does on real footage, or on more than one video.',
       before:
-        'In the first scoreboard, plain Claude finished 3 of 3 videos and Kinetomo finished none. Two days later it could finish one.'
+        'In the first scoreboard, in December 2026, plain Claude finished 3 of 3 videos and Kinetomo finished none. Two days later it could finish one.'
     },
     builtWith: kinetomo.techStack,
     links: []
@@ -204,7 +204,7 @@ export const work: WorkPage[] = [
     facts: backTester.features,
     wentWrong: [
       'In January 2026 one run reported a 21,289% return. The price file had several contract months mixed together, so the test was buying one contract and “selling” another.',
-      'On clean data the same strategy lost 152%, more than the whole starting balance, with the loss limits switched off.'
+      'On clean data in January 2026 the same strategy lost 152%, more than the whole starting balance, with the loss limits switched off.'
     ],
     measured: {
       tested: 'One strategy on micro crude-oil futures, run in January 2026, first on the mixed price file and then on clean data.',
@@ -221,7 +221,7 @@ export const work: WorkPage[] = [
     title: 'Public tool servers',
     linkName: 'the tool servers',
     state: 'Live, no login',
-    summary: 'Public tool servers for coding agents, built at ChainIT',
+    summary: 'Two servers for coding agents, built at ChainIT',
     say: 'Two servers that a customer’s AI coding agent can connect to. I built them at ChainIT.',
     figure: {
       value: '44',
@@ -299,10 +299,14 @@ export const work: WorkPage[] = [
         unit: 'ms',
         mine: { name: 'After the overhaul', value: 190 },
         other: { name: 'Before', value: 430 },
-        date: 'June 2026',
-        note: 'Shorter is better. Measured in June 2026.'
+        date: 'June 2026'
       }
     ],
+    measured: {
+      tested:
+        'The home page’s blocking time before and after the overhaul, in June 2026. Blocking time is how long a page keeps the browser too busy to answer a tap while it loads. Shorter is better.',
+      cantTell: 'What the page scores today. Both figures are from June 2026.'
+    },
     facts: cprMetro.features,
     builtWith: cprMetro.techStack,
     links: linksFor(cprMetro, 'cprmetro.org')
@@ -318,6 +322,12 @@ export const featured = work.find((w) => w.slug === 'kinetomo') as WorkPage;
 export const questionRows = work.filter((w) => w.kind === 'project' && w.slug !== 'kinetomo');
 
 export const workBySlug = (slug: string) => work.find((w) => w.slug === slug);
+
+/**
+ * The link under a page's "Next question": the question, then the name, the state and
+ * the date of its numbers, so a number in the question is never without its date.
+ */
+export const nextLine = (item: WorkPage) => stateLine(item);
 
 /** The entry after this one, wrapping at the end. */
 export const nextWork = (slug: string) => {

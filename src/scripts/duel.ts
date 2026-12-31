@@ -103,7 +103,10 @@ class DuelDemo extends HTMLElement {
     this.querySelector('.log')?.replaceChildren();
     this.keys();
     const reset = this.querySelector<HTMLElement>('[data-reset]');
-    if (reset) reset.hidden = true;
+    if (!reset) return;
+    // The button is about to go, so focus moves to the first key and isn't dropped.
+    if (reset === document.activeElement) this.querySelector<HTMLElement>('[data-player]')?.focus();
+    reset.hidden = true;
   }
 }
 

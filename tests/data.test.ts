@@ -2,7 +2,8 @@
 
 import { describe, expect, it } from 'vitest';
 import { calls } from '../src/data/calls';
-import { featured, nextWork, questionRows, stateLine, work } from '../src/data/work';
+import { featured, nextLine, nextWork, questionRows, stateLine, work } from '../src/data/work';
+import { featuredProjects } from '../src/data/featuredProjects';
 import { experiences } from '../src/data/experiences';
 import { otherProjects } from '../src/data/otherProjects';
 import { profile } from '../src/data/profile';
@@ -51,6 +52,73 @@ describe('numbers keep their dates', () => {
       expect(item.measured?.tested ?? item.bars?.[0].note).toMatch(YEAR);
     }
   );
+});
+
+describe('a number in a sentence has its date in the same paragraph', () => {
+  // A paragraph is one string in the data files. A job's dates are part of its entry.
+  const paragraphs: [string, string][] = [
+    ...work.flatMap((item) => [
+      ...item.description.map((text) => [`${item.slug}, what it is`, text] as [string, string]),
+      ...(item.facts ?? []).map((text) => [`${item.slug}, a fact`, text] as [string, string]),
+      ...(item.wentWrong ?? []).map((text) => [`${item.slug}, what went wrong`, text] as [string, string]),
+      ...(item.rows ?? []).map((row) => [`${item.slug}, ${row.title}`, row.text] as [string, string]),
+      ...Object.values(item.measured ?? {}).map((text) => [`${item.slug}, how it was measured`, text] as [string, string])
+    ]),
+    ...featuredProjects.flatMap((project) => [
+      [`${project.id}, description`, project.description] as [string, string],
+      [`${project.id}, short description`, project.mobileDescription ?? ''] as [string, string],
+      ...(project.outcomes ?? []).map((text) => [`${project.id}, an outcome`, text] as [string, string]),
+      ...(project.features ?? []).map((text) => [`${project.id}, a feature`, text] as [string, string])
+    ]),
+    ...experiences.flatMap((job) => [
+      ...job.description.map((text) => [`${job.company}`, `${job.duration}. ${text}`] as [string, string]),
+      ...(job.work ?? []).map((piece) => [`${job.company}, ${piece.title}`, piece.text] as [string, string])
+    ]),
+    ...otherProjects.map((project) => [project.title, project.description] as [string, string]),
+    ...profile.bio.map((text, i) => [`About, paragraph ${i + 1}`, text] as [string, string]),
+    ...calls.map((call) => [`hero, ${call.id}`, `${call.question} ${call.head} ${call.body}`] as [string, string])
+  ];
+
+  /** Paragraphs with a digit and no date, each with the reason it is allowed. */
+  const allowed: Record<string, string> = {
+    'About, paragraph 4': 'AZ-900 and AI-900 are the names of two certificates. No date for either is on record.'
+  };
+
+  it('covers the copy', () => {
+    expect(paragraphs.length).toBeGreaterThan(100);
+  });
+
+  it('finds no undated number', () => {
+    const undated = paragraphs
+      .filter(([, text]) => /\d/.test(text) && !YEAR.test(text))
+      .map(([where]) => where)
+      .filter((where) => !(where in allowed));
+    expect(undated).toEqual([]);
+  });
+
+  it('has no exception that is no longer needed', () => {
+    for (const where of Object.keys(allowed)) {
+      const text = paragraphs.find(([name]) => name === where)?.[1] ?? '';
+      expect(/\d/.test(text) && !YEAR.test(text), where).toBe(true);
+    }
+  });
+
+  it.each(work.map((item) => [item.slug, item] as const))('%s: a number in its question has a date in the line under it', (_slug, item) => {
+    if (/\d/.test(item.question)) {
+      expect(stateLine(item)).toMatch(YEAR);
+      expect(nextLine(item)).toMatch(YEAR);
+    }
+  });
+});
+
+describe('the smaller projects', () => {
+  // Built, live and used by people are different claims, so each entry makes the one it can show.
+  const STATE =
+    /in development|isn’t released|site is live|runs on demo data|code is public|a prototype|private dashboard|only in my fork|server is off|public reference/;
+
+  it.each(otherProjects.map((project) => [project.title, project] as const))('%s says what it is in words', (_title, project) => {
+    expect(project.description).toMatch(STATE);
+  });
 });
 
 describe('the questions in the hero', () => {

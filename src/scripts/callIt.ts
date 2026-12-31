@@ -32,6 +32,8 @@ interface Geometry {
 }
 
 const FALL_MS = 900;
+/** The button stays off for at least this long after a press, so a double press can't skip the answer. */
+const HOLD_MS = 600;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const show = (n: number, unit: string) => n.toLocaleString('en-US') + unit;
 
@@ -39,15 +41,21 @@ class CallIt extends HTMLElement {
   private calls: Call[] = [];
   private at = 0;
   private shown = false;
+  /** The button ignores presses. */
   private busy = false;
+  /** Squares are falling, and each frame draws the field. */
+  private falling = false;
   private frame = 0;
+  private hold = 0;
+  /** How many squares the field shows as the guess, or -1 when it has to be drawn whole. */
+  private painted = -1;
   private geo!: Geometry;
   private colour = { rest: '', guess: '', measured: '' };
 
   private canvas!: HTMLCanvasElement;
   private pen!: CanvasRenderingContext2D;
   private range!: HTMLInputElement;
-  private output!: HTMLOutputElement;
+  private output!: HTMLElement;
   private chip!: HTMLElement;
   private question!: HTMLElement;
   private verdict!: HTMLElement;
@@ -71,7 +79,7 @@ class CallIt extends HTMLElement {
     this.canvas = canvas;
     this.pen = pen;
     this.range = this.querySelector('input[type="range"]') as HTMLInputElement;
-    this.output = this.querySelector('output') as HTMLOutputElement;
+    this.output = this.querySelector('.number') as HTMLElement;
     this.chip = this.querySelector('[data-chip]') as HTMLElement;
     this.question = this.querySelector('.question') as HTMLElement;
     this.verdict = this.querySelector('.verdict[aria-live]') as HTMLElement;
@@ -88,9 +96,9 @@ class CallIt extends HTMLElement {
     this.range.addEventListener('input', () => this.sync());
     this.act.addEventListener('click', () => this.press());
     // The field is a control too: press or drag anywhere on it.
-    canvas.addEventListener('pointerdown', (event) => this.pick(event));
+    canvas.addEventListener('pointerdown', (event) => this.pick(event, true));
     canvas.addEventListener('pointermove', (event) => {
-      if (event.buttons) this.pick(event);
+      if (event.buttons) this.pick(event, false);
     });
     new ResizeObserver(() => this.redraw()).observe(canvas);
 
@@ -103,6 +111,8 @@ class CallIt extends HTMLElement {
 
   /** The largest squares at which every one of `max` fits in the field. */
   private layout() {
+    // Setting a canvas's size empties it.
+    this.painted = -1;
     const { max } = this.call;
     const width = this.canvas.clientWidth;
     const height = this.canvas.clientHeight;
@@ -133,12 +143,14 @@ class CallIt extends HTMLElement {
    * guess and how far the animation has run, from 0 to 1.
    */
   private draw(lit: number, colour: string, fall?: { from: number; t: number }) {
+    this.painted = -1;
     if (!this.geo) return;
     const { max, real } = this.call;
     const { width, height, side } = this.geo;
     const pen = this.pen;
-    // One square in 1,565 can't be seen, so it gets a frame.
-    const tiny = this.shown && !fall && real > 0 && real < max / 50;
+    // One square in 1,565 can't be seen, so it gets a frame once the guesses have fallen.
+    const small = real > 0 && real < max / 50;
+    const tiny = this.shown && !fall && small;
 
     pen.clearRect(0, 0, width, height);
     pen.globalAlpha = this.shown ? 0.5 : 1;
@@ -151,7 +163,8 @@ class CallIt extends HTMLElement {
     if (tiny) return this.frameOne();
 
     pen.fillStyle = colour;
-    const stop = fall ? Math.min(lit, real) : lit;
+    const kept = fall && small ? 0 : real;
+    const stop = fall ? Math.min(lit, kept) : lit;
     for (let n = 0; n < stop; n++) {
       const [x, y] = this.spot(n);
       pen.fillRect(x, y, side, side);
@@ -160,7 +173,7 @@ class CallIt extends HTMLElement {
     if (fall) {
       // Wrong guesses drop off the field, last ones first.
       pen.fillStyle = this.colour.guess;
-      for (let n = real; n < fall.from; n++) {
+      for (let n = kept; n < fall.from; n++) {
         const [x, y] = this.spot(n);
         const t = Math.max(0, fall.t * 1.7 - 0.7 * (1 - n / fall.from));
         const drop = t * t * height * 1.6;
@@ -184,25 +197,57 @@ class CallIt extends HTMLElement {
     pen.strokeRect(x - gap, y - gap, side + gap * 2, side + gap * 2);
   }
 
+  /**
+   * Draws the guess. A drag asks for this on every step, so when the field already shows
+   * a guess only the squares between the two are painted. The result is the same picture
+   * a whole draw gives: a square that leaves the guess is cleared to its cell first.
+   */
+  private paint(value: number) {
+    const from = this.painted;
+    const geo = this.geo;
+    const room = geo ? (Math.min(geo.dx, geo.dy) - geo.side) / 2 : 0;
+    const whole = this.call.max + value;
+    const cost = value >= from ? value - from : (from - value) * 2;
+    if (from < 0 || this.shown || room < 1 || cost >= whole) {
+      this.draw(value, this.colour.guess);
+    } else if (value > from) {
+      this.pen.fillStyle = this.colour.guess;
+      for (let n = from; n < value; n++) {
+        const [x, y] = this.spot(n);
+        this.pen.fillRect(x, y, geo.side, geo.side);
+      }
+    } else {
+      this.pen.fillStyle = this.colour.rest;
+      for (let n = value; n < from; n++) {
+        const [x, y] = this.spot(n);
+        this.pen.clearRect((n % geo.cols) * geo.dx, geo.top + Math.floor(n / geo.cols) * geo.dy, geo.dx, geo.dy);
+        this.pen.fillRect(x, y, geo.side, geo.side);
+      }
+    }
+    this.painted = geo && !this.shown ? value : -1;
+  }
+
   private redraw() {
     this.layout();
-    if (this.busy) return;
+    if (this.falling) return;
     if (this.shown) this.draw(this.call.real, this.colour.measured);
-    else this.draw(Number(this.range.value), this.colour.guess);
+    else this.paint(Number(this.range.value));
   }
 
   /** Brings the number, the slider's track and the field in line with the slider. */
   private sync() {
     const { max, unit } = this.call;
     const value = Number(this.range.value);
-    this.output.value = show(value, unit);
+    this.output.textContent = show(value, unit);
     this.range.style.setProperty('--at', `${(value / max) * 100}%`);
     this.range.setAttribute('aria-valuetext', unit ? show(value, unit) : `${show(value, '')} of ${show(max, '')}`);
-    this.draw(value, this.colour.guess);
+    this.paint(value);
   }
 
   private load(index: number) {
     cancelAnimationFrame(this.frame);
+    clearTimeout(this.hold);
+    this.falling = false;
     this.at = index;
     this.shown = false;
     const call = this.call;
@@ -220,7 +265,7 @@ class CallIt extends HTMLElement {
   }
 
   private press() {
-    // A second press during the fall must not skip the answer.
+    // A second press just after the first must not skip the answer.
     if (this.busy) return;
     if (!this.shown) return this.reveal();
     this.load((this.at + 1) % this.calls.length);
@@ -230,6 +275,7 @@ class CallIt extends HTMLElement {
   private reveal() {
     const call = this.call;
     const from = Number(this.range.value);
+    const pressed = performance.now();
     this.shown = true;
     this.busy = true;
     this.act.setAttribute('aria-disabled', 'true');
@@ -245,19 +291,27 @@ class CallIt extends HTMLElement {
     this.verdict.style.minHeight = `${this.sizer.offsetHeight}px`;
 
     const end = () => {
-      this.busy = false;
-      this.act.removeAttribute('aria-disabled');
+      this.falling = false;
       this.draw(call.real, this.colour.measured);
-      this.output.value = show(call.real, call.unit);
+      this.output.textContent = show(call.real, call.unit);
       this.chip.textContent = 'measured';
       this.chip.className = 'chip measured';
       this.verdict.children[0].textContent = head;
       this.verdict.children[1].textContent = body;
       this.verdict.style.minHeight = '';
       this.act.textContent = this.at < this.calls.length - 1 ? 'Call another one' : 'Start again';
+      // When nothing falls the answer is here at once, and the button still waits a moment.
+      this.hold = window.setTimeout(
+        () => {
+          this.busy = false;
+          this.act.removeAttribute('aria-disabled');
+        },
+        Math.max(0, HOLD_MS - (performance.now() - pressed))
+      );
     };
 
     if (still.matches || from <= call.real) return end();
+    this.falling = true;
     const began = performance.now();
     const step = (now: number) => {
       const t = Math.min(1, (now - began) / FALL_MS);
@@ -268,13 +322,18 @@ class CallIt extends HTMLElement {
     this.frame = requestAnimationFrame(step);
   }
 
-  private pick(event: PointerEvent) {
+  /**
+   * Sets the guess to the square under the pointer. A press on the last square of the
+   * guess takes it away, which is the only way the field can say "none".
+   */
+  private pick(event: PointerEvent, press: boolean) {
     if (this.shown || !this.geo) return;
     const { max } = this.call;
     const box = this.canvas.getBoundingClientRect();
     const col = Math.min(this.geo.cols - 1, Math.max(0, Math.floor((event.clientX - box.left) / this.geo.dx)));
     const row = Math.max(0, Math.floor((event.clientY - box.top - this.geo.top) / this.geo.dy));
-    this.range.value = String(Math.max(0, Math.min(max, row * this.geo.cols + col + 1)));
+    const upTo = Math.max(1, Math.min(max, row * this.geo.cols + col + 1));
+    this.range.value = String(press && upTo === Number(this.range.value) ? upTo - 1 : upTo);
     this.sync();
   }
 }

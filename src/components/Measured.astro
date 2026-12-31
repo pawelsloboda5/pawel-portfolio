@@ -1,22 +1,29 @@
 ---
-/** "How this was measured": what the test covered, what it can't say, and what came before. */
+/**
+ * "How this was measured": what the test covered, what it can't say, and what came before.
+ * The hero passes its own list, one entry for each question.
+ */
 import type { MeasuredPanel } from '../types/work';
 
 interface Props {
-  panel: MeasuredPanel;
+  panel?: MeasuredPanel;
+  items?: { title: string; text: string }[];
+  label?: string;
 }
 
-const { panel } = Astro.props;
-const answers = [
-  { title: 'What was tested', text: panel.tested },
-  { title: 'What it can’t tell you', text: panel.cantTell },
-  { title: 'What happened before', text: panel.before }
-].filter((answer) => answer.text);
+const { panel, items, label = 'How this was measured' } = Astro.props;
+const answers = (
+  items ?? [
+    { title: 'What was tested', text: panel?.tested },
+    { title: 'What it can’t tell you', text: panel?.cantTell },
+    { title: 'What happened before', text: panel?.before }
+  ]
+).filter((answer) => answer.text);
 ---
 
 <details class="measured">
   <summary>
-    How this was measured
+    {label}
     <span class="sign" aria-hidden="true"></span>
   </summary>
   <dl>
@@ -34,6 +41,7 @@ const answers = [
 <style>
   .measured {
     border-block: 1px solid var(--line);
+    container-type: inline-size;
   }
 
   summary {
@@ -51,19 +59,6 @@ const answers = [
     display: none;
   }
 
-  .sign {
-    width: 20px;
-    height: 20px;
-    flex: none;
-    background:
-      linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
-      linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
-  }
-
-  details[open] .sign {
-    background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
-  }
-
   dl {
     display: grid;
     gap: var(--space-4);
@@ -78,11 +73,18 @@ const answers = [
     color: var(--soft);
   }
 
-  @media (min-width: 900px) {
+  /* Side by side only where the panel is wide enough for three readable columns. */
+  @container (min-width: 880px) {
     dl {
       grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
       grid-auto-flow: column;
       gap: var(--space-6);
+    }
+  }
+
+  @media print {
+    .measured {
+      break-inside: avoid;
     }
   }
 </style>

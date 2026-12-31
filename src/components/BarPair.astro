@@ -1,8 +1,10 @@
 ---
 /**
- * Two bars on one scale that starts at zero. The thing that was measured is cobalt and
- * the comparison is grey. Each value is printed in its own column, so it can't run off
- * the screen, and no bar's meaning depends on its colour alone.
+ * Two bars on one scale that starts at zero. A percentage runs to 100, so pairs can be
+ * compared with each other. Any other unit runs to the larger of the two values. The
+ * thing that was measured is cobalt and the comparison is grey. Each value is printed in
+ * its own column, so it can't run off the screen, and no bar's meaning depends on its
+ * colour alone.
  */
 import type { BarPairData } from '../types/work';
 
@@ -11,7 +13,7 @@ interface Props {
 }
 
 const { pair } = Astro.props;
-const top = Math.max(pair.mine.value, pair.other.value);
+const top = pair.unit === '%' ? 100 : Math.max(pair.mine.value, pair.other.value);
 const rows = [
   { ...pair.mine, kind: 'mine' },
   { ...pair.other, kind: 'other' }
@@ -47,13 +49,12 @@ const unit = pair.unit === '%' ? '%' : ` ${pair.unit}`;
     gap: var(--space-2);
     padding-block: var(--space-4);
     border-top: 1px solid var(--line);
+    container-type: inline-size;
   }
 
+  /* The date takes its own line, so pairs that sit side by side keep the same shape. */
   figcaption {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0 var(--space-3);
+    display: grid;
   }
 
   figcaption h3 {
@@ -84,10 +85,13 @@ const unit = pair.unit === '%' ? '%' : ` ${pair.unit}`;
     align-items: center;
   }
 
+  /* A bar is a background, which a printer leaves out unless told otherwise. */
   .bar {
     display: block;
     height: 26px;
     width: max(var(--share), 3px);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   .mine {
@@ -112,6 +116,36 @@ const unit = pair.unit === '%' ? '%' : ` ${pair.unit}`;
     dd {
       grid-template-columns: minmax(0, 1fr) 4.4em;
       gap: 6px;
+    }
+  }
+
+  /* With very large text the name goes above its bar, so the value still fits. */
+  @container (max-width: 15em) {
+    .bar-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+    }
+  }
+
+  /* A colour scheme chosen by the visitor: the measured bar is solid, the other an outline. */
+  @media (forced-colors: active) {
+    .bar {
+      forced-color-adjust: none;
+    }
+
+    .mine {
+      background: CanvasText;
+    }
+
+    .other {
+      background: Canvas;
+      border: 2px solid CanvasText;
+    }
+  }
+
+  @media print {
+    .pair {
+      break-inside: avoid;
     }
   }
 </style>

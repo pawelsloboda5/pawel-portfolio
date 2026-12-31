@@ -60,7 +60,7 @@ export const featuredProjects: FeaturedProject[] = [
     title: 'agentic-swarm',
     tagline: 'A Claude Code plugin for running many agents at once',
     description:
-      'When one agent hangs, a large run can wait forever and never tell you. agentic-swarm teaches Claude Code to work in small waves, watch for stalls, resume, and name what’s missing from a partial result. In June 2026 four OpenAI models wrote scripts with and without it, and a Claude model graded how safe each script was: 94% against 30%, 92% against 22%, 89% against 19%, and 77% against 20%. No live runs were tested. I also tested its planning layer three times. It cost about five times as much and didn’t improve the results, so I narrowed the claim.',
+      'When one agent hangs, a large run can wait forever and never tell you. agentic-swarm teaches Claude Code to work in small waves, watch for stalls, resume, and name what’s missing from a partial result. In June 2026 four OpenAI models wrote scripts with and without it, and a Claude model graded how safe each script was: 94% against 30%, 92% against 22%, 89% against 19%, and 77% against 20%. No live runs were tested. I also tested its planning layer three times that month. It cost about five times as much and didn’t improve the results, so I narrowed the claim.',
     mobileDescription:
       'One hung agent can freeze a large run without telling you. This plugin teaches Claude Code to work in small waves, watch for stalls and resume. I tested its planning layer three times, found no gain in quality, and narrowed the claim.',
     techStack: ['JavaScript', 'Python', 'Claude Code plugin', 'GitHub Actions'],

@@ -124,6 +124,17 @@ const written = quickActions.map((action) => ({ ...action, answer: generateRespo
     gap: var(--space-2);
   }
 
+  .starters .button-quiet {
+    padding-block: 6px;
+    line-height: 1.25;
+  }
+
+  /* While an answer is on its way, a second question would be dropped, so the buttons say so. */
+  .chat :global([aria-disabled='true']) {
+    opacity: 0.45;
+    cursor: default;
+  }
+
   .ask {
     display: grid;
     gap: var(--space-2);
@@ -156,6 +167,16 @@ const written = quickActions.map((action) => ({ ...action, answer: generateRespo
 
   :global(.js) .written {
     display: none;
+  }
+
+  @media print {
+    :global(.js) .written {
+      display: grid;
+    }
+
+    .log {
+      display: none;
+    }
   }
 
   .written details {

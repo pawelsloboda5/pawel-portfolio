@@ -192,10 +192,11 @@ button {
   line-height: 1.3;
 }
 
+/* 52ch is about 70 letters of Atkinson a line: "ch" is the width of a zero, which is wide. */
 .band p,
 .band li,
 .band dd {
-  max-width: 58ch;
+  max-width: 52ch;
 }
 
 .prose {
@@ -225,14 +226,35 @@ button {
   position: relative;
 }
 
+/* A border, not a background, so the dash also prints. */
 .plain-list li::before {
   content: '';
   position: absolute;
   left: 0;
   top: 0.7em;
   width: 0.5em;
-  height: 2px;
-  background: currentColor;
+  border-top: 2px solid currentColor;
+}
+
+/* A plus that becomes a minus when its panel opens, drawn so it needs no icon font. */
+.sign {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+details[open] .sign {
+  background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
+}
+
+/* Shown only when script is off, and on paper, where nothing can be pressed. */
+.js .no-js {
+  display: none;
 }
 
 .links {
@@ -316,13 +338,48 @@ button {
   }
 }
 
+/* A colour scheme chosen by the visitor drops shadows and gradients, so edges become borders. */
+@media (forced-colors: active) {
+  .button-quiet {
+    box-shadow: none;
+    border: 1px solid ButtonText;
+  }
+
+  .sign {
+    forced-color-adjust: none;
+    background:
+      linear-gradient(CanvasText, CanvasText) center / 100% 2px no-repeat,
+      linear-gradient(CanvasText, CanvasText) center / 2px 100% no-repeat;
+  }
+
+  details[open] .sign {
+    background: linear-gradient(CanvasText, CanvasText) center / 100% 2px no-repeat;
+  }
+}
+
 @media print {
   html {
     background: var(--white);
   }
 
-  .no-print {
+  /* Paper is the page with script off: no controls, and the written versions in their place. */
+  .no-print,
+  .needs-js {
     display: none !important;
+  }
+
+  .js .no-js {
+    display: block;
+  }
+
+  .button {
+    background: none;
+    color: inherit;
+    outline: 1px solid;
+  }
+
+  figure {
+    break-inside: avoid;
   }
 
   /* A closed panel prints open. The script in Base.astro does the same for older browsers. */

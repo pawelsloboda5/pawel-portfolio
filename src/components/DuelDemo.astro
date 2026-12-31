@@ -7,13 +7,15 @@
 
 <duel-demo class="demo">
   <p class="label">A small re-creation, not the real game.</p>
-  <noscript>
-    <p>
-      Without the lock, two answers that arrive together both read “0 of 2 answers” and both write “1 of 2”, so the
-      round waits for an answer that already came. With the lock, the second answer waits, reads “1 of 2” and writes “2
-      of 2”, and the round moves on.
-    </p>
-  </noscript>
+  <p class="needs-js">
+    An answer reads the round when its button is pressed and writes a moment later. A second answer that arrives in
+    between reads the old number.
+  </p>
+  <p class="no-js">
+    Without the lock, two answers that arrive together both read “0 of 2 answers” and both write “1 of 2”, so the
+    round waits for an answer that already came. With the lock, the second answer waits, reads “1 of 2” and writes “2
+    of 2”, and the round moves on.
+  </p>
 
   <fieldset class="mode needs-js">
     <legend>The round’s state</legend>

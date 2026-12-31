@@ -61,7 +61,7 @@ Leave the colour plates and the machine behind. One bold element per site is eno
 }
 ```
 
-The reveal lasts 900 ms. It is drawn on a canvas by script, so its length is a constant in `src/scripts/callIt.ts`, not a token.
+The reveal lasts 900 ms. It is drawn on a canvas by script, so its length is a constant in `src/scripts/callIt.ts`, not a token. The same file holds the 600 ms for which the button stays off after any press.
 
 There is one theme. A dark version would need a second yellow and a second cobalt, and the meaning of those two colours is the design. Set `color-scheme: light`.
 
@@ -80,7 +80,7 @@ There is one theme. A dark version would need a second yellow and a second cobal
 | guess on rest | 1.25 | Never alone: the slider thumb and the number show the same value |
 | rest on page / sheet | 1.54 / 1.77 | Never alone: every bar has its value printed beside it |
 
-Budget: 4.5 for text, 3 for control edges and large text. `tests/contrast.test.ts` reads the CSS file, checks every row above to within 0.01, and fails if a colour that is not a token appears in a component.
+Budget: 4.5 for text, 3 for control edges and large text. `tests/contrast.test.ts` reads the CSS file, checks every row above to within 0.01, and fails if a colour that is not a token appears in a component. The site icon is the field with one cobalt square, a picture of a measurement; the same test holds it to that.
 
 ## Type
 
@@ -104,14 +104,15 @@ The sizes below were measured in the prototype. Its root size is 17 px, and 18 p
 | Label, button | 17 | 18 | 1.5 | Atkinson 650 | 0 |
 | Caption | 16 | 17 | 1.5 | Atkinson 400 | 0 |
 
-Sizes between the two widths come from `clamp()`. Body text runs to 58 characters at most. Headings use `text-wrap: balance`. Sentence case everywhere. No text under 15 px.
+Sizes between the two widths come from `clamp()`. Body text is capped at `52ch`. A `ch` is the width of a zero, which is wide in Atkinson, so that is about 70 letters a line and never more than 80. Headings use `text-wrap: balance`. Sentence case everywhere. No text under 15 px, labels on drawings included: they are page text laid over the picture, so they do not shrink with it.
 
 ## Grid
 
 - **Phone (up to 599 px):** one column, 20 px side margins. This is the design; the others are adaptations of it.
-- **Tablet (600-899 px):** one column, 40 px margins (the prototype keeps 20), text capped at 58 characters, evidence at full width.
+- **Tablet (600-899 px):** one column, 40 px margins (the prototype keeps 20), text capped at `52ch`, evidence at full width.
 - **Desktop (900 px and up):** 40 px margins, 1240 px maximum. Two columns, 5fr and 7fr, with a 72 px gap. Words on the left, evidence on the right. Rows and charts may span both. The three chart pairs sit side by side only from 1200 px; below that they stack.
 - **Below 360 px:** bar labels narrow to 5.4em. Nothing scrolls sideways at 320 px.
+- **Very large text** (the root size doubled on a 390 px screen): the header wraps onto a second row, a bar's name goes above its bar, and the big numbers stop growing at 13% of the screen's width, so no word is cut off at the edge.
 - Everything aligns left. Nothing is centred except button text on phones.
 
 ## Site map
@@ -135,7 +136,7 @@ Each project page is a link that Pawel can send to someone. Old hash links (`#ab
 - Phone: name on the left, "Work", "Results" and "Email" on the right, 56 px high. All three fit at 320 px, so there is no menu button and no mobile menu. "Work" goes to the project on the home page, "Results" to the list of questions. On a project page both links go to those places on `/`.
 - Desktop: the same, 1240 px wide.
 - It scrolls away with the page. A skip link comes first in the tab order.
-- States: links are underlined at 1 px; hover makes the line 3 px; focus is a 3 px cobalt outline with a 3 px offset; the current page has `aria-current` and no underline.
+- States: links are underlined at 1 px; hover makes the line 3 px; focus is a 3 px cobalt outline with a 3 px offset. No link in the header points at the page it is on: on the home page the name is plain text, and the other links are places on the home page, so nothing carries `aria-current`.
 
 ### 2. Call one (the hero)
 
@@ -148,14 +149,14 @@ On desktop the headline and the line about Pawel take the left column; everythin
 | State | What shows |
 |---|---|
 | Asking | Field filled with yellow up to the guess. Number, "your guess" on yellow, slider, "Show the result" |
-| Dragging | Field, number and slider move together. The field accepts a press or drag as well |
-| Revealing | Yellow squares past the real value fall off the field, last ones first, in 900 ms. The button has `aria-disabled` and ignores presses, so a double-click can't skip the answer and keyboard focus stays put |
+| Dragging | Field, number and slider move together. The field accepts a press or drag as well. A press on the last square of the guess takes it away, which is how the field says “none” |
+| Revealing | Yellow squares past the real value fall off the field, last ones first, in 900 ms. The button has `aria-disabled` and ignores presses, so a double-click can't skip the answer and keyboard focus stays put. It stays off for at least 600 ms after every press, also when nothing falls |
 | Shown | Field in cobalt at the real value. "measured" on cobalt. The slider's place is taken by the verdict: one Besley line, then what it means and what the visitor said. The button reads "Call another one". The verdict's height is reserved at the press, from a hidden copy of the same text, so nothing below it moves when the words arrive 900 ms later |
-| Shown, tiny value | If the real value is under 2% of the total, one square is framed in cobalt in the middle of the field. A note in the code says its position means nothing |
+| Shown, tiny value | If the real value is under 2% of the total, every guessed square falls, and then one square is framed in cobalt in the middle of the field. No cobalt shows during the fall, so the square does not jump. A note in the code says its position means nothing |
 | Next question | Focus moves to the slider, whose label is the new question |
 | Last question | The button reads "Start again" |
 | Exact guess | The verdict begins "You called it." |
-| Guess at or below the answer | Nothing falls; the field goes straight to cobalt |
+| Guess at or below the answer | Nothing falls; the field goes straight to cobalt and the answer is there at once. The button still waits its 600 ms |
 | No JavaScript | Question and answer as plain text, no slider |
 
 Three questions, in this order. **Pawel's answer:** the home page does not open with the 1 of 1,565 result, so that question is last.
@@ -164,15 +165,17 @@ Three questions, in this order. **Pawel's answer:** the home page does not open 
 2. Kinetomo, 0 of 3 videos (December 2026). A loss, and what changed after it.
 3. CyberCane, 1 of 1,565 phishing emails (September 2025). Always say that the test covered only the fixed rules and that the AI step was never scored.
 
-The field is one `<canvas>`, hidden from assistive technology. The slider is a real `<input type="range">` labelled by the question, with `aria-valuetext`. The verdict is a polite live region. Arrow keys, Page Up, Page Down, Home and End work because the input is native. Question data lives in one typed file, `src/data/calls.ts`, and each entry requires `source`, `date` and `limits` fields. The component writes all three questions and answers into the page as a list; the script reads its data from that list, so the script-off page and the game cannot disagree. When printed, the list shows and the game does not.
+The field is one `<canvas>`, hidden from assistive technology. The slider is a real `<input type="range">` labelled by the question, with `aria-valuetext`. The verdict is a polite live region, read as one piece. The big number is plain text, not an `<output>`, so a screen reader hears each slider move once. Arrow keys, Page Up, Page Down, Home and End work because the input is native. Question data lives in one typed file, `src/data/calls.ts`, and each entry requires `source`, `date` and `limits` fields. The component writes all three questions and answers into the page as a list; the script reads its data from that list, so the script-off page and the game cannot disagree. When printed, the list shows and the game does not.
+
+Under the game sits a `Measured` panel, “How these three were measured”, with one entry per question: the project, the date, the `source` and the `limits`. It is on the page with script off and prints open, so each of the three numbers has its test within reach.
 
 ### 3. One project in full
 
 Kinetomo, on the sheet colour, as built in the prototype: question, state line, lead paragraph, screenshot, three pairs of bars, "How this was measured". The third pair shows Kinetomo losing and says so. A link at the end goes to the project page: "Read about Kinetomo".
 
-**Component: `BarPair`.** Two bars with a printed value each, in three columns: label, bar, value. The value has its own column so that it can never run off the screen. It has no interactive states. Within a pair both bars share one scale that starts at zero. Pawel's system is cobalt because it was measured; the comparison is grey. Which direction is better is stated once, in the panel.
+**Component: `BarPair`.** Two bars with a printed value each, in three columns: label, bar, value. The value has its own column so that it can never run off the screen. It has no interactive states. Within a pair both bars share one scale that starts at zero. A percentage runs to 100, so the four agentic-swarm pairs can be compared with each other; any other unit runs to the larger of the two values. Pawel's system is cobalt because it was measured; the comparison is grey. Which direction is better is stated once, in the panel. A bar is told to print (`print-color-adjust: exact`), and in a forced colour scheme the measured bar is solid and the other is an outline.
 
-**Component: `Measured`.** A native `<details>`. Closed: a 56 px row with a plus sign. Open: a minus sign and three answers, "What was tested", "What it can't tell you" and "What happened before". On desktop the answers sit in three columns. It opens instantly with no height animation. When printed it is open. On a project page it closes the evidence block, so each number has its test directly under it.
+**Component: `Measured`.** A native `<details>`. Closed: a 56 px row with a plus sign. Open: a minus sign and up to three answers, "What was tested", "What it can't tell you" and, where there was an earlier attempt, "What happened before". The answers sit in columns only where the panel itself is at least 880 px wide, which is the home page on desktop; anywhere narrower they stack, so no answer runs in a column of a few words. It opens instantly with no height animation. When printed it is open. On a project page it closes the evidence block.
 
 ### 4. Questions the other projects answer
 
@@ -189,7 +192,7 @@ Six ruled rows, in the order below. The prototype shows four of them. Question i
 
 ### 5. Smaller projects
 
-Thirteen ruled rows, three of them added by Pawel's answers (Cackpot, Seekle, MissionIndex): name in Besley, one line of text, one link. A row opens to the full description from `COPY.md` with a native `<details>`. The category filter and "Show more" go away: thirteen rows are quicker to scan than to filter.
+Thirteen ruled rows, three of them added by Pawel's answers (Cackpot, Seekle, MissionIndex): name in Besley, one line of text, one link. A row opens to the full description from `COPY.md` with a native `<details>`. Each description says what the project is in words: in development, a prototype, live, or code that is public. The category filter and "Show more" go away: thirteen rows are quicker to scan than to filter.
 
 ### 6. Where I've worked
 
@@ -197,7 +200,7 @@ Four entries in one list, newest first. Each has company, title, dates and text,
 
 ### 7. About
 
-The four paragraphs from `COPY.md`, at 58 characters. **Pawel's answer:** use the portrait on his computer. It is large enough to show at 180 px on phones and 260 px on desktop. Tools are one sentence, not a grid of labels.
+The four paragraphs from `COPY.md`, at the body measure. **Pawel's answer:** use the portrait on his computer. It is large enough to show at 180 px on phones and 260 px on desktop. Tools are one sentence, not a grid of labels.
 
 ### 8. Ask the assistant
 
@@ -213,20 +216,20 @@ Phone order. Desktop uses the same 5fr and 7fr grid.
 
 1. **Question** as h1, then a state line: name, state in words, date of the latest number.
 2. **What it is**: the description from `COPY.md`, then the project's one figure with its date, then a list of facts where there are any.
-3. **Evidence**, on the sheet colour: one or two blocks, chosen from the table below, closed by the `Measured` panel when the page has numbers.
+3. **Evidence**, on the sheet colour: one or two blocks, chosen from the table below, closed by the `Measured` panel when the page reports a test: Kinetomo, agentic-swarm, the back-tester and CPR Metro. A count, such as SecuSpark's questions or the tool servers' rules, is not a test. It carries its date and where it comes from in its own sentence, and gets no panel, because the only things to put in one would be claims with no source.
 4. **What went wrong**: heading and text. The public copy has this for ChainIT, SecuSpark, Kinetomo, agentic-swarm and the back-tester. The section is left out for the tool servers, FieldLiaison and CPR Metro until Pawel supplies something. Do not invent one.
 5. **Built with** as one sentence, then links: site, code.
-6. **Next question**: the next row from the home list.
+6. **Next question**: the next entry in the order of `src/data/work.ts`, which is ChainIT, Kinetomo, then the six rows of the home list. The last page links back to the first. Under the question come the name, the state and the date of its numbers, as in the home rows.
 
 | Project | Evidence block |
 |---|---|
-| Kinetomo | The three bar pairs, then the screenshot |
+| Kinetomo | The three bar pairs, then the screenshot, then the panel |
 | SecuSpark | A two-player duel the visitor runs with three buttons, one per player and one for both at once, and a switch for the lock. An answer reads the round at the press and writes 900 ms later. Without the lock, a second answer inside that time reads old state and the round is stuck; with the lock it waits its turn. Every answer that arrives is written, so the demo always ends. Labelled "A small re-creation, not the real game". Then the inventory screenshot |
 | agentic-swarm | The simulation from `bench.html`: 24 agents, one set to hang, "All at once" and "In waves". Then four bar pairs: 30 to 94, 22 to 92, 19 to 89, 20 to 77 |
 | Back-tester | Two numbers, 21,289% struck through and -152%, with a drawing of mixed contract months. Say that the loss limits were off, or a loss above 100% looks like another bug. The figure under "What it is" is left out here, because the same two numbers follow at once |
 | Tool servers | Four ruled rows that say what the servers do, in words from the public documentation |
 | FieldLiaison | Screenshot. Its question is about saving offline and no cleared picture shows that yet |
-| CPR Metro | One bar pair, blocking time 430 to 190 ms (June 2026), then the screenshot |
+| CPR Metro | One bar pair, blocking time 430 to 190 ms (June 2026), then the screenshot, then the panel, which says what blocking time is |
 | ChainIT | Seven ruled rows, one per piece of work Pawel cleared, under the heading "What I built there" |
 
 `BarPair`, `Measured`, `Shot` (a `<figure>` with a picture and a caption, no states), `CallIt`, the two demos and the drawing are the components with their own styles.
@@ -237,7 +240,7 @@ The 404 page has the header, one sentence and a link to the home page. Rows, but
 
 | Control | Rest | Hover | Pressed | Focus | Disabled |
 |---|---|---|---|---|---|
-| Primary button | ink, white text, 52 px high, full width on phones | `--ink-hover` | moves down 2 px | cobalt outline | 45% opacity, during the reveal only |
+| Primary button | ink, white text, 52 px high, full width on phones | `--ink-hover` | moves down 2 px | cobalt outline | 45% opacity: during the reveal, on a spent button in the duel, and while the assistant is answering |
 | Secondary button | page colour, 1 px `--edge` border, 48 px high | border 2 px, no size change | moves down 2 px | cobalt outline | not used |
 | Slider | 28 × 48 px thumb with ink border, 6 px track | same | grabbing cursor | cobalt outline | hidden after the reveal |
 | Text link | 1 px underline | 3 px underline | same | cobalt outline | not used |
@@ -251,7 +254,7 @@ Two things move by design:
 1. **The reveal.** 900 ms, once per answer, started by the visitor.
 2. **Page changes.** Native cross-document view transitions, 160 ms cross-fade, with the project question travelling from its row to the page heading. Browsers without support change page normally.
 
-Simulations on project pages move only after a press and have a stop button if they run longer than five seconds. Nothing animates on load or on scroll. There are no fade-ins, parallax, custom cursors or smooth-scroll libraries.
+Simulations on project pages move only after a press and have a stop button if they run longer than five seconds. A button that hides itself (“Stop”, “Start again”) first hands keyboard focus to the first button of its demo. Nothing animates on load or on scroll. There are no fade-ins, parallax, custom cursors or smooth-scroll libraries.
 
 **Reduced motion** (`prefers-reduced-motion: reduce`): the field goes straight to the result, page changes are instant, `scroll-behavior` is `auto`, and simulations jump between their named steps. The content is the same. Write the view transition rule inside `prefers-reduced-motion: no-preference`, so that off is the default.
 
@@ -259,9 +262,9 @@ Simulations on project pages move only after a press and have a stop button if t
 
 - Sources: `public/projects/` on this branch, plus any later stills that Pawel has cleared for the public site.
 - Show screenshots straight, uncropped where they can be read, with no browser frame, tilt, shadow or tint.
-- **On phones a full desktop screenshot cannot be read.** Give each one a phone crop of the part the text is about (for Kinetomo, the timeline: `prototypes/assets/kinetomo-timeline.webp`) with `<picture>`. The caption says what is shown and when.
-- AVIF with WebP fallback, widths 390, 780, 1200 and 1600, with `width` and `height` set. Lazy-load everything below the first screen.
-- Alt text comes from `COPY.md`. Captions add the date, not a second description.
+- **On phones a full desktop screenshot cannot be read.** Give each one a phone crop of the part the text is about (for Kinetomo, the timeline: `prototypes/assets/kinetomo-timeline.webp`) with `<picture>`. The caption says what is shown, and when if the date is known.
+- AVIF with WebP fallback, widths 390, 780, 1200 and the source's own width (1,440 for the current pictures; 1600 when a source is that wide), with `width` and `height` set. Lazy-load everything below the first screen.
+- Alt text comes from `COPY.md`. Captions add the date, not a second description. Only the Kinetomo picture has a date on record (September 2026). The other three captions carry none until Pawel gives one, or the pictures are replaced by dated captures.
 - **Do not show SecuSpark exam questions.** Use the inventory screenshot.
 - **CPR Metro:** use the cropped card, not the whole home page.
 - Projects without a picture do not get a placeholder.
@@ -274,7 +277,8 @@ The first draft of this spec retired the chatbot. **Pawel's answer:** keep it. I
 - Its first line says what it is: “I’m an AI assistant, not Pawel. I answer from the notes behind this site: his projects, his work history and how to reach him.” A second line says that nobody has scored its answers yet. That line matters more on this site than on any other: the page's claim is that results are measured.
 - Four starter buttons, a text field with a visible label, a “Send” button, and the conversation above the field in a polite live region.
 - It is a custom element in TypeScript. Its script loads when the section comes near the screen, so the rest of the page does not pay for it.
-- Without JavaScript the section shows the four starter questions with their written answers.
+- Without JavaScript, and on paper, the section shows the four starter questions with their written answers.
+- When the server does not answer, a starter question gets that same written answer, marked as coming from the notes. Any other question gets one line with the email address. While an answer is on its way the starter buttons and “Send” are dimmed and do nothing.
 - It uses no yellow and no cobalt, apart from the focus ring.
 
 The server route has these limits:
@@ -304,7 +308,7 @@ It should earn a score: a fixed set of at least 50 questions, answers graded, th
 | JavaScript, home page | 12 KB compressed |
 | Fonts | 75 KB, two files |
 | Home page, first load | 250 KB before lazy images |
-| Field redraw at 1,565 squares | under 8 ms a frame on a mid-range phone |
+| Field redraw at 1,565 squares | under 8 ms a frame on a mid-range phone. A drag paints only the squares that changed; the field is drawn whole on first paint, on a change of size and during the reveal |
 
 Core Web Vitals call 2.5 s, 200 ms and 0.1 good. These budgets are tighter because the page is mostly text.
 
@@ -312,12 +316,12 @@ Core Web Vitals call 2.5 s, 200 ms and 0.1 good. These budgets are tighter becau
 
 1. At 320, 360, 390, 430, 768, 1024, 1440 and 1920 px: no sideways scroll, no overlapping text, no target under 44 px.
 2. At 390 × 844 the hero fits before and after each of the three reveals.
-3. The hero works by keyboard alone, and a screen reader announces the question, the guess and the verdict. The duel demo ends whatever the gap between its two answers.
-4. With JavaScript off, all of the page's text from `COPY.md` is readable, including the answers to all three questions. Printed, the three answers show and closed panels are open. The last section of `COPY.md` lists what the new design drops.
+3. The hero works by keyboard alone, and a screen reader announces the question, the guess and the verdict. Two quick presses never skip an answer. The duel demo ends whatever the gap between its two answers, and neither demo drops keyboard focus.
+4. With JavaScript off, all of the page's text from `COPY.md` is readable, including the answers to all three questions. Printed, the three answers show, closed panels are open, no control prints, and bars print as bars. The last section of `COPY.md` lists what the new design drops.
 5. With reduced motion on, no animation runs.
 6. Contrast test green; axe finds nothing serious.
 7. Yellow and cobalt appear only where rule 1 allows. Search the CSS.
-8. Every number on the page has a date in the same sentence, caption or panel.
+8. Every number on the page has a date in the same sentence, caption or panel. `tests/data.test.ts` holds every paragraph in `src/data/` to this and names its one exception: the two certificate names in About, which have no date on record. Three counts that are written as words have none either and are listed in the pull request: the Kongregate plays, the two certificates and the two other people on Seekle.
 9. Budgets met on the Vercel preview, with the median of five runs.
 10. `npm run build` and `npm run check:copy` pass, and all links return the right page, not only a 200.
 

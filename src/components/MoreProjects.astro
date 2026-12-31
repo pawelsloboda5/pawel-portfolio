@@ -11,8 +11,10 @@ const rows = otherProjects.map((project) => {
     lead,
     rest: project.description.slice(lead.length).trim(),
     links: [
-      ...(project.externalUrl ? [{ label: new URL(project.externalUrl).hostname.replace('www.', ''), href: project.externalUrl }] : []),
-      ...(project.githubUrl ? [{ label: 'Code on GitHub', href: project.githubUrl }] : [])
+      ...(project.externalUrl
+        ? [{ label: new URL(project.externalUrl).hostname.replace('www.', ''), href: project.externalUrl, of: '' }]
+        : []),
+      ...(project.githubUrl ? [{ label: 'Code on GitHub', href: project.githubUrl, of: project.title }] : [])
     ]
   };
 });
@@ -36,7 +38,10 @@ const rows = otherProjects.map((project) => {
               {row.links.length > 0 && (
                 <p class="links">
                   {row.links.map((link) => (
-                    <a href={link.href}>{link.label}</a>
+                    <a href={link.href}>
+                      {link.label}
+                      {link.of && <span class="visually-hidden">, {link.of}</span>}
+                    </a>
                   ))}
                 </p>
               )}
@@ -81,19 +86,9 @@ const rows = otherProjects.map((project) => {
     color: var(--soft);
   }
 
-  /* A plus that becomes a minus, drawn so it needs no icon font. */
   .sign {
     grid-column: 2;
     grid-row: 1 / span 2;
-    width: 20px;
-    height: 20px;
-    background:
-      linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
-      linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
-  }
-
-  details[open] .sign {
-    background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
   }
 
   .row-body {

@@ -28,11 +28,16 @@ class SwarmDemo extends HTMLElement {
 
   private running(on: boolean) {
     const stop = this.querySelector<HTMLElement>('[data-stop]');
-    if (stop) stop.hidden = !on;
+    if (!stop) return;
+    // "Stop" is about to go, so focus moves to the first button and isn't dropped.
+    if (!on && stop === document.activeElement) this.querySelector<HTMLElement>('[data-run]')?.focus();
+    stop.hidden = !on;
   }
 
   private stop(text: string) {
     this.run += 1;
+    // Nothing is working any more, so no square keeps its "working" frame.
+    for (const dot of this.dots) if (dot.className === 'run') dot.className = '';
     this.running(false);
     this.say(text);
   }

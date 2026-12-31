@@ -10,7 +10,8 @@ export const siteConfig = {
   name: profile.name,
   title: profile.pageTitle,
   description: profile.metaDescription,
-  imageAlt: 'The name Pawel Sloboda in tall dark blue letters on sky blue.',
+  imageAlt:
+    'The sentence “I build AI systems, then I measure whether they work.” in large dark letters over rows of small grey squares, with “Pawel Sloboda” and “pawelbuilds.com” under them.',
   url: 'https://pawelbuilds.com',
   author: profile.name,
   email: socialLinks.email.replace('mailto:', '')

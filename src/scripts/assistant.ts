@@ -76,9 +76,25 @@ class AskAssistant extends HTMLElement {
     return message;
   }
 
+  /** The written answer to a starter question, which is already in the page for visitors with script off. */
+  private written(message: string) {
+    for (const item of this.querySelectorAll('.written details')) {
+      if (item.querySelector('summary')?.textContent?.trim() === message) return item.querySelector('p')?.textContent ?? '';
+    }
+    return '';
+  }
+
+  private waitingFor(on: boolean) {
+    this.busy = on;
+    for (const control of this.querySelectorAll('[data-prompt], button[type="submit"]')) {
+      if (on) control.setAttribute('aria-disabled', 'true');
+      else control.removeAttribute('aria-disabled');
+    }
+  }
+
   private async ask(message: string) {
     if (this.busy) return;
-    this.busy = true;
+    this.waitingFor(true);
     this.say('You', message);
     const waiting = this.say('Assistant', 'Looking that up.');
 
@@ -105,9 +121,12 @@ class AskAssistant extends HTMLElement {
       this.say('Assistant', reply.text, note);
       this.history.push({ role: 'user', content: message }, { role: 'bot', content: reply.text });
     } else {
-      this.say('Assistant', 'I couldn’t reach the server. Email Pawel instead: pawelsloboda5@gmail.com');
+      // The server didn't answer. A starter question still has its written answer in the page.
+      const notes = this.written(message);
+      if (notes) this.say('Assistant', notes, 'From the written notes, not the model, which couldn’t be reached.');
+      else this.say('Assistant', 'I couldn’t reach the server. Email Pawel instead: pawelsloboda5@gmail.com');
     }
-    this.busy = false;
+    this.waitingFor(false);
   }
 }
 

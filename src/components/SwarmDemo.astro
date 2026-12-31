@@ -9,12 +9,10 @@ const agents = Array.from({ length: 24 }, (_, i) => i + 1);
 
 <swarm-demo class="demo">
   <p class="label">A simulation with one agent set to hang.</p>
-  <noscript>
-    <p>
-      All at once: 23 of 24 agents finish, and the run waits for agent 17 with no end. In waves of six: agent 17 times
-      out, is tried once more, and the report names it as missing.
-    </p>
-  </noscript>
+  <p class="no-js">
+    All at once: 23 of 24 agents finish, and the run waits for agent 17 with no end. In waves of six: agent 17 times
+    out, is tried once more, and the report names it as missing.
+  </p>
 
   <div class="dots needs-js" aria-hidden="true">
     {agents.map((n) => <i data-agent={n}>{n}</i>)}
@@ -79,6 +77,24 @@ const agents = Array.from({ length: 24 }, (_, i) => i + 1);
   .dots :global(.gone) {
     text-decoration: line-through;
     text-decoration-thickness: 2px;
+  }
+
+  /* A colour scheme chosen by the visitor drops shadows, so the frames become borders. */
+  @media (forced-colors: active) {
+    .dots i {
+      box-shadow: none;
+      border: 1px solid CanvasText;
+    }
+
+    .dots :global(.run) {
+      border-width: 4px;
+    }
+
+    .dots :global(.ok) {
+      forced-color-adjust: none;
+      background: CanvasText;
+      color: Canvas;
+    }
   }
 
   .status {

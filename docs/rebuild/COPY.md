@@ -8,7 +8,7 @@ Numbers keep their dates. “Built”, “live” and “used by people” are s
 
 - Title: Pawel Sloboda | AI systems engineer
 - Description (162 characters): I build AI systems and developer tools, then measure whether they work. Senior AI Systems Engineer at ChainIT, and maker of SecuSpark, Kinetomo and agentic-swarm.
-- Share image alt text: The name Pawel Sloboda in tall dark blue letters on sky blue.
+- Share image alt text: The sentence “I build AI systems, then I measure whether they work.” in large dark letters over rows of small grey squares, with “Pawel Sloboda” and “pawelbuilds.com” under them.
 
 ## Header
 
@@ -33,24 +33,24 @@ The questions, in order. With script off all three are on the page as plain text
 - Question: In June 2026 four AI models wrote programs that run many agents at once. One scored 20% for safety. What did it score with my plugin, agentic-swarm?
 - Answer: **77%, up from 20%.** The other three went from 30 to 94, 22 to 92 and 19 to 89. A Claude model graded the written programs. No live runs were tested.
 - Slider: 0 to 100%, starting at 50%
-- Measured: June 2026. Four OpenAI models wrote scripts with and without the plugin, and a Claude model graded how safe each script was.
-- Limits: A model graded written programs. No live runs were tested.
 
 **2. Kinetomo**
 
 - Question: December 2026, first scoreboard. Plain Claude finished 3 of 3 videos. How many did Kinetomo, the video editor I built, finish?
 - Answer: **None.** I re-ordered the plan around finishing a video. Two days later it could finish one.
 - Slider: 0 to 3, starting at 2
-- Measured: December 2026. The first scoreboard, on which plain Claude finished 3 of 3 videos.
-- Limits: One scoreboard of three videos.
 
 **3. CyberCane**
 
 - Question: In September 2025 my hackathon team built a phishing filter in 22 hours. We saved one test of its rules, on 1,565 phishing emails. How many did they catch?
 - Answer: **They caught 1.** They marked 71 more for review and passed the rest. The test covered only the fixed rules. We never scored the AI step.
 - Slider: 0 to 1,565, starting at 780
-- Measured: September 2025. The one saved evaluation of the filter’s fixed rules.
-- Limits: Only the fixed rules were tested. The AI step was never scored.
+
+Under the game, a panel that opens: “How these three were measured”. It is there with script off and it prints open.
+
+- **agentic-swarm, June 2026.** Four OpenAI models wrote scripts with and without the plugin, and a Claude model graded how safe each script was. A model graded written programs. No live runs were tested.
+- **Kinetomo, December 2026.** The first scoreboard, on which plain Claude finished 3 of 3 videos. One scoreboard of three videos.
+- **CyberCane, September 2025.** The one saved evaluation of the filter’s fixed rules. Only the fixed rules were tested. The AI step was never scored.
 
 ### One project in full
 
@@ -63,12 +63,12 @@ The questions, in order. With script off all three are on the page as plain text
 
 ### Questions the other projects answer
 
-- What breaks when two players answer at the same moment? SecuSpark. Live, free to start.
-- What happens when one agent hangs and nobody notices? agentic-swarm. Public code.
-- Is a 21,289% return ever real? Crude-oil back-tester. Public code, back-testing only.
-- How does a coding agent learn the right package name? Public tool servers. Live, no login.
-- Can a CRM keep saving when the signal drops? FieldLiaison. Live.
-- How much of a slow home page can you win back? CPR Metro. Live.
+- What breaks when two players answer at the same moment? SecuSpark. Live, free to start. Numbers from December 2026.
+- What happens when one agent hangs and nobody notices? agentic-swarm. Public code. Numbers from June 2026.
+- Is a 21,289% return ever real? Crude-oil back-tester. Public code, back-testing only. Numbers from January 2026.
+- How does a coding agent learn the right package name? Public tool servers. Live, no login. Numbers from October 2026.
+- Can a CRM keep saving when the signal drops? FieldLiaison. Live. Numbers from December 2026.
+- How much of a slow home page can you win back? CPR Metro. Live. Numbers from June 2026.
 
 ### Smaller projects
 
@@ -76,16 +76,16 @@ Each row shows the name and the first sentence. It opens to the rest.
 
 **Cackpot.** Cackpot is a street-heist game for Windows, in development. The server judges every shot, and police respond to what you do. I write the rules and make the design decisions. AI coding agents build it under tests I set. It isn’t released and has no players yet.
 
-**Seekle.** Seekle is a sales-lead tool. AI agents read public posts and listings for signs that a company is ready to buy, and your votes on a few leads steer the next search. I led development. Two other people also wrote code.
+**Seekle.** Seekle is a sales-lead tool. AI agents read public posts and listings for signs that a company is ready to buy, and your votes on a few leads steer the next search. I led development. Two other people also wrote code. Its site is live.
 
 - Link: https://www.seekleai.com
 
 **MissionIndex.** MissionIndex is a demo I built in four days in March 2026. You ask one question, and it decides whether the answer is in a table or a document, then replies with a citation. It runs on demo data.
 
-**Apicus.** Shows an automation consultant what a workflow is worth. Draw it on a canvas, enter a few numbers, and get the return and a PDF report, with pricing models for Zapier, Make and n8n. Another contributor made two commits to the April 2025 version.
+**Apicus.** Shows an automation consultant what a workflow is worth. Draw it on a canvas, enter a few numbers, and get the return and a PDF report, with pricing models for Zapier, Make and n8n. Another contributor made two commits to the April 2025 version. The code is public.
 
 - Built with Next.js 15, React Flow, Azure OpenAI, Cosmos DB.
-- Code on GitHub: https://github.com/pawelsloboda5/apicus-mvp-1
+- Code on GitHub (a screen reader hears “Code on GitHub, Apicus”): https://github.com/pawelsloboda5/apicus-mvp-1
 
 **USIDLaws.** A public reference for US ID and age-verification law, state by state. I built the platform it runs on. A teammate at ChainIT designed how it looks, built the state pages and has led the site since late August 2026.
 
@@ -96,41 +96,41 @@ Each row shows the name and the first sentence. It opens to the rest.
 
 - Built with Next.js, FastAPI, PostgreSQL, pgvector, OpenAI.
 - Link: https://www.loom.com/share/bbf84dcad8484863bbf4febc4674518b
-- Code on GitHub: https://github.com/pawelsloboda5/UMBC-hackathon
+- Code on GitHub (a screen reader hears “Code on GitHub, CyberCane”): https://github.com/pawelsloboda5/UMBC-hackathon
 
-**NPI Lookup.** A tool server that lets an AI agent look up and check US health providers in the federal registry. Written in July 2025, and my first public Model Context Protocol server.
+**NPI Lookup.** A tool server that lets an AI agent look up and check US health providers in the federal registry. Written in July 2025, and my first public Model Context Protocol server. The code is public.
 
 - Built with Python, Model Context Protocol, Pydantic, RapidFuzz.
-- Code on GitHub: https://github.com/pawelsloboda5/NPI_Lookup_MCP_Server
+- Code on GitHub (a screen reader hears “Code on GitHub, NPI Lookup”): https://github.com/pawelsloboda5/NPI_Lookup_MCP_Server
 
 **Healthcare Cost Navigator.** Ask in plain English what a procedure costs at US hospitals and get an answer from public Medicare data. The model’s SQL goes through a read-only safety check before it runs. The hosted demo’s server is off, so the link goes to the code.
 
 - Built with Python, FastAPI, PostgreSQL, PostGIS, pgvector, SQLGlot.
-- Code on GitHub: https://github.com/pawelsloboda5/Healthcare-Cost-Navigator
+- Code on GitHub (a screen reader hears “Code on GitHub, Healthcare Cost Navigator”): https://github.com/pawelsloboda5/Healthcare-Cost-Navigator
 
-**FATS.** An applicant tracking system for applicants: it ranks the jobs, not you. A Claude skill that scores postings against your profile and drafts a resume for the ones you pick. A script flags numbers, skills, schools and certificates that aren’t in your profile, so you can check them before saving.
+**FATS.** An applicant tracking system for applicants: it ranks the jobs, not you. A Claude skill that scores postings against your profile and drafts a resume for the ones you pick. A script flags numbers, skills, schools and certificates that aren’t in your profile, so you can check them before saving. The code is public.
 
 - Built with Python, Claude skill.
-- Code on GitHub: https://github.com/pawelsloboda5/fats
+- Code on GitHub (a screen reader hears “Code on GitHub, FATS”): https://github.com/pawelsloboda5/fats
 
-**Founder dashboard.** A private dashboard that reads seven sources of SecuSpark data and shows where they disagree. Every percentage carries its raw count. A source that fails shows as a red block, never as a zero.
+**Founder dashboard.** A private dashboard that reads seven sources of SecuSpark data (September 2026) and shows where they disagree. Every percentage carries its raw count. A source that fails shows as a red block, never as a zero.
 
 - Built with TypeScript, Next.js, React, Vercel.
 
 **FFmpeg, a small fork.** Threads shared one flag in FFmpeg’s report writer, so log lines sometimes lost their prefix. My fork adds a lock, and a recipe that builds the Windows version twice and fails unless both copies are identical. It’s only in my fork. FFmpeg itself doesn’t have it.
 
 - Built with C, Docker.
-- Code on GitHub: https://github.com/pawelsloboda5/FFmpeg/tree/engine/43dbc011fa
+- Code on GitHub (a screen reader hears “Code on GitHub, FFmpeg, a small fork”): https://github.com/pawelsloboda5/FFmpeg/tree/engine/43dbc011fa
 
-**CalWORKs analysis.** Uses Census survey data on 167,262 California households to estimate who qualifies for the state’s cash aid (2024). An early version dropped households with no income before the test ran. I fixed that and added a check for it.
+**CalWORKs analysis.** Uses Census survey data on 167,262 California households to estimate who qualifies for the state’s cash aid (2024). An early version dropped households with no income before the test ran. I fixed that and added a check for it. The code is public.
 
 - Built with Python, pandas, Census PUMS.
-- Code on GitHub: https://github.com/pawelsloboda5/calworks-analysis
+- Code on GitHub (a screen reader hears “Code on GitHub, CalWORKs analysis”): https://github.com/pawelsloboda5/calworks-analysis
 
-**SaaS pricing extraction.** Finds a product’s official pricing page and turns the plans, limits and usage prices into typed records. It flags hidden prices and repairs broken model output. Part of the work behind Apicus.
+**SaaS pricing extraction.** Finds a product’s official pricing page and turns the plans, limits and usage prices into typed records. It flags hidden prices and repairs broken model output. Part of the work behind Apicus. The code is public.
 
 - Built with Python, OpenAI.
-- Code on GitHub: https://github.com/pawelsloboda5/Datamine_pricing_data
+- Code on GitHub (a screen reader hears “Code on GitHub, SaaS pricing extraction”): https://github.com/pawelsloboda5/Datamine_pricing_data
 
 ### Where I’ve worked
 
@@ -177,7 +177,8 @@ Portrait alt text: Pawel Sloboda in a black T-shirt, in front of a dark teal bac
 - While waiting: Looking that up.
 - Under an answer that came from the notes: From the written notes, not the model: the limit on questions has been reached for now.
 - Or: From the written notes, not the model, which couldn’t be reached.
-- When the server can’t be reached: I couldn’t reach the server. Email Pawel instead: pawelsloboda5@gmail.com
+- When the server can’t be reached: a starter question gets its written answer below with the line “From the written notes, not the model, which couldn’t be reached.”; any other question gets “I couldn’t reach the server. Email Pawel instead: pawelsloboda5@gmail.com”
+- While an answer is on its way the starter buttons and “Send” are dimmed and do nothing.
 
 Starter questions, each with the written answer. With script off these are the whole section.
 
@@ -259,6 +260,7 @@ Each page opens with its question and ends with “Next question” and the ques
 - Share image alt text: “Which of the tools I built at ChainIT got used?” in large letters, with ChainIT under it.
 - Heading: Which of the tools I built at ChainIT got used?
 - Under the heading: ChainIT. Senior AI Systems Engineer, April 2026 to now. Numbers from September 2026.
+- Description for search and share previews, and the line on the resume: I build and run AI systems and developer tools for a company that works on identity, age verification and digital agreements.
 
 **What it is**
 
@@ -273,10 +275,12 @@ Two of those tools are public: servers that a customer’s AI coding agent can c
 - **The tool gateway.** I designed and built a gateway that lets AI coding agents search the company’s code, tickets and documents through one address, with sign-in, permissions, rate limits and an audit log. It can only read. In late September 2026, 28 outside developers made 4,616 calls through it in nine working days, and 82% were answered.
 - **Permissions for AI agents.** An AI agent will call any tool it can name, so hiding a tool isn’t a permission. I built checks that run when the call is made. New data sources stay hidden until someone approves them.
 - **The code map.** I built a service that reads 23 repositories into a map of what calls what, so an agent can look up who uses a function before changing it. Every answer names the commit it came from. It was slow and incomplete in late September 2026: it answered 49% of 294 calls.
-- **Document search.** I built search over six company sources for AI assistants, with a citation and a date on every result. The old test sets always scored 100%, so they couldn’t catch anything. I replaced them with 200 real questions from developers.
+- **Document search.** I built search over six company sources for AI assistants, with a citation and a date on every result. The old test sets always scored 100%, so they couldn’t catch anything. By late September 2026 I had replaced them with 200 real questions from developers.
 - **The company assistant.** I was the main builder of a chat assistant that answers staff questions from the company’s own sources. Its links can only come from search results, so it can’t cite a page that doesn’t exist. Few people used it: one to eight a week from mid-July to late September 2026.
 - **State company registers.** I designed and mainly built a service that keeps its own copies of nine states’ company registers and answers whether a business is registered and active, with a source for every field. When the data is old or a word is unfamiliar, it says “unknown”. A teammate added the status tables for several states. Real customer sign-ups don’t use it yet (December 2026).
 - **The internal home page.** I designed and built the start page for the company’s internal tools. One search box finds tools, meeting notes, specs, people and documents, and it says when a source didn’t answer.
+
+- Link under the list: Two of these tools are public: read about the tool servers (/work/tool-servers)
 
 **What went wrong**
 
@@ -284,9 +288,11 @@ The code map was slow and incomplete in late September 2026: it answered 49% of 
 
 Few people used the company assistant: one to eight a week from mid-July to late September 2026.
 
-The old test sets for document search always scored 100%, so they couldn’t catch anything. I replaced them with 200 real questions from developers.
+The old test sets for document search always scored 100%, so they couldn’t catch anything. By late September 2026 I had replaced them with 200 real questions from developers.
 
 - Link: chainit.com (https://chainit.com)
+
+- Next question: Can an AI edit a video faster with its own editor? Kinetomo. A working Windows prototype, not released. Numbers from December 2026.
 
 ### /work/kinetomo
 
@@ -294,6 +300,7 @@ The old test sets for document search always scored 100%, so they couldn’t cat
 - Share image alt text: “Can an AI edit a video faster with its own editor?” in large letters, with Kinetomo under it.
 - Heading: Can an AI edit a video faster with its own editor?
 - Under the heading: Kinetomo. A working Windows prototype, not released. Numbers from December 2026.
+- Description for search and share previews, and the line on the resume: A video editor that people and AI agents can both drive. Type a sentence in your terminal and the timeline rearranges itself while you watch.
 
 **What it is**
 
@@ -314,22 +321,24 @@ Type a sentence in your terminal and the timeline rearranges itself while you wa
 - Caption timing error, December 2026: Kinetomo 87 ms; Plain Claude 59 ms. Kinetomo loses this one.
 
 - Picture alt text: The Kinetomo editor in September 2026: a media list, a preview showing a colour-bar test pattern, and a timeline with three video clips and one audio clip.
-- Picture alt text on a phone, also shown in the caption: A close view of the Kinetomo timeline with three clips on one video track.
+- On a phone the picture is a closer crop, and the caption begins: A close view of the Kinetomo timeline with three clips on one video track.
 - Caption: The editor in September 2026, with test footage loaded.
 
 **How this was measured**
 
 - What was tested: One synthetic talk, in December 2026. Shorter bars are better in all three charts.
 - What it can’t tell you: How it does on real footage, or on more than one video.
-- What happened before: In the first scoreboard, plain Claude finished 3 of 3 videos and Kinetomo finished none. Two days later it could finish one.
+- What happened before: In the first scoreboard, in December 2026, plain Claude finished 3 of 3 videos and Kinetomo finished none. Two days later it could finish one.
 
 **What went wrong**
 
 The first scoreboard, in December 2026, had plain Claude finishing 3 of 3 videos and Kinetomo finishing none. I re-ordered the plan around finishing a video, and two days later it could.
 
-In the later test, on one synthetic talk, its caption timing was worse than plain Claude’s: 87 milliseconds off against 59.
+In the later test, in December 2026 on one synthetic talk, its caption timing was worse than plain Claude’s: 87 milliseconds off against 59.
 
 **Built with** Tauri, Rust, React, TypeScript, ffmpeg, Whisper, TLA+.
+
+- Next question: What breaks when two players answer at the same moment? SecuSpark. Live, free to start. Numbers from December 2026.
 
 ### /work/secuspark
 
@@ -337,6 +346,7 @@ In the later test, on one synthetic talk, its caption timing was worse than plai
 - Share image alt text: “What breaks when two players answer at the same moment?” in large letters, with SecuSpark under it.
 - Heading: What breaks when two players answer at the same moment?
 - Under the heading: SecuSpark. Live, free to start. Numbers from December 2026.
+- Description for search and share previews, and the line on the resume: A study game for IT certifications. Right answers hurt the enemy and win gear.
 
 **What it is**
 
@@ -367,16 +377,19 @@ In 2026 checkout failed silently for a week after a provider key expired. Every 
 
 - Link: secuspark.com (https://www.secuspark.com)
 
+- Next question: What happens when one agent hangs and nobody notices? agentic-swarm. Public code. Numbers from June 2026.
+
 ### /work/agentic-swarm
 
 - Page title: agentic-swarm: A Claude Code plugin for running many agents at once | Pawel Sloboda
 - Share image alt text: “What happens when one agent hangs and nobody notices?” in large letters, with agentic-swarm under it.
 - Heading: What happens when one agent hangs and nobody notices?
 - Under the heading: agentic-swarm. Public code. Numbers from June 2026.
+- Description for search and share previews, and the line on the resume: A Claude Code plugin for running many agents at once. When one agent hangs, a large run can wait forever and never tell you.
 
 **What it is**
 
-When one agent hangs, a large run can wait forever and never tell you. agentic-swarm teaches Claude Code to work in small waves, watch for stalls, resume, and name what’s missing from a partial result. In June 2026 four OpenAI models wrote scripts with and without it, and a Claude model graded how safe each script was: 94% against 30%, 92% against 22%, 89% against 19%, and 77% against 20%. No live runs were tested. I also tested its planning layer three times. It cost about five times as much and didn’t improve the results, so I narrowed the claim.
+When one agent hangs, a large run can wait forever and never tell you. agentic-swarm teaches Claude Code to work in small waves, watch for stalls, resume, and name what’s missing from a partial result. In June 2026 four OpenAI models wrote scripts with and without it, and a Claude model graded how safe each script was: 94% against 30%, 92% against 22%, 89% against 19%, and 77% against 20%. No live runs were tested. I also tested its planning layer three times that month. It cost about five times as much and didn’t improve the results, so I narrowed the claim.
 
 - Figure: **77%** for safety, up from 20% without the plugin. It is the lowest of four models’ scores. A Claude model graded written scripts in June 2026. No live runs were tested.
 
@@ -387,12 +400,12 @@ When one agent hangs, a large run can wait forever and never tell you. agentic-s
 
 **The evidence**
 
+- The agent simulation (strings under “Demos”).
+
 - Model A, June 2026: With the plugin 94%; Without 30%.
 - Model B, June 2026: With the plugin 92%; Without 22%.
 - Model C, June 2026: With the plugin 89%; Without 19%.
 - Model D, June 2026: With the plugin 77%; Without 20%.
-
-- The agent simulation (strings under “Demos”).
 
 **How this was measured**
 
@@ -410,12 +423,15 @@ The first test was flawed: one model’s answers were cut off, so the judge grad
 
 - Link: Code on GitHub (https://github.com/pawelsloboda5/agentic-swarm)
 
+- Next question: Is a 21,289% return ever real? Crude-oil back-tester. Public code, back-testing only. Numbers from January 2026.
+
 ### /work/back-tester
 
 - Page title: Crude-oil back-tester: The 21,289% return of January 2026 that wasn’t real | Pawel Sloboda
 - Share image alt text: “Is a 21,289% return ever real?” in large letters, with Crude-oil back-tester under it.
 - Heading: Is a 21,289% return ever real?
 - Under the heading: Crude-oil back-tester. Public code, back-testing only. Numbers from January 2026.
+- Description for search and share previews, and the line on the resume: A Python back-tester for micro crude-oil futures.
 
 **What it is**
 
@@ -440,18 +456,21 @@ A Python back-tester for micro crude-oil futures. In January 2026 one run report
 
 In January 2026 one run reported a 21,289% return. The price file had several contract months mixed together, so the test was buying one contract and “selling” another.
 
-On clean data the same strategy lost 152%, more than the whole starting balance, with the loss limits switched off.
+On clean data in January 2026 the same strategy lost 152%, more than the whole starting balance, with the loss limits switched off.
 
 **Built with** Python, pandas, Numba, Plotly, Databento.
 
 - Link: Code on GitHub (https://github.com/pawelsloboda5/algo_trading_bot)
 
+- Next question: How does a coding agent learn the right package name? Public tool servers. Live, no login. Numbers from October 2026.
+
 ### /work/tool-servers
 
-- Page title: Public tool servers: Public tool servers for coding agents, built at ChainIT | Pawel Sloboda
+- Page title: Public tool servers: Two servers for coding agents, built at ChainIT | Pawel Sloboda
 - Share image alt text: “How does a coding agent learn the right package name?” in large letters, with Public tool servers under it.
 - Heading: How does a coding agent learn the right package name?
 - Under the heading: Public tool servers. Live, no login. Numbers from October 2026.
+- Description for search and share previews, and the line on the resume: Two servers that a customer’s AI coding agent can connect to. I built them at ChainIT.
 
 **What it is**
 
@@ -475,12 +494,15 @@ Two servers that a customer’s AI coding agent can connect to. One helps it ins
 - Link: The SDK server’s documentation (https://sdk.chainit.online/docs/mcp)
 - Link: The Pactvera server’s page (https://pactvera-mcp.chainithub.com)
 
+- Next question: Can a CRM keep saving when the signal drops? FieldLiaison. Live. Numbers from December 2026.
+
 ### /work/fieldliaison
 
 - Page title: FieldLiaison: A phone-first CRM for clinical liaisons | Pawel Sloboda
 - Share image alt text: “Can a CRM keep saving when the signal drops?” in large letters, with FieldLiaison under it.
 - Heading: Can a CRM keep saving when the signal drops?
 - Under the heading: FieldLiaison. Live. Numbers from December 2026.
+- Description for search and share previews, and the line on the resume: A phone-first CRM for clinical liaisons. It plans the route, logs a visit at the door and keeps saving when the signal drops.
 
 **What it is**
 
@@ -502,12 +524,15 @@ Clinical liaisons spend the day driving between referral sources. FieldLiaison i
 
 - Link: fieldliaison.com (https://www.fieldliaison.com)
 
+- Next question: How much of a slow home page can you win back? CPR Metro. Live. Numbers from June 2026.
+
 ### /work/cpr-metro
 
 - Page title: CPR Metro: A website for an on-site CPR training company | Pawel Sloboda
 - Share image alt text: “How much of a slow home page can you win back?” in large letters, with CPR Metro under it.
 - Heading: How much of a slow home page can you win back?
 - Under the heading: CPR Metro. Live. Numbers from June 2026.
+- Description for search and share previews, and the line on the resume: A website for a company that teaches CPR and first aid at workplaces around Washington, DC. I designed and built it.
 
 **What it is**
 
@@ -520,14 +545,21 @@ CPR Metro teaches CPR and first aid at workplaces around Washington, DC. The sit
 
 **The evidence**
 
-- Blocking time on the home page, June 2026: After the overhaul 190 ms; Before 430 ms. Shorter is better. Measured in June 2026.
+- Blocking time on the home page, June 2026: After the overhaul 190 ms; Before 430 ms.
 
 - Picture alt text: Part of the CPR Metro homepage: a white checklist card on navy. It lists certified courses, equipment brought to you, same-day cards and groups of 4 to 50 or more.
 - Caption: Part of the CPR Metro home page.
 
+**How this was measured**
+
+- What was tested: The home page’s blocking time before and after the overhaul, in June 2026. Blocking time is how long a page keeps the browser too busy to answer a tap while it loads. Shorter is better.
+- What it can’t tell you: What the page scores today. Both figures are from June 2026.
+
 **Built with** Next.js 16, React 19, Tailwind CSS 4, MDX, Playwright.
 
 - Link: cprmetro.org (https://www.cprmetro.org)
+
+- Next question: Which of the tools I built at ChainIT got used? ChainIT. Senior AI Systems Engineer, April 2026 to now. Numbers from September 2026.
 
 ## Demos
 
@@ -543,12 +575,12 @@ CPR Metro teaches CPR and first aid at workplaces around Washington, DC. The sit
 - Start again
 - Both answers are in. The round moves on to 4.
 - Both answers read old state. The round shows 1 of 2 and waits for an answer that already came.
+- An answer reads the round when its button is pressed and writes a moment later. A second answer that arrives in between reads the old number.
 - Without the lock, two answers that arrive together both read “0 of 2 answers” and both write “1 of 2”, so the round waits for an answer that already came. With the lock, the second answer waits, reads “1 of 2” and writes “2 of 2”, and the round moves on.
 - Status line: Round 3. 0 of 2 answers recorded.
-- An answer reads the round when its button is pressed and writes a moment later. A second answer that arrives in between reads the old number.
 - Steps without the lock, both at once: Player A reads the round: 0 of 2 answers. Player B reads the round: 0 of 2 answers. Player A writes 1 of 2. Player B writes 1 of 2.
 - Steps with the lock, both at once: Player A takes the lock and reads the round: 0 of 2 answers. Player B waits for the lock. Player A writes 1 of 2 and lets go of the lock. Player B takes the lock and reads the round: 1 of 2 answers. Player B writes 2 of 2 and lets go of the lock.
-- A button that can do nothing more is dimmed.
+- A button that can do nothing more is dimmed. It has no words of its own.
 
 **The agent simulation, on the agentic-swarm page**
 
@@ -571,18 +603,26 @@ CPR Metro teaches CPR and first aid at workplaces around Washington, DC. The sit
 - One contract month
 - Another contract month
 - Bought here
-- A drawing, not real prices. The price file had several contract months mixed together, so the test was buying one contract and “selling” another.
 - Label on the second mark: “Sold”
+- Read by a screen reader in place of the picture: Two contract months in one price file. Two price lines at different levels, one for each contract month. A trade is bought on the lower line and “sold” on the upper one.
+- Caption: A drawing, not real prices. The price file had several contract months mixed together, so the test was buying one contract and “selling” another.
+
+## Names a screen reader hears
+
+- The header links: “Site”
+- The assistant’s conversation: “Conversation”; its starter buttons: “Some places to start”
+- The duel’s list of steps: “What happened”
+- The link at the foot of a work page: “Next question”
 
 ## Resume page
 
 - Page title: Resume | Pawel Sloboda
 - Heading and role: Pawel Sloboda; Senior AI Systems Engineer
-- Contact line: pawelsloboda5@gmail.com, pawelbuilds.com, the GitHub address, LinkedIn. There is no phone number, street address or education.
+- Contact line: pawelsloboda5@gmail.com, pawelbuilds.com, the GitHub address, the LinkedIn address. There is no phone number, street address or education.
 - Button: Print or save as PDF
 - Summary: I build AI systems, then I measure whether they work. I write software by directing AI coding agents, mostly Claude Code, Codex and Cursor, and I do it at high volume. The agents are fast, and they sound sure of themselves when they’re wrong. So I set the design and the rules, build the checks, and review what comes back.
 - Experience: the four jobs above, with the seven pieces of ChainIT work from /work/chainit
-- Projects: Kinetomo, SecuSpark, agentic-swarm, Crude-oil back-tester, Public tool servers, FieldLiaison, CPR Metro. Each has its state, its line and its figure. The back-tester has its correction in place of the figure.
+- Projects: Kinetomo, SecuSpark, agentic-swarm, Crude-oil back-tester, Public tool servers, FieldLiaison, CPR Metro. Each has its state, its line and its figure. The back-tester has both paragraphs of “What went wrong” in place of the figure, so the first return never appears without the loss.
 - Tools: the tools sentence from About, then: I speak English and Polish. I’m a US citizen, and I previously held a DoD Public Trust determination (not active). I also hold two Microsoft certifications, AZ-900 and AI-900.
 
 ## Page not found
