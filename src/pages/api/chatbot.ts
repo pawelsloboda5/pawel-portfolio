@@ -3,6 +3,7 @@ import { experiences } from '../../data/experiences';
 import { featuredProjects } from '../../data/featuredProjects';
 import { otherProjects } from '../../data/otherProjects';
 import { socialLinks } from '../../data/links';
+import { profile } from '../../data/profile';
 
 export const prerender = false;
 
@@ -23,9 +24,9 @@ function buildContext() {
     contact: {
       email: socialLinks.email.replace('mailto:', ''),
       linkedin: socialLinks.linkedin,
-      github: socialLinks.github,
-      resume: socialLinks.resume
+      github: socialLinks.github
     },
+    profile,
     experiences,
     featuredProjects,
     otherProjects
@@ -36,7 +37,7 @@ function toOpenAIHistory(history: ClientMessage[]) {
   const safe = Array.isArray(history) ? history.slice(-12) : [];
   return safe.map((m) => ({
     role: m.role === 'bot' ? 'assistant' : 'user',
-    content: [{ type: m.role === 'bot' ? 'output_text' : 'input_text', text: m.content }]
+    content: [{ type: m.role === 'bot' ? 'output_text' : 'input_text', text: String(m?.content ?? '').slice(0, 1000) }]
   }));
 }
 
@@ -58,7 +59,6 @@ export const POST: APIRoute = async ({ request }) => {
     const body = await request.json().catch(() => ({}));
     const userMessage: string = (body?.message ?? '').toString().slice(0, 1000);
     const history: ClientMessage[] = Array.isArray(body?.history) ? body.history : [];
-    const contextOverride = body?.context;
 
     if (!userMessage || userMessage.trim().length === 0) {
       return new Response(
@@ -67,11 +67,13 @@ export const POST: APIRoute = async ({ request }) => {
       );
     }
 
-    const context = contextOverride || buildContext();
+    const context = buildContext();
 
     const systemPrompt = [
-      "You are Pawel's helpful portfolio assistant.",
-      'Use ONLY the provided experiences and projects context to answer accurately.',
+      "You are the AI assistant on Pawel Sloboda's portfolio site. You are not Pawel. Refer to Pawel by name.",
+      'Use ONLY the provided context. If it does not contain the answer, say you do not know and give the contact email. Never guess a number, a date, a client or an employer detail.',
+      'When you give a number, keep the date that comes with it. Do not say something has users, customers or results unless the context says so.',
+      'Write plainly: short sentences, no hype, no emoji.',
       'Linking rule: when you mention a project or resource with a URL, include the full https link as plain text (no markdown) so the client underlines it and makes it clickable.',
       'Conversation policy:',
       '- By default focus on ONE item only: either a single project OR a single experience (whichever best matches the question). Provide 2–4 concise sentences and include exactly one relevant link if available.',
@@ -104,9 +106,9 @@ export const POST: APIRoute = async ({ request }) => {
     });
 
     if (!resp.ok) {
-      const errText = await resp.text();
+      console.error('OpenAI API error', resp.status, await resp.text());
       return new Response(
-        JSON.stringify({ error: 'OpenAI API error', detail: errText }),
+        JSON.stringify({ error: 'The assistant is unavailable' }),
         { status: 502, headers: { 'content-type': 'application/json' } }
       );
     }
@@ -138,9 +140,10 @@ export const POST: APIRoute = async ({ request }) => {
       JSON.stringify({ text: outputText }),
       { status: 200, headers: { 'content-type': 'application/json' } }
     );
-  } catch (err: any) {
+  } catch (err) {
+    console.error('Chatbot route failed', err);
     return new Response(
-      JSON.stringify({ error: 'Unexpected server error', detail: String(err?.message || err) }),
+      JSON.stringify({ error: 'Unexpected server error' }),
       { status: 500, headers: { 'content-type': 'application/json' } }
     );
   }

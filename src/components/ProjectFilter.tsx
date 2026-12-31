@@ -3,11 +3,10 @@ import type { ProjectCategory } from '../types/projectCategory';
 
 const categories: ProjectCategory[] = [
   'All',
-  'AI / ML',
-  'Web Apps',
-  'Data Engineering',
-  'Automation',
-  'Finance'
+  'AI',
+  'Web apps',
+  'Data',
+  'Tools',
 ];
 
 interface Props {

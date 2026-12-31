@@ -26,9 +26,6 @@ export interface QuickAction {
   /** Display label for the action button */
   label: string;
   
-  /** Icon name or emoji for visual indicator */
-  icon: string;
-  
   /** The prompt text that gets sent when action is clicked */
   prompt: string;
 }
@@ -56,9 +53,6 @@ export interface KeywordPattern {
   
   /** Response text or function to generate response */
   response: string | ((userMessage: string) => string);
-  
-  /** Optional category for grouping patterns */
-  category?: 'projects' | 'experience' | 'skills' | 'contact' | 'general';
 }
 
 export interface ChatbotConfig {

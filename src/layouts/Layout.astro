@@ -21,8 +21,8 @@ import {
 
 /* Optional props so pages can pass title/description if needed */
 const {
-  title = "Pawel | Portfolio",
-  description = "Full-stack engineer building fast, accessible, AI-powered apps.",
+  title = siteConfig.title,
+  description = siteConfig.description,
 } = Astro.props;
 
 // Generate structured data
@@ -58,7 +58,7 @@ const keywords = generateKeywords();
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={`${siteConfig.url}/portfolio-logo.png`} />
-    <meta property="og:image:alt" content="Pawel Sloboda - Full-Stack Software Engineer" />
+    <meta property="og:image:alt" content={siteConfig.imageAlt} />
     <meta property="og:site_name" content={siteConfig.name} />
     <meta property="og:locale" content="en_US" />
     
@@ -67,8 +67,7 @@ const keywords = generateKeywords();
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={`${siteConfig.url}/portfolio-logo.png`} />
-    <meta name="twitter:image:alt" content="Pawel Sloboda - Full-Stack Software Engineer" />
-    <meta name="twitter:creator" content="@pawelsloboda" />
+    <meta name="twitter:image:alt" content={siteConfig.imageAlt} />
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -131,18 +130,6 @@ const keywords = generateKeywords();
                 <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-[var(--color-accent-primary)] transition-all duration-300 group-hover:w-full"></span>
               </a></li>
             </PageLoadAnimation>
-            <PageLoadAnimation client:load delay={600} variant="slide-down">
-              <li>
-                <a 
-                  href={socialLinks.resume}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="border border-[var(--color-accent-primary)] text-[var(--color-accent-primary)] px-4 py-2 rounded-md hover:bg-[var(--color-accent-primary)]/10 transition-all duration-200"
-                >
-                  Resume
-                </a>
-              </li>
-            </PageLoadAnimation>
           </ul>
         </nav>
 
@@ -184,10 +171,10 @@ const keywords = generateKeywords();
         <ChatbotPulse client:load>
           <button 
             id="chatbot-trigger"
-            aria-label="Open AI Chatbot"
+            aria-label="Open the AI assistant"
             class="relative text-[var(--color-accent-primary)] hover:text-[var(--color-accent-secondary)] hover:-translate-y-1 hover:scale-110 transition-all duration-200 cursor-pointer group"
           >
-            <img src="/robot.svg" alt="AI Chatbot" width="28" height="28" class="opacity-90 group-hover:opacity-100 transition-opacity" />
+            <img src="/robot.svg" alt="" width="28" height="28" class="opacity-90 group-hover:opacity-100 transition-opacity" />
             <!-- Message count badge (populated by script) -->
             <span id="chatbot-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full items-center justify-center text-[10px] font-bold text-white"></span>
             <!-- First-load exclamation badge -->
@@ -199,7 +186,7 @@ const keywords = generateKeywords();
         <!-- Speech bubble (non-intrusive) -->
         <div id="chatbot-speech-bubble" class="hidden chatbot-speech-bubble absolute -top-2 -left-56 w-52 select-none">
           <div class="text-sm leading-snug text-[var(--color-text-primary)]">
-            Hey! Ask me about Pawel's projects, experience, or how to get in touch.
+            Ask me about Pawel’s projects or work history.
           </div>
         </div>
       </div>
@@ -232,28 +219,6 @@ const keywords = generateKeywords();
       <slot />
     </main>
 
-    {Astro.url.pathname === '/' && (
-      <section aria-label="Resume QR" class="mx-auto max-w-6xl px-6 sm:px-16 md:px-24 lg:px-24 xl:px-12 mt-16 md:mt-20">
-        <div class="flex flex-col items-center gap-3 sm:gap-4">
-          <a
-            href={socialLinks.resume}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="group inline-flex items-center justify-center p-3 sm:p-4 rounded-xl border border-[var(--color-accent-primary)]/40 hover:border-[var(--color-accent-primary)] transition-colors"
-          >
-            <img
-              src="/pawel-portfolio-site-qr.png"
-              alt="Scan to open Pawel Sloboda resume"
-              loading="lazy"
-              decoding="async"
-              class="w-40 sm:w-44 md:w-52 lg:w-56 h-auto"
-            />
-          </a>
-          <p class="text-xs sm:text-sm text-[var(--color-text-muted)] font-mono">Scan or Click to view my resume</p>
-        </div>
-      </section>
-    )}
-
     <!-- Footer -->
     <footer class="mt-32">
       <div class="mx-auto max-w-6xl px-6 py-8 text-center">
@@ -275,10 +240,10 @@ const keywords = generateKeywords();
             rel="noopener noreferrer"
             class="inline-block text-sm text-[var(--color-text-muted)] hover:text-[var(--color-accent-primary)] transition-colors font-mono"
           >
-            Designed & Built by Pawel Sloboda
+            Built by Pawel Sloboda
           </a>
           <p class="text-xs text-[var(--color-text-muted)]">
-            © {new Date().getFullYear()} Pawel Sloboda. Open source for personal use only.
+            © {new Date().getFullYear()} Pawel Sloboda. Layout based on Brittany Chiang’s portfolio. The code is public, for personal and educational use.
           </p>
         </div>
       </div>

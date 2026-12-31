@@ -1,7 +1,6 @@
 export type ProjectCategory =
   | 'All'
-  | 'AI / ML'
-  | 'Web Apps'
-  | 'Data Engineering'
-  | 'Automation'
-  | 'Finance';
+  | 'AI'
+  | 'Web apps'
+  | 'Data'
+  | 'Tools';

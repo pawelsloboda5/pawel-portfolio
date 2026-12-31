@@ -49,7 +49,7 @@ export default function QuickActions({
     >
       <div className="mb-4">
         <p className="text-sm text-[var(--color-text-secondary)] text-center">
-          Quick actions to get started:
+          Some places to start:
         </p>
       </div>
 
@@ -115,11 +115,6 @@ function QuickActionButton({ action, onClick, delay = 0 }: QuickActionButtonProp
       }}
       aria-label={action.label}
     >
-      {/* Icon */}
-      <span className="text-2xl mb-2 group-hover:scale-110 transition-transform duration-200">
-        {action.icon}
-      </span>
-
       {/* Label */}
       <span className="text-sm text-[var(--color-text-primary)] font-medium text-center leading-tight group-hover:text-[var(--color-accent-primary)] transition-colors">
         {action.label}

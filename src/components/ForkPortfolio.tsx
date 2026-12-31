@@ -4,7 +4,6 @@ import { socialLinks } from '../data/links';
 /**
  * ForkPortfolio Component
  * Minimalistic design with clean typography and improved readability
- * Highlights the Astro + React tech stack choice over Next.js
  */
 export default function ForkPortfolio() {
   return (
@@ -13,34 +12,33 @@ export default function ForkPortfolio() {
         {/* Content */}
         <div className="max-w-2xl mx-auto">
           <h2 className="text-4xl md:text-5xl font-bold text-[var(--color-text-primary)] mb-6">
-            Fork This Portfolio
+            Fork this site
           </h2>
 
           <p className="text-lg text-[var(--color-text-secondary)] leading-relaxed mb-8">
-            Like what you see? This portfolio is built with <span className="font-semibold text-[var(--color-text-primary)]">Astro + React</span> and is open source for you to fork, clone, and customize.
+            The code for this site is public. You can fork it for your own portfolio or to learn from, but not for commercial use. The layout is based on Brittany Chiang’s portfolio, so please credit both of us.
           </p>
 
           {/* Astro vs Next.js Highlight Box */}
           <div className="mb-8 p-5 rounded-lg bg-[var(--color-background-secondary)]/30">
-            <h3 className="font-semibold text-[var(--color-text-primary)] mb-3">Why Astro over Next.js?</h3>
+            <h3 className="font-semibold text-[var(--color-text-primary)] mb-3">Why Astro?</h3>
             <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed mb-4">
-              For a mostly static portfolio site like this, Astro's <strong className="text-[var(--color-text-primary)]">island architecture</strong> is perfect. Only the interactive bits load JavaScript, you sprinkle <code className="text-xs bg-[var(--color-background-secondary)]/50 px-1.5 py-0.5 rounded font-mono text-[var(--color-accent-primary)]">client:*</code> where you want interactivity, and everything else is pure HTML. 
-              Next.js is great for heavy backend and interactive apps, but for content sites? Astro loads <strong className="text-[var(--color-text-primary)]">way faster</strong>.
+              Most of this page never changes, so Astro sends it as plain HTML. JavaScript is added for the animations, the project filter and the chatbot.
             </p>
             
             {/* Tech Stack Pills */}
             <div className="flex flex-wrap gap-2">
               <span className="text-xs px-3 py-1 rounded-full bg-[var(--color-accent-primary)]/10 text-[var(--color-accent-primary)] font-mono">
-                Astro 4+
+                Astro 5
               </span>
               <span className="text-xs px-3 py-1 rounded-full bg-[var(--color-accent-primary)]/10 text-[var(--color-accent-primary)] font-mono">
-                React Islands
+                React 19
               </span>
               <span className="text-xs px-3 py-1 rounded-full bg-[var(--color-accent-primary)]/10 text-[var(--color-accent-primary)] font-mono">
                 TypeScript
               </span>
               <span className="text-xs px-3 py-1 rounded-full bg-[var(--color-accent-primary)]/10 text-[var(--color-accent-primary)] font-mono">
-                Tailwind CSS
+                Tailwind CSS 4
               </span>
             </div>
           </div>

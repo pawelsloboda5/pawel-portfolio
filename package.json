@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "check:copy": "node scripts/check-copy.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },

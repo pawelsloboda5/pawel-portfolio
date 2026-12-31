@@ -13,8 +13,8 @@ export interface Experience {
   /** Employment duration (e.g., "May 2025 - August 2025") */
   duration: string;
   
-  /** Location of work */
-  location: string;
+  /** Location of work. Left out where sources disagree. */
+  location?: string;
   
   /** Array of achievement/responsibility descriptions */
   description: string[];

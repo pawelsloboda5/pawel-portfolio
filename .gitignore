@@ -25,3 +25,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# extra rules for npm run check:copy
+copy-check.local.json

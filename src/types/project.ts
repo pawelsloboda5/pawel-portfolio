@@ -22,7 +22,7 @@ export interface FeaturedProject {
   /** Array of technology/tool names used in the project */
   techStack: string[];
   
-  /** Live project URL */
+  /** Live project URL. Empty string when there is no public page. */
   liveUrl: string;
   
   /** GitHub repository URL (optional) */
@@ -30,6 +30,9 @@ export interface FeaturedProject {
   
   /** Project image URL or path (optional, defaults to gradient if not provided) */
   imageUrl?: string;
+  
+  /** What the image shows, for people who can't see it. Required with imageUrl. */
+  imageAlt?: string;
   
   /** Image gradient colors for fallback display */
   imageGradient?: {

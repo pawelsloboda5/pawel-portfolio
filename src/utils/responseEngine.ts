@@ -34,8 +34,8 @@ function calculateMatchScore(userMessage: string, pattern: KeywordPattern): Patt
       score += 10;
       matchedKeywords.push(keyword);
     }
-    // Partial match (word contains keyword)
-    else if (normalizedMessage.includes(normalizedKeyword)) {
+    // Phrase or partial match. Short keywords must match a whole word, or "hi" matches "this".
+    else if (normalizedKeyword.length > 3 && normalizedMessage.includes(normalizedKeyword)) {
       score += 5;
       matchedKeywords.push(keyword);
     }
@@ -97,80 +97,4 @@ export function generateResponse(userMessage: string): string {
   response = truncateMessage(response, chatbotConfig.maxBotMessageLength);
   
   return response;
-}
-
-/**
- * Check if message contains any greetings
- */
-export function isGreeting(message: string): boolean {
-  const greetingKeywords = ['hello', 'hi', 'hey', 'greetings', 'sup', 'yo', 'howdy'];
-  const normalized = normalizeText(message);
-  return greetingKeywords.some(keyword => normalized.includes(keyword));
-}
-
-/**
- * Check if message is a question
- */
-export function isQuestion(message: string): boolean {
-  const questionWords = ['what', 'when', 'where', 'who', 'why', 'how', 'can', 'could', 'would', 'should', 'is', 'are', 'do', 'does'];
-  const normalized = normalizeText(message);
-  const words = normalized.split(' ');
-  
-  // Check if starts with question word
-  if (questionWords.includes(words[0])) return true;
-  
-  // Check if ends with question mark
-  if (message.trim().endsWith('?')) return true;
-  
-  return false;
-}
-
-/**
- * Get category-specific context
- */
-export function getCategoryContext(category: string): string {
-  const contexts: Record<string, string> = {
-    projects: "I have several interesting projects across different domains including AI/ML, healthcare, and education.",
-    experience: "I've worked at companies ranging from startups to Fortune 500s, with focus on full-stack development and AI.",
-    skills: "I specialize in modern web technologies with deep expertise in AI integration and cloud infrastructure.",
-    contact: "I'm always open to new opportunities and interesting conversations.",
-    general: "I'm a full-stack software engineer passionate about building systems that solve real problems."
-  };
-  
-  return contexts[category] || contexts.general;
-}
-
-/**
- * Suggest follow-up questions based on category
- */
-export function suggestFollowUp(category: string): string[] {
-  const suggestions: Record<string, string[]> = {
-    projects: [
-      "Tell me more about SIE Wellness",
-      "What was your biggest technical challenge?",
-      "How do you approach new projects?"
-    ],
-    experience: [
-      "What did you learn at Adobe?",
-      "Tell me about your DoD work",
-      "What kind of roles are you looking for?"
-    ],
-    skills: [
-      "What's your AI/ML experience?",
-      "What databases have you worked with?",
-      "What's your preferred tech stack?"
-    ],
-    contact: [
-      "Can I get your resume?",
-      "What's your email?",
-      "Are you available for consulting?"
-    ],
-    general: [
-      "What projects have you built?",
-      "Where have you worked?",
-      "What are your technical skills?"
-    ]
-  };
-  
-  return suggestions[category] || suggestions.general;
 }

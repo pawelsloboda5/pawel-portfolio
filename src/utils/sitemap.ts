@@ -22,12 +22,6 @@ export const staticPages: SitemapEntry[] = [
     lastmod: new Date(),
     changefreq: 'weekly',
     priority: 1.0
-  },
-  {
-    url: '/FULL-STACK-AZURE-ENGINEER-PAWEL-SLOBODA.pdf',
-    lastmod: new Date(),
-    changefreq: 'monthly',
-    priority: 0.8
   }
 ];
 

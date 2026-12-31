@@ -1,4 +1,5 @@
 import ScrollReveal from './ScrollReveal';
+import { profile } from '../data/profile';
 
 /**
  * GetInTouch Component
@@ -18,7 +19,7 @@ export default function GetInTouch() {
           {/* Main Heading with Decorative Underline */}
           <div className="relative inline-block mb-6">
             <h2 className="text-4xl md:text-5xl font-bold text-[var(--color-text-primary)] relative">
-              Get In Touch
+              Get in touch
               {/* Decorative Underline Accent */}
               <svg 
                 className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-32 h-2" 
@@ -39,9 +40,7 @@ export default function GetInTouch() {
 
           {/* Personal Message */}
           <p className="text-lg text-[var(--color-text-secondary)] leading-relaxed mb-10 max-w-xl mx-auto">
-            I'm currently looking for new opportunities and interesting projects to work on. 
-            Whether you have a question, want to collaborate, or just want to say hi, my inbox is always open. 
-            I'll do my best to get back to you!
+            {profile.contact}
           </p>
 
           {/* Email Link */}

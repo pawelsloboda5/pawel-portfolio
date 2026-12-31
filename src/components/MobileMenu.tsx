@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from 'react';
-import { socialLinks } from '../data/links';
 import MobileChatView from './chatbot/MobileChatView';
 import type { Message } from '../types/chatbot';
 import {
@@ -217,17 +216,6 @@ export default function MobileMenu() {
               >
                 <span className="text-[var(--color-accent-primary)] text-sm font-mono">04.</span>
                 <span className="text-xl tracking-wide font-light">Contact</span>
-              </a>
-            </li>
-            <li className="w-full pt-4">
-              <a
-                href={socialLinks.resume}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={handleLinkClick}
-                className="inline-block border-2 border-[var(--color-accent-primary)] text-[var(--color-accent-primary)] px-12 py-4 rounded-md hover:bg-[var(--color-accent-primary)]/10 transition-all duration-200 text-base tracking-wide font-mono"
-              >
-                Resume
               </a>
             </li>
           </ul>

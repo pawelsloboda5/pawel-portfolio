@@ -54,7 +54,7 @@ AI-powered chatbot interface for portfolio website with desktop floating window 
 - **Full-Screen**: Takes over entire drawer with close and reset buttons
 
 ### Chatbot Capabilities
-- **Quick Actions**: Initial suggestions (View Projects, Download Resume, Contact, Ask About Experience)
+- **Quick Actions**: Initial suggestions (Projects, A wrong result, Work history, Contact)
 - **Keyword Matching**: Expanded pattern recognition for portfolio queries
 - **Character Limits**: 500 chars user input, 1000 chars bot responses
 - **Persistence**: localStorage for chat history

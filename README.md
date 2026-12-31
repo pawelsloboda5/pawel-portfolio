@@ -54,6 +54,14 @@ npm run build
 
 The built files will be in the `dist/` directory.
 
+Then check the built site for old resumes and missing images:
+
+```bash
+npm run check:copy
+```
+
+It also reads `copy-check.local.json` if you make one: a list of `{ name, pattern, plant }` rules for wording you never want on the site. That file is ignored by git.
+
 ## Chatbot
 
 ### Features
@@ -74,7 +82,7 @@ The built files will be in the `dist/` directory.
 
 ### Setup (OpenAI)
 
-1. Create a root environment file and add your OpenAI key [[memory:9665805]]:
+1. Create a root environment file and add your OpenAI key:
 
 ```bash
 # pawel-portfolio/.env
@@ -116,17 +124,16 @@ Want to use this portfolio as a template for your own? Here's how:
 ### 1. Update Personal Information
 
 - **Data Files**: Update the files in `src/data/`:
-  - `links.ts` - Your social media links, email, and resume
+  - `profile.ts` - Your name, role, hero text, bio and page title
+  - `links.ts` - Your social media links and email
   - `experiences.ts` - Your work experience
   - `featuredProjects.ts` - Your featured projects
   - `otherProjects.ts` - Additional projects
-  - `chatbotData.ts` - Chatbot knowledge base (optional)
+  - `chatbotData.ts` - Chatbot fallback answers, built from the files above
 
 ### 2. Update Content
 
-- **Hero Section**: Edit `src/components/Hero.astro`
-- **About Section**: Edit `src/components/About.astro`
-- **Contact Section**: Edit `src/components/Contact.astro`
+The hero, About section, contact line, page metadata and chatbot all read from `src/data/profile.ts`.
 
 ### 3. Customize Styling
 
@@ -134,13 +141,9 @@ Want to use this portfolio as a template for your own? Here's how:
 - **Fonts**: Change font imports in `src/styles/global.css`
 - **Layout**: Modify `src/layouts/Layout.astro`
 
-### 4. Add Your Resume
+### 4. Update the page title and description
 
-Replace `/public/FULL-STACK-AZURE-ENGINEER-PAWEL-SLOBODA.pdf` with your own resume PDF.
-
-### 5. Update Meta Tags
-
-Edit the meta tags in `src/layouts/Layout.astro` for SEO and social media previews.
+Edit `pageTitle` and `metaDescription` in `src/data/profile.ts`.
 
 ## Project Structure
 
@@ -180,16 +183,3 @@ Feel free to reach out if you have any questions or just want to connect!
 - **Email**: pawelsloboda5@gmail.com
 - **LinkedIn**: [Pawel Sloboda](https://www.linkedin.com/in/pawel-sloboda-383181216/)
 - **GitHub**: [@pawelsloboda5](https://github.com/pawelsloboda5)
-
-## Quick Access
-
-Scan or click the QR code below to quickly access my resume:
-
-<div align="center">
-  <a href="public/FULL-STACK-AZURE-ENGINEER-PAWEL-SLOBODA.pdf" target="_blank">
-    <img src="public/pawel-portfolio-site-qr.png" alt="QR Code to Pawel Sloboda's Resume" width="200" height="200">
-  </a>
-  <p><em>Scan or click to view my resume</em></p>
-</div>
-
----

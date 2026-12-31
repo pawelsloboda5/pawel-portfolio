@@ -4,7 +4,7 @@ User-agent: *
 Allow: /
 
 # Sitemap location
-Sitemap: https://pawelsloboda.dev/sitemap-index.xml
+Sitemap: https://pawelbuilds.com/sitemap-index.xml
 
 # Disallow admin or draft pages if any
 Disallow: /drafts/

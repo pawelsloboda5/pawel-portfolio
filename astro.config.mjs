@@ -9,7 +9,7 @@ import vercel from '@astrojs/vercel';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://pawelsloboda.dev', // Update this to your actual domain
+  site: 'https://pawelbuilds.com',
   output: 'server',
   adapter: vercel(),
   integrations: [

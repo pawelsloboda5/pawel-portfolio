@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Both sides: prototype for pawelbuilds.com</title>
+<style>
+@font-face{font-family:Anybody;src:url(assets/fonts/anybody-latin-standard-normal.woff2) format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:swap}
+@font-face{font-family:Instrument;src:url(assets/fonts/instrument-sans-latin-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap}
+/* Each plate owns two colours. The back swaps them, so you always know which side you're on. */
+*{box-sizing:border-box;margin:0}
+html{font:400 1.0625rem/1.5 Instrument,system-ui,sans-serif;background:#fff;color:#111a3a;-webkit-text-size-adjust:100%}
+a{color:inherit;text-underline-offset:.2em}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:left}
+:focus-visible{outline:3px solid currentColor;outline-offset:-7px}
+.plate{perspective:1800px;overflow:clip;background:var(--b)}
+.turn{display:grid;grid-template-columns:minmax(0,1fr);transform-style:preserve-3d}
+.side{grid-area:1/1;min-height:100svh;min-width:0;display:flex;flex-direction:column;padding:0 20px;backface-visibility:hidden}
+.front{background:var(--a);color:var(--b)}
+.back{background:var(--b);color:var(--a)}
+.js .back{transform:rotateX(-180deg)}
+.js .turned .turn{transform:rotateX(180deg)}
+.js .front{z-index:1}
+.js .plate:not(.turned) .back,.js .plate.turned .front{visibility:hidden}
+html:not(.js) .turn{display:block}
+html:not(.js) .foot{display:none}
+html:not(.js) .name{font-size:min(20vw,8rem);font-stretch:60%}
+html:not(.js) h2.name{font-size:16vw}
+@media (prefers-reduced-motion:no-preference){.js .turn{transition:transform .62s cubic-bezier(.5,0,.2,1)}.js .plate:not(.turned) .back,.js .plate.turned .front{transition:visibility 0s .62s}}
+.name{font-family:Anybody,Impact,sans-serif;font-weight:800;font-size:var(--size,20vw);line-height:.86;letter-spacing:-.02em;white-space:nowrap;margin-inline:-2px;font-stretch:100%}
+.name span{display:block;width:max-content}
+.name{padding-top:.1em}
+.grid{flex:1;display:flex;flex-direction:column}
+.low{justify-content:flex-end}
+.top{display:flex;gap:20px;align-items:center;min-height:56px}
+.top b{margin-right:auto}
+.top a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
+.say{font-size:1.375rem;line-height:1.32;margin-top:20px;max-width:30ch;text-wrap:pretty}
+.meta{margin-top:12px;max-width:44ch}
+.fig{margin-top:auto;padding-top:28px;display:grid;gap:4px}
+.fig b,.was,.now{font-family:Anybody,Impact,sans-serif;font-weight:750;font-stretch:80%;font-size:clamp(4rem,21vw,8rem);line-height:.9;letter-spacing:-.03em}
+.fig span{max-width:42ch}
+.foot{display:flex;align-items:center;justify-content:space-between;min-height:64px;margin:20px -20px 0;padding:0 20px;width:calc(100% + 40px);font-weight:650;font-size:1.125rem;background:var(--b);color:var(--a)}
+.back .foot{background:var(--a);color:var(--b)}
+.foot svg{width:26px;height:26px;flex:none}
+.back h3{font:700 1.375rem/1.25 Instrument,sans-serif;margin-top:24px}
+.was{position:relative;width:max-content;opacity:.62;margin-top:24px}
+.was::after{content:"";position:absolute;left:-2%;right:-2%;top:46%;height:.09em;background:currentColor}
+.now{margin-top:10px}
+.lab{margin-top:4px}
+.why{margin-top:auto;padding-block:24px 0;max-width:46ch}
+.detail{padding:28px 20px 64px;max-width:1240px;margin:auto;display:grid;gap:24px}
+.detail img{width:100%;height:auto;display:block}
+.detail p{max-width:60ch}
+figure{margin:0}figcaption{margin-top:8px;font-size:.9375rem;color:#46506e}
+@media (min-width:900px){
+  html{font-size:112.5%}
+  .side{padding-inline:48px}
+  .foot{margin-inline:-48px;padding-inline:48px;width:calc(100% + 96px)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;margin-top:36px}
+  .grid .say{margin-top:0}
+  .fig{margin-top:auto;padding:0}
+  .back .grid,.low{align-items:end}
+  .low>div{grid-column:2}
+  .low .say{font-size:2rem;line-height:1.2}
+  .detail{padding:64px 48px 96px;grid-template-columns:7fr 5fr;gap:64px;align-items:start}
+  .fig b,.was,.now{font-size:9.5rem}
+}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+<main>
+<section class="plate" style="--a:#8fcbff;--b:#0b1c4d" aria-label="Pawel Sloboda"><div class="turn">
+  <div class="side front">
+    <div class="top"><b>AI systems engineer</b><a href="#kinetomo">Work</a><a href="mailto:pawelsloboda5@gmail.com">Email</a></div>
+    <h1 class="name"><span>Pawel</span><span>Sloboda</span></h1>
+    <div class="grid low"><div><p class="say">I build AI systems, then I measure whether they work.</p>
+      <p class="meta">I’m a Senior AI Systems Engineer at ChainIT. Every project here has two sides: what I built, and what I got wrong.</p></div></div>
+    <button class="foot" data-turn>What I got wrong <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 9a8 8 0 0 1 14-1M19 3v5h-5M19 15a8 8 0 0 1-14 1M5 21v-5h5"/></svg></button>
+  </div>
+  <div class="side back">
+    <div class="top"><b>What I got wrong</b></div>
+    <div class="grid"><div><p class="was">21,289%</p><p class="lab">The return one back-test reported.</p>
+      <p class="now">&minus;152%</p><p class="lab">The same strategy on clean data, January 2026, with the loss limits off.</p></div>
+      <p class="why">The price file had several contract months mixed together, so the test bought one contract and “sold” another. I stopped at back-testing.</p></div>
+    <button class="foot" data-turn>Back to the front <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 9a8 8 0 0 1 14-1M19 3v5h-5M19 15a8 8 0 0 1-14 1M5 21v-5h5"/></svg></button>
+  </div>
+</div></section>
+
+<section class="plate" id="kinetomo" style="--a:#ffa561;--b:#38110a" aria-label="Kinetomo"><div class="turn">
+  <div class="side front">
+    <div class="top"><b>Working prototype, not released</b></div>
+    <h2 class="name"><span>Kinetomo</span></h2>
+    <div class="grid"><p class="say">A video editor that people and AI agents can both drive. Type a sentence and the timeline rearranges itself while you watch.</p>
+      <div class="fig"><b>49 s</b><span>to make a first cut. Plain Claude took 171. One synthetic talk, December 2026.</span></div></div>
+    <button class="foot" data-turn>What went wrong <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 9a8 8 0 0 1 14-1M19 3v5h-5M19 15a8 8 0 0 1-14 1M5 21v-5h5"/></svg></button>
+  </div>
+  <div class="side back">
+    <div class="top"><b>Kinetomo: what went wrong</b></div>
+    <div class="grid"><div><p class="now">0 of 3</p><p class="lab">videos finished in the first test, December 2026. Plain Claude finished 3 of 3.</p></div>
+      <div class="why"><p>I re-ordered the plan around finishing a video. Two days later it could.</p><p style="margin-top:14px">Its caption timing is still worse than plain Claude’s: 87 milliseconds off against 59.</p></div></div>
+    <button class="foot" data-turn>Back to the front <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 9a8 8 0 0 1 14-1M19 3v5h-5M19 15a8 8 0 0 1-14 1M5 21v-5h5"/></svg></button>
+  </div>
+</div></section>
+<div class="detail">
+  <figure><img src="assets/kinetomo-timeline.webp" width="960" height="450" alt="A close view of the Kinetomo timeline with three clips on one video track."><figcaption>The timeline, September 2026, with test footage loaded.</figcaption></figure>
+  <p>Every edit is logged with its author and can be undone, whether a person or an agent made it. It’s saved to disk before it shows on screen.</p>
+</div>
+
+<section class="plate" id="secuspark" style="--a:#1c6b3f;--b:#dcf6b4" aria-label="SecuSpark"><div class="turn">
+  <div class="side front">
+    <div class="top"><b>Live, free to start</b></div>
+    <h2 class="name"><span>SecuSpark</span></h2>
+    <div class="grid"><p class="say">A study game for IT certifications. Right answers hurt the enemy and win gear.</p>
+      <div class="fig"><b>7,547</b><span>questions in 332 practice exams, December 2026.</span></div></div>
+    <button class="foot" data-turn>What went wrong <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 9a8 8 0 0 1 14-1M19 3v5h-5M19 15a8 8 0 0 1-14 1M5 21v-5h5"/></svg></button>
+  </div>
+  <div class="side back">
+    <div class="top"><b>SecuSpark: what went wrong</b></div>
+    <div class="grid"><div><p class="now">1 week</p><p class="lab">of checkouts failing without a word, after a provider key expired.</p></div>
+      <p class="why">Now every failed checkout raises an alert, and a health check runs every hour.</p></div>
+    <button class="foot" data-turn>Back to the front <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 9a8 8 0 0 1 14-1M19 3v5h-5M19 15a8 8 0 0 1-14 1M5 21v-5h5"/></svg></button>
+  </div>
+</div></section>
+</main>
+<script>
+// Every name is the same height and exactly as wide as the plate: the letters stretch, not the size.
+function fit(){
+  document.querySelectorAll('.name').forEach(el=>{
+    const lines=[...el.children],room=el.clientWidth,tall=innerWidth<900?innerHeight*(lines.length>1?.21:.17):innerHeight*(lines.length>1?.25:.36);
+    el.style.setProperty('--size',tall+'px');
+    lines.forEach(l=>{let lo=50,hi=150;for(let k=0;k<9;k++){const m=(lo+hi)/2;l.style.fontStretch=m+'%';l.style.fontWeight=m<75?640:800;l.offsetWidth>room?hi=m:lo=m}
+      l.style.fontStretch=lo+'%';l.style.fontWeight=lo<75?640:800;l.style.fontSize=l.offsetWidth>room?tall*room/l.offsetWidth+'px':''});
+  });
+}
+document.fonts.ready.then(fit);addEventListener('resize',fit);
+document.querySelectorAll('[data-turn]').forEach(b=>b.addEventListener('click',()=>{
+  const p=b.closest('.plate'),t=p.classList.toggle('turned');
+  setTimeout(()=>p.querySelector(t?'.back [data-turn]':'.front [data-turn]').focus({preventScroll:true}),matchMedia('(prefers-reduced-motion: reduce)').matches?0:320);
+}));
+</script>
+</body>
+</html>

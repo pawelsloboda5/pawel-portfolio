@@ -6,31 +6,28 @@
 import { socialLinks } from '../data/links';
 import { experiences } from '../data/experiences';
 import { featuredProjects } from '../data/featuredProjects';
+import { profile } from '../data/profile';
 
 /**
  * Site Configuration
  */
 export const siteConfig = {
   name: 'Pawel Sloboda',
-  title: 'Pawel Sloboda | Full-Stack Software Engineer',
-  description: 'Full-stack software engineer specializing in building exceptional digital experiences with modern web technologies, AI integration, and cloud infrastructure.',
-  url: 'https://pawelsloboda.dev', // Update to your actual domain
+  title: profile.pageTitle,
+  description: profile.metaDescription,
+  imageAlt: 'Logo: the letters PS between code brackets, in purple on black.',
+  url: 'https://pawelbuilds.com',
   author: 'Pawel Sloboda',
   email: 'pawelsloboda5@gmail.com',
   keywords: [
-    'Full-Stack Developer',
-    'Software Engineer',
-    'AI Integration',
-    'React',
-    'Next.js',
-    'TypeScript',
-    'Azure OpenAI',
-    'Vector Search',
-    'RAG',
-    'Machine Learning',
-    'Web Development',
-    'Cloud Infrastructure',
-    'Pawel Sloboda'
+    'Pawel Sloboda',
+    'AI systems engineer',
+    'Model Context Protocol',
+    'AI coding agents',
+    'SecuSpark',
+    'Kinetomo',
+    'agentic-swarm',
+    'ChainIT'
   ],
   social: {
     github: socialLinks.github,
@@ -47,7 +44,7 @@ export function generatePersonSchema() {
     '@context': 'https://schema.org',
     '@type': 'Person',
     name: siteConfig.name,
-    jobTitle: 'Full-Stack Software Engineer',
+    jobTitle: profile.role,
     description: siteConfig.description,
     url: siteConfig.url,
     email: siteConfig.email,
@@ -56,24 +53,12 @@ export function generatePersonSchema() {
       socialLinks.github,
       socialLinks.linkedin
     ],
-    worksFor: experiences.map(exp => ({
+    worksFor: {
       '@type': 'Organization',
-      name: exp.company,
-      ...(exp.url && { url: exp.url })
-    })),
-    knowsAbout: [
-      'Full-Stack Development',
-      'AI Integration',
-      'Machine Learning',
-      'Web Development',
-      'React',
-      'Next.js',
-      'TypeScript',
-      'Python',
-      'Azure OpenAI',
-      'Vector Search',
-      'Cloud Infrastructure'
-    ]
+      name: experiences[0].company,
+      ...(experiences[0].url && { url: experiences[0].url })
+    },
+    knowsAbout: [...profile.skills]
   };
 }
 
@@ -108,13 +93,13 @@ export function generatePortfolioSchema() {
     author: {
       '@type': 'Person',
       name: siteConfig.name,
-      jobTitle: 'Full-Stack Software Engineer'
+      jobTitle: profile.role
     },
     workExample: featuredProjects.map(project => ({
       '@type': 'CreativeWork',
       name: project.title,
       description: project.tagline,
-      url: project.liveUrl,
+      ...((project.liveUrl || project.githubUrl) && { url: project.liveUrl || project.githubUrl }),
       ...(project.imageUrl && { image: `${siteConfig.url}${project.imageUrl}` })
     }))
   };
@@ -136,7 +121,7 @@ export function generateOpenGraphTags(options: {
     'og:type': options.type || 'website',
     'og:url': options.url || siteConfig.url,
     'og:image': options.image || `${siteConfig.url}/portfolio-logo.png`,
-    'og:image:alt': `${siteConfig.name} - Full-Stack Software Engineer`,
+    'og:image:alt': siteConfig.imageAlt,
     'og:site_name': siteConfig.name
   };
 }
@@ -154,7 +139,7 @@ export function generateTwitterCardTags(options: {
     'twitter:title': options.title || siteConfig.title,
     'twitter:description': options.description || siteConfig.description,
     'twitter:image': options.image || `${siteConfig.url}/portfolio-logo.png`,
-    'twitter:image:alt': `${siteConfig.name} - Full-Stack Software Engineer`
+    'twitter:image:alt': siteConfig.imageAlt
   };
 }
 
