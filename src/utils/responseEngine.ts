@@ -1,100 +1,47 @@
 /**
- * Response Engine
- * Keyword matching and response generation for chatbot
+ * Picks a written answer for a question by matching keywords. The assistant uses it when
+ * the model can't be reached or a limit has been hit, and for the answers shown with
+ * script off.
  */
 
 import type { KeywordPattern } from '../types/chatbot';
 import { keywordPatterns, chatbotConfig } from '../data/chatbotData';
-import { normalizeText, truncateMessage } from './chatbotHelpers';
 
-/**
- * Match score for a keyword pattern
- */
-interface PatternMatch {
-  pattern: KeywordPattern;
-  score: number;
-  matchedKeywords: string[];
+export function normalizeText(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^\w\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
-/**
- * Calculate match score for a pattern against user message
- */
-function calculateMatchScore(userMessage: string, pattern: KeywordPattern): PatternMatch {
-  const normalizedMessage = normalizeText(userMessage);
-  const words = normalizedMessage.split(' ');
-  const matchedKeywords: string[] = [];
-  let score = 0;
-  
-  // Check each keyword in the pattern
+function score(message: string, pattern: KeywordPattern): number {
+  const normalized = normalizeText(message);
+  const words = normalized.split(' ');
+  let total = 0;
   for (const keyword of pattern.keywords) {
-    const normalizedKeyword = normalizeText(keyword);
-    
-    // Exact word match (highest score)
-    if (words.includes(normalizedKeyword)) {
-      score += 10;
-      matchedKeywords.push(keyword);
-    }
-    // Phrase or partial match. Short keywords must match a whole word, or "hi" matches "this".
-    else if (normalizedKeyword.length > 3 && normalizedMessage.includes(normalizedKeyword)) {
-      score += 5;
-      matchedKeywords.push(keyword);
-    }
+    const wanted = normalizeText(keyword);
+    if (words.includes(wanted)) total += 10;
+    // Short keywords must match a whole word, or "hi" matches "this".
+    else if (wanted.length > 3 && normalized.includes(wanted)) total += 5;
   }
-  
-  // Apply priority multiplier
-  score *= pattern.priority;
-  
-  return {
-    pattern,
-    score,
-    matchedKeywords
-  };
+  return total * pattern.priority;
 }
 
-/**
- * Find best matching pattern for user message
- */
-function findBestMatch(userMessage: string): PatternMatch | null {
-  const matches: PatternMatch[] = [];
-  
-  // Calculate scores for all patterns
+export function generateResponse(message: string): string {
+  let best: KeywordPattern | undefined;
+  let bestScore = 0;
   for (const pattern of keywordPatterns) {
-    const match = calculateMatchScore(userMessage, pattern);
-    if (match.score > 0 || pattern.keywords.length === 0) {
-      // Include patterns with matches or fallback pattern (empty keywords)
-      matches.push(match);
+    const s = score(message, pattern);
+    if (s > bestScore) {
+      best = pattern;
+      bestScore = s;
     }
   }
-  
-  // Sort by score (highest first)
-  matches.sort((a, b) => b.score - a.score);
-  
-  // Return best match, or fallback if no matches
-  return matches.length > 0 ? matches[0] : null;
-}
+  best ??= keywordPatterns.find((pattern) => pattern.keywords.length === 0);
+  if (!best) return 'I don’t have an answer for that.';
 
-/**
- * Generate response for user message
- */
-export function generateResponse(userMessage: string): string {
-  // Find best matching pattern
-  const match = findBestMatch(userMessage);
-  
-  if (!match) {
-    // This should never happen due to fallback pattern, but just in case
-    return "I'm having trouble understanding that. Can you try rephrasing your question?";
-  }
-  
-  // Get response from pattern
-  let response: string;
-  if (typeof match.pattern.response === 'function') {
-    response = match.pattern.response(userMessage);
-  } else {
-    response = match.pattern.response;
-  }
-  
-  // Truncate if too long
-  response = truncateMessage(response, chatbotConfig.maxBotMessageLength);
-  
-  return response;
+  const response = typeof best.response === 'function' ? best.response(message) : best.response;
+  const max = chatbotConfig.maxBotMessageLength;
+  return response.length <= max ? response : `${response.slice(0, max - 3)}...`;
 }

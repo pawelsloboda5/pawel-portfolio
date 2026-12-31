@@ -1,0 +1,48 @@
+---
+/** The back-tester's bug as a drawing: one trade opened on one contract and closed on another. */
+---
+
+<figure class="months">
+  <svg viewBox="0 0 360 230" role="img" aria-labelledby="months-title months-desc">
+    <title id="months-title">Two contract months in one price file</title>
+    <desc id="months-desc">
+      Two price lines at different levels, one for each contract month. A trade is bought on the lower line and
+      “sold” on the upper one.
+    </desc>
+    <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+      <polyline points="10,178 60,170 110,182 160,168 210,176 260,166 310,172 350,164"></polyline>
+      <polyline stroke-dasharray="7 6" points="10,74 60,64 110,78 160,62 210,70 260,58 310,66 350,56"></polyline>
+      <line x1="110" y1="182" x2="260" y2="58" stroke-width="1.5"></line>
+    </g>
+    <circle cx="110" cy="182" r="7" fill="currentColor"></circle>
+    <circle cx="260" cy="58" r="7" fill="var(--paper)" stroke="currentColor" stroke-width="2.5"></circle>
+    <g fill="currentColor" font-size="16" font-weight="650">
+      <text x="10" y="212">One contract month</text>
+      <text x="10" y="36">Another contract month</text>
+      <text x="122" y="204" font-weight="400">Bought here</text>
+      <text x="272" y="50" font-weight="400" text-anchor="start">“Sold”</text>
+    </g>
+  </svg>
+  <figcaption class="caption">
+    A drawing, not real prices. The price file had several contract months mixed together, so the test was buying one
+    contract and “selling” another.
+  </figcaption>
+</figure>
+
+<style>
+  .months {
+    margin: 0;
+    max-width: 520px;
+  }
+
+  svg {
+    width: 100%;
+    height: auto;
+    font-family: var(--text);
+    overflow: visible;
+  }
+
+  figcaption {
+    margin-top: var(--space-2);
+  }
+</style>

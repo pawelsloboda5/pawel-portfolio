@@ -1,0 +1,111 @@
+---
+/**
+ * A name stretched to the width of its plate. Line widths are measured from the font file
+ * here, at build time, so CSS can make each line fit with no script and the inline script
+ * in Base.astro can widen it without measuring anything.
+ */
+import { lineWidths } from '../lib/nameMetrics';
+
+interface Props {
+  lines: string[];
+  /** The name as one phrase, for screen readers and search engines. */
+  title: string;
+  as?: 'h1' | 'h2' | 'p';
+  /** 'hero' is the two-line name on the first plate, which is larger. */
+  size?: 'plate' | 'hero';
+  /** Makes the whole name a link. */
+  href?: string;
+  transitionName?: string;
+}
+
+const { lines, title, as: Tag = 'h2', size = 'plate', href, transitionName } = Astro.props;
+const measured = lines.map((text) => ({ text, ems: lineWidths(text) }));
+const Inner = href ? 'a' : 'span';
+const style = transitionName ? `view-transition-name:${transitionName}` : undefined;
+---
+
+<Tag class="name-outer">
+  <Inner class="name" data-fit data-lines={lines.length} data-size={size} href={href} style={style}>
+    <span class="visually-hidden">{title}</span>
+    {
+      measured.map(({ text, ems }) => (
+        <span class="line" aria-hidden="true" data-ems={ems.join(',')} style={`--w50:${ems[0]}`}>
+          {text}
+        </span>
+      ))
+    }
+  </Inner>
+</Tag>
+<script is:inline>
+  window.__fit && window.__fit();
+</script>
+
+<style>
+  .name-outer {
+    font: inherit;
+  }
+
+  .name {
+    --name-size: 17svh;
+    display: block;
+    container-type: inline-size;
+    font-family: var(--display);
+    font-size: max(3.25rem, var(--name-size));
+    line-height: 0.86;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    padding-top: 0.1em;
+    text-decoration: none;
+  }
+
+  .name[data-lines='2'] {
+    --name-size: 13svh;
+  }
+
+  .name[data-lines='3'] {
+    --name-size: 10.5svh;
+  }
+
+  .name[data-size='hero'] {
+    --name-size: 21svh;
+  }
+
+  .line {
+    display: block;
+    width: max-content;
+    font-stretch: 50%;
+    font-weight: 640;
+    /* Fits at the narrowest width with no script. 0.992 matches SAFETY in fit.ts. */
+    font-size: min(1em, calc(100cqw / var(--w50) * 0.992));
+  }
+
+  a.name:focus-visible {
+    outline-offset: -3px;
+  }
+
+  @media (hover: hover) {
+    a.name:hover .line:last-of-type {
+      text-decoration: underline;
+      text-decoration-thickness: 0.06em;
+      text-underline-offset: 0.08em;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .name {
+      --name-size: 36svh;
+    }
+
+    .name[data-lines='2'] {
+      --name-size: 22svh;
+    }
+
+    .name[data-lines='3'] {
+      --name-size: 16svh;
+    }
+
+    .name[data-size='hero'] {
+      --name-size: 25svh;
+    }
+  }
+</style>

@@ -10,14 +10,11 @@ export const profile = {
   metaDescription:
     'I build AI systems and developer tools, then measure whether they work. Senior AI Systems Engineer at ChainIT, and maker of SecuSpark, Kinetomo and agentic-swarm.',
   portraitAlt:
-    'Pawel Sloboda in a black polo shirt, in front of a grey wall with a strip of green light.',
+    'Pawel Sloboda in a black T-shirt, in front of a dark teal backdrop.',
 
   hero: {
-    greeting: 'Hi, I’m',
     tagline: 'I build AI systems, then I measure whether they work.',
-    intro:
-      'I’m a Senior AI Systems Engineer at ChainIT. My own projects include SecuSpark, a study game for IT certifications, and Kinetomo, a video editor that people and AI agents can both drive. When a test says I was wrong, I write that down too. Some of those results are on this page.',
-    cta: 'See what I’ve built'
+    intro: 'I’m a Senior AI Systems Engineer at ChainIT. Where a project went wrong, you can turn it over.'
   },
 
   bio: [

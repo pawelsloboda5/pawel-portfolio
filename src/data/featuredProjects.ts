@@ -18,7 +18,6 @@ export const featuredProjects: FeaturedProject[] = [
       'Certification study as a role-playing game in the browser. 7,547 questions, 332 practice exams and seven certifications (December 2026), plus live one-on-one duels. I’m the founder and lead engineer, with a second team member.',
     techStack: ['TypeScript', 'Next.js 16', 'React 19', 'Supabase', 'OpenAI', 'Playwright', 'TLA+'],
     liveUrl: projectLinks.secuspark,
-    imageUrl: '/projects/secuspark-inventory.webp',
     imageAlt:
       'The SecuSpark inventory: a blue slime character with four gear slots, beside a grid of items such as a Packet Slicer and a Rootkit Scythe.',
     outcomes: [
@@ -43,7 +42,6 @@ export const featuredProjects: FeaturedProject[] = [
       'Type a sentence in your terminal and the timeline rearranges itself while you watch. Every edit is logged with its author and can be undone, whether a person or an agent made it. A working Windows prototype, not released.',
     techStack: ['Tauri', 'Rust', 'React', 'TypeScript', 'ffmpeg', 'Whisper', 'TLA+'],
     liveUrl: '',
-    imageUrl: '/projects/kinetomo-editor.webp',
     imageAlt:
       'The Kinetomo editor in September 2026: a media list, a preview showing a colour-bar test pattern, and a timeline with three video clips and one audio clip.',
     outcomes: [
@@ -68,7 +66,6 @@ export const featuredProjects: FeaturedProject[] = [
     techStack: ['JavaScript', 'Python', 'Claude Code plugin', 'GitHub Actions'],
     liveUrl: '',
     githubUrl: repoLinks.agenticSwarm,
-    imageGradient: { from: '#1a1a3a', to: '#4c1d95' },
     outcomes: [
       'The first test was flawed: one model’s answers were cut off, so the judge graded half-finished programs. I found it by reading the transcripts, fixed the limits and changed the judge.'
     ],
@@ -84,7 +81,6 @@ export const featuredProjects: FeaturedProject[] = [
       'Two servers that a customer’s AI coding agent can connect to. One helps it install ChainIT’s sign-in SDK. The other builds and checks files for Pactvera, ChainIT’s agreement and escrow product, and says where a mistake is and how to fix it.',
     techStack: ['TypeScript', 'Model Context Protocol', 'Cloudflare Workers', 'Zod', 'Vitest'],
     liveUrl: projectLinks.chainitToolServer,
-    imageGradient: { from: '#12122a', to: '#5b21b6' },
     features: [
       'No login on either server',
       'The SDK server’s tools give the right package name, look up a symbol, search, and return a set of checked files',
@@ -101,7 +97,6 @@ export const featuredProjects: FeaturedProject[] = [
       'A CRM I built for clinical liaisons, who spend the day on the road. It plans the route, logs a visit at the door and keeps saving when the signal drops.',
     techStack: ['Next.js', 'React', 'TypeScript', 'PostgreSQL'],
     liveUrl: projectLinks.fieldliaison,
-    imageUrl: '/projects/fieldliaison-home.webp',
     imageAlt:
       'The FieldLiaison homepage. The headline reads “You weren’t hired to do data entry. You were hired to sell.”',
     features: ['Route planning', 'Visit logging', 'Works without a signal', 'A provider directory']
@@ -116,7 +111,6 @@ export const featuredProjects: FeaturedProject[] = [
       'A site that explains each class, covers the cities the company travels to and makes it simple to ask for a quote. I designed and built it, and left the owner a guide for changing the text.',
     techStack: ['Next.js 16', 'React 19', 'Tailwind CSS 4', 'MDX', 'Playwright'],
     liveUrl: projectLinks.cprMetro,
-    imageUrl: '/projects/cprmetro-card.webp',
     imageAlt:
       'Part of the CPR Metro homepage: a white checklist card on navy. It lists certified courses, equipment brought to you, same-day cards and groups of 4 to 50 or more.',
     features: ['140 pages in the sitemap (December 2026)', 'A browser test that checks the exact form data sent']
@@ -132,7 +126,6 @@ export const featuredProjects: FeaturedProject[] = [
     techStack: ['Python', 'pandas', 'Numba', 'Plotly', 'Databento'],
     liveUrl: '',
     githubUrl: repoLinks.backTester,
-    imageGradient: { from: '#1a1a3a', to: '#3b0764' },
     features: ['Stops, plus position sizing and loss limits you can switch on', 'HTML reports for each run']
   }
 ];

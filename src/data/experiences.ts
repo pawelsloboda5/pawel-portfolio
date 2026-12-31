@@ -16,7 +16,7 @@ export const experiences: Experience[] = [
     url: companyLinks.chainit,
     description: [
       'I build and run AI systems and developer tools for a company that works on identity, age verification and digital agreements.',
-      'Two of those tools are public: servers that a customer’s AI coding agent can connect to without a login. They’re described under “What I’ve built”.'
+      'Two of those tools are public: servers that a customer’s AI coding agent can connect to without a login.'
     ],
     work: [
       {

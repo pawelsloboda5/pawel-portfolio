@@ -1,28 +1,15 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-
-import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
-
-import tailwindcss from '@tailwindcss/vite';
 import vercel from '@astrojs/vercel';
 
-// https://astro.build/config
+// Every page is built ahead of time. The adapter is here for one route, /api/chatbot.
 export default defineConfig({
   site: 'https://pawelbuilds.com',
-  output: 'server',
+  output: 'static',
   adapter: vercel(),
-  integrations: [
-    react(),
-    sitemap({
-      filter: (page) => !page.includes('/drafts/'),
-      changefreq: 'weekly',
-      priority: 0.7,
-      lastmod: new Date()
-    })
-  ],
-
-  vite: {
-    plugins: [tailwindcss()]
-  }
+  // Keeps a space between inline elements, which the newer default would strip.
+  compressHTML: true,
+  integrations: [sitemap({ filter: (page) => !page.includes('/api/') })],
+  devToolbar: { enabled: false }
 });

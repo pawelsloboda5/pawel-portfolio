@@ -1,0 +1,77 @@
+---
+/** A screenshot with its caption: straight, with no frame, shadow or tint. */
+import { getImage } from 'astro:assets';
+import type { ShotData } from '../data/shots';
+
+interface Props {
+  shot: ShotData;
+  sizes?: string;
+}
+
+const { shot, sizes = '(min-width: 900px) 58vw, 100vw' } = Astro.props;
+const WIDTHS = [390, 780, 1200, 1600];
+
+async function sources(src: ShotData['src']) {
+  const widths = WIDTHS.filter((w) => w <= src.width);
+  if (!widths.includes(src.width) && src.width < 1600) widths.push(src.width);
+  const [avif, webp] = await Promise.all(
+    (['avif', 'webp'] as const).map((format) => getImage({ src, format, widths, quality: 62 }))
+  );
+  return { avif, webp };
+}
+
+const full = await sources(shot.src);
+const phone = shot.phone ? await sources(shot.phone.src) : undefined;
+---
+
+<figure class="shot">
+  <picture>
+    {
+      phone && (
+        <>
+          <source media="(max-width: 599px)" type="image/avif" srcset={phone.avif.srcSet.attribute} sizes="100vw" />
+          <source media="(max-width: 599px)" type="image/webp" srcset={phone.webp.srcSet.attribute} sizes="100vw" />
+        </>
+      )
+    }
+    <source type="image/avif" srcset={full.avif.srcSet.attribute} sizes={sizes} />
+    <source type="image/webp" srcset={full.webp.srcSet.attribute} sizes={sizes} />
+    <img
+      src={full.webp.src}
+      alt={shot.alt}
+      width={shot.src.width}
+      height={shot.src.height}
+      loading="lazy"
+      decoding="async"
+    />
+  </picture>
+  <figcaption class="caption">
+    {phone && <span class="phone-note">{shot.phone?.alt} </span>}
+    {shot.caption}
+  </figcaption>
+</figure>
+
+<style>
+  .shot {
+    margin: 0;
+  }
+
+  img {
+    width: 100%;
+  }
+
+  figcaption {
+    margin-top: var(--space-2);
+  }
+
+  /* The phone crop shows less than the alt text describes, so say what it is. */
+  .phone-note {
+    display: none;
+  }
+
+  @media (max-width: 599px) {
+    .phone-note {
+      display: inline;
+    }
+  }
+</style>

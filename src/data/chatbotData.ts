@@ -112,7 +112,7 @@ export const keywordPatterns: KeywordPattern[] = [
   {
     keywords: ['resume', 'cv'],
     priority: 10,
-    response: `There’s no resume on the site right now. Email Pawel and ask for one: ${email}`
+    response: `Pawel’s resume is at https://pawelbuilds.com/resume. You can print it or save it as a PDF from there. For anything it doesn’t cover, email him: ${email}`
   },
   {
     keywords: ['hello', 'hi', 'hey'],
@@ -129,8 +129,6 @@ export const keywordPatterns: KeywordPattern[] = [
 export const chatbotConfig: ChatbotConfig = {
   maxUserMessageLength: 500,
   maxBotMessageLength: 1000,
-  typingDelay: 500,
-  responseDelay: 800,
   welcomeMessage:
     'I’m an AI assistant, not Pawel. I answer from the notes behind this site: his projects, his work history and how to reach him.'
 };

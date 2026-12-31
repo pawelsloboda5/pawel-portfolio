@@ -20,6 +20,7 @@ export const projectLinks = {
   fieldliaison: 'https://www.fieldliaison.com',
   cprMetro: 'https://www.cprmetro.org',
   chainitToolServer: 'https://sdk.chainit.online/docs/mcp',
+  pactveraServer: 'https://pactvera-mcp.chainithub.com',
   usidLaws: 'https://usidlaws.com',
   seekle: 'https://www.seekleai.com',
   cyberCaneDemo: 'https://www.loom.com/share/bbf84dcad8484863bbf4febc4674518b'

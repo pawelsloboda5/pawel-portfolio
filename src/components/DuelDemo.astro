@@ -1,0 +1,113 @@
+---
+/**
+ * A re-creation of the duel bug on the SecuSpark page: two answers that land together
+ * both read old state. Every step is written out, so it works without sight.
+ */
+---
+
+<duel-demo class="demo">
+  <p class="label">A small re-creation, not the real game.</p>
+  <noscript>
+    <p>
+      Without the lock, two answers that arrive together both read “0 of 2 answers” and both write “1 of 2”, so the
+      round waits for an answer that already came. With the lock, the second answer waits, reads “1 of 2” and writes “2
+      of 2”, and the round moves on.
+    </p>
+  </noscript>
+
+  <fieldset class="mode needs-js">
+    <legend>The round’s state</legend>
+    <label><input type="radio" name="duel-mode" value="open" checked /> Without the lock</label>
+    <label><input type="radio" name="duel-mode" value="locked" /> With the lock</label>
+  </fieldset>
+
+  <div class="keys needs-js">
+    <button type="button" class="button" data-player="A">Player A answers</button>
+    <button type="button" class="button" data-player="B">Player B answers</button>
+    <button type="button" class="button-quiet" data-player="both">Both at the same moment</button>
+  </div>
+
+  <p class="state needs-js">
+    Round <b data-round>3</b>. <b data-count>0</b> of 2 answers recorded.
+  </p>
+  <ol class="log needs-js" aria-live="polite" aria-label="What happened"></ol>
+  <button type="button" class="button-quiet needs-js" data-reset hidden>Start again</button>
+</duel-demo>
+
+<script>
+  import '../scripts/duel.ts';
+</script>
+
+<style>
+  .demo {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+  }
+
+  .label {
+    font-weight: 650;
+  }
+
+  .mode {
+    border: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+  }
+
+  .mode legend {
+    padding: 0;
+    font-weight: 650;
+  }
+
+  .mode label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  .mode input {
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    accent-color: var(--ink);
+  }
+
+  .keys {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+    width: 100%;
+    max-width: 34rem;
+  }
+
+  .keys .button,
+  .keys .button-quiet {
+    padding-inline: var(--space-3);
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  .keys .button-quiet {
+    grid-column: 1 / -1;
+  }
+
+  .log {
+    display: grid;
+    gap: var(--space-2);
+    padding-left: 1.4em;
+    min-height: 1.5em;
+  }
+
+  .log:empty {
+    display: none;
+  }
+
+  .log :global(.end) {
+    font-weight: 650;
+  }
+</style>

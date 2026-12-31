@@ -1,0 +1,178 @@
+---
+/**
+ * The assistant, as a section of the page. Its script loads when the section comes near
+ * the screen. With script off it shows the starter questions and their written answers.
+ */
+import { chatbotConfig, quickActions } from '../data/chatbotData';
+import { generateResponse } from '../utils/responseEngine';
+
+const written = quickActions.map((action) => ({ ...action, answer: generateResponse(action.prompt) }));
+---
+
+<section class="paper" id="assistant" aria-labelledby="assistant-heading">
+  <div class="paper-in split">
+    <div class="prose">
+      <h2 id="assistant-heading">Ask the assistant</h2>
+      <p>{chatbotConfig.welcomeMessage}</p>
+      <p class="soft">
+        Nobody has scored its answers yet, so check anything that matters against the page. When it can’t reach the
+        model it answers from written notes and says so.
+      </p>
+    </div>
+
+    <ask-assistant class="chat">
+      <div class="log" role="log" aria-live="polite" aria-label="Conversation" hidden></div>
+
+      <div class="starters needs-js" role="group" aria-label="Some places to start">
+        {
+          quickActions.map((action) => (
+            <button type="button" class="button-quiet" data-prompt={action.prompt}>
+              {action.prompt}
+            </button>
+          ))
+        }
+      </div>
+
+      <form class="ask needs-js">
+        <label for="assistant-input">Your question</label>
+        <div class="ask-row">
+          <input
+            id="assistant-input"
+            name="message"
+            type="text"
+            maxlength={chatbotConfig.maxUserMessageLength}
+            autocomplete="off"
+            enterkeyhint="send"
+            required
+          />
+          <button type="submit" class="button">Send</button>
+        </div>
+      </form>
+
+      <div class="written">
+        {
+          written.map((item) => (
+            <details>
+              <summary>{item.prompt}</summary>
+              <p>{item.answer}</p>
+            </details>
+          ))
+        }
+      </div>
+    </ask-assistant>
+  </div>
+</section>
+
+<script>
+  // The chat code is fetched only when a visitor scrolls near it.
+  const host = document.querySelector('ask-assistant');
+  if (host) {
+    const watcher = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        watcher.disconnect();
+        import('../scripts/assistant.ts');
+      },
+      { rootMargin: '600px' }
+    );
+    watcher.observe(host);
+  }
+</script>
+
+<style>
+  .chat {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .log {
+    display: grid;
+    gap: var(--space-3);
+    max-height: 60svh;
+    overflow-y: auto;
+    padding: var(--space-4);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .log[hidden] {
+    display: none;
+  }
+
+  .log :global(.msg) {
+    display: grid;
+    gap: var(--space-1);
+    max-width: 60ch;
+  }
+
+  .log :global(.who) {
+    font-weight: 700;
+  }
+
+  .log :global(.text) {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  .log :global(.note) {
+    font-size: 0.9375rem;
+    color: var(--soft);
+  }
+
+  .starters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .ask {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .ask label {
+    font-weight: 650;
+  }
+
+  .ask-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2);
+  }
+
+  .ask input {
+    font: inherit;
+    color: inherit;
+    min-height: 52px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--edge);
+    border-radius: var(--radius);
+    background: var(--paper);
+    min-width: 0;
+  }
+
+  .written {
+    display: grid;
+  }
+
+  :global(.js) .written {
+    display: none;
+  }
+
+  .written details {
+    border-top: 1px solid var(--line);
+  }
+
+  .written summary {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  .written p {
+    white-space: pre-line;
+    padding-bottom: var(--space-4);
+    overflow-wrap: anywhere;
+  }
+</style>

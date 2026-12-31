@@ -8,24 +8,24 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "check:copy": "node scripts/check-copy.mjs",
     "preview": "astro preview",
+    "check": "astro check",
+    "test": "vitest run",
+    "check:copy": "node scripts/check-copy.mjs",
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/react": "^7.1.11",
     "@astrojs/sitemap": "^3.7.8",
-    "@tailwindcss/vite": "^4.3.5",
-    "@types/react": "^19.2.0",
-    "@types/react-dom": "^19.2.0",
-    "astro": "^7.5.5",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "tailwindcss": "^4.3.5"
+    "astro": "^7.5.5"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@astrojs/vercel": "^12.0.3",
-    "typescript": "^6.0.3"
+    "@axe-core/playwright": "^4.14.1",
+    "fontkit": "^3.1.1",
+    "playwright-core": "^1.66.1",
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }
