@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.0.1",
   "engines": {
-    "node": "22.x"
+    "node": "24.x"
   },
   "scripts": {
     "dev": "astro dev",
@@ -13,17 +13,19 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/react": "^4.4.0",
-    "@astrojs/sitemap": "^3.6.0",
-    "@tailwindcss/vite": "^4.1.14",
+    "@astrojs/react": "^7.1.11",
+    "@astrojs/sitemap": "^3.7.8",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
-    "astro": "^5.14.1",
+    "astro": "^7.5.5",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "tailwindcss": "^4.1.14"
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
-    "@astrojs/vercel": "^8.2.9"
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/vercel": "^12.0.3",
+    "typescript": "^6.0.3"
   }
 }
