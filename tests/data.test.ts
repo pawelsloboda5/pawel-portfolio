@@ -76,7 +76,10 @@ describe('a number in a sentence has its date in the same paragraph', () => {
 
   /** Paragraphs with a digit and no date, each with the reason it is allowed. */
   const allowed: Record<string, string> = {
-    'About, paragraph 3': 'AZ-900 and AI-900 are the names of two certificates. No date for either is on record.'
+    'About, paragraph 3': 'AZ-900 and AI-900 are the names of two certificates. No date for either is on record.',
+    // The same row, once from the job and once from its page.
+    'ChainIT, The code map': 'The count of repositories has no date of its own on record.',
+    'chainit, The code map': 'The count of repositories has no date of its own on record.'
   };
 
   it('covers the copy', () => {
@@ -222,7 +225,10 @@ describe('the assistant’s written answers', () => {
   it('answers each starter from the notes', () => {
     expect(generateResponse('What have you built?')).toContain('SecuSpark');
     expect(generateResponse('Where have you worked?')).toContain('ChainIT');
-    expect(generateResponse('What have you measured?')).toContain('49 s to make a first cut');
+    const measured = generateResponse('What have you measured?');
+    expect(measured).toContain('49 s to make a first cut');
+    // An answer past the limit is cut short, and this one must end on its question.
+    expect(measured.endsWith('?')).toBe(true);
     expect(generateResponse('How can I contact you?')).toContain('pawelsloboda5@gmail.com');
   });
 

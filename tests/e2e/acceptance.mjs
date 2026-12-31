@@ -333,6 +333,10 @@ for (const [width, height] of SCREENS) {
     await page.keyboard.press('Home');
     const low = await page.evaluate(heroState);
     if (low.value !== 0) problems.push(`question ${i + 1}: Home left the slider at ${low.value}`);
+    // One of a thing is singular: “1 second”.
+    await page.keyboard.press('ArrowRight');
+    const single = await page.evaluate(heroState);
+    if (!['1%', '1 second', '1 millisecond'].includes(single.valueText)) problems.push(`question ${i + 1}: the slider says “${single.valueText}” for one`);
     await page.keyboard.press('End');
     const high = await page.evaluate(heroState);
     if (high.value !== high.max) problems.push(`question ${i + 1}: End left the slider at ${high.value}`);
@@ -714,6 +718,7 @@ for (const [width, height] of SCREENS) {
   const none = await page.evaluate(heroState);
   if (one.value !== 1 || none.value !== 0) problems.push(`pressing the first square twice gave ${one.value} then ${none.value}, not 1 then 0`);
   if (none.valueText !== '0%') problems.push(`the slider says “${none.valueText}” for none`);
+  if (one.valueText !== '1%') problems.push(`the slider says “${one.valueText}” for one`);
   // A press on the last lit square leaves it lit, and a press under the last row counts as that row.
   const middle = [box.x + box.width / 2, box.y + box.height / 2];
   await page.mouse.click(...middle);

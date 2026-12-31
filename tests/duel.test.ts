@@ -37,7 +37,7 @@ describe('without the lock', () => {
     expect(round.ok).toBe(true);
   });
 
-  it('loses an answer when the second arrives before the first is written', () => {
+  it('without the lock, counts one of two answers when the second arrives before the first is written', () => {
     const { round, lines } = play(false, [['answer', 'A'], ['answer', 'B'], ['write', 'A'], ['write', 'B']]);
     expect(lines).toEqual([
       'Player A reads the round: 0 of 2 answers.',

@@ -24,7 +24,7 @@ Numbers keep their dates. “Built”, “live” and “used by people” are s
 - Under it: I’m a Senior AI Systems Engineer at ChainIT. Before you read my results, call one.
 - Labels beside the number: “your guess”, then “measured”
 - Button: “Show the result”, then “Call another one”, and “Start again” after the last question
-- The answer starts with what the visitor said, for example “You said 50%.” An exact guess starts with “You called it.” instead.
+- The answer starts with what the visitor said, for example “You said 50%.” or “You said 120 seconds.” An exact guess starts with “You called it.” instead.
 
 The questions, in order. With script off all three are on the page as plain text, each with its answer.
 
@@ -43,7 +43,7 @@ The questions, in order. With script off all three are on the page as plain text
 **3. CPR Metro**
 
 - Question: In June 2026 the CPR Metro home page kept the browser busy for 430 milliseconds while it loaded. How long after I overhauled the site?
-- Answer: **190 milliseconds, down from 430.** That is blocking time: how long a page is too busy to answer a tap while it loads.
+- Answer: **190 milliseconds, down from 430.** Blocking time is how long a page is too busy to answer a tap while it loads.
 - Slider: 0 to 430 ms, starting at 320 ms
 
 Under the game, a panel that opens: “How these three were measured”. It is there with script off and it prints open.
@@ -209,7 +209,7 @@ Starter questions, each with the written answer. With script off these are the w
 > FieldLiaison: 8.7M provider records listed on its public page, December 2026.  
 > CPR Metro: 190 ms of blocking time on the home page after the June 2026 overhaul, down from 430.  
 >   
-> Each project’s page says how its number was measured.
+> Which one do you want to know about?
 
 **“Where have you worked?”**
 
@@ -285,7 +285,7 @@ Two of those tools are public: servers that a customer’s AI coding agent can c
 
 - **The tool gateway.** I designed and built a gateway that lets AI coding agents search the company’s code, tickets and documents through one address, with sign-in, permissions, rate limits and an audit log. It can only read. In late September 2026, 28 outside developers made 4,616 calls through it in nine working days.
 - **Permissions for AI agents.** An AI agent will call any tool it can name, so hiding a tool isn’t a permission. I built checks that run when the call is made. New data sources stay hidden until someone approves them.
-- **The code map.** I built a service that reads the company’s repositories into a map of what calls what, so an agent can look up who uses a function before changing it. Every answer names the commit it came from.
+- **The code map.** I built a service that reads 23 repositories into a map of what calls what, so an agent can look up who uses a function before changing it. Every answer names the commit it came from.
 - **Document search.** I built search over six company sources for AI assistants, with a citation and a date on every result. By late September 2026 I was testing it against 200 real questions from developers.
 - **The company assistant.** I was the main builder of a chat assistant that answers staff questions from the company’s own sources. Its links can only come from search results, so it can’t cite a page that doesn’t exist.
 - **State company registers.** I designed and mainly built a service that keeps its own copies of nine states’ company registers and answers whether a business is registered and active, with a source for every field. When the data is old or a word is unfamiliar, it says “unknown”. A teammate added the status tables for several states.

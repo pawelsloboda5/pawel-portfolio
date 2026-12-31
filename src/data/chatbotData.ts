@@ -76,7 +76,7 @@ export const keywordPatterns: KeywordPattern[] = [
   {
     keywords: ['measured', 'measure', 'results', 'result', 'numbers'],
     priority: 11,
-    response: `Some of the numbers on this page:\n\n${measured.join('\n')}\n\nEach project’s page says how its number was measured.`
+    response: `Some of the numbers on this page:\n\n${measured.join('\n')}\n\nWhich one do you want to know about?`
   },
   {
     keywords: ['project', 'projects', 'built', 'build', 'portfolio', 'made'],

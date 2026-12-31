@@ -89,13 +89,13 @@ The root size is 17 px, and 18 px from 900 px up.
 | Label, button | 17 | 18 | 1.5 | Atkinson 650 | 0 |
 | Caption | 16 | 17 | 1.5 | Atkinson 400 | 0 |
 
-Sizes between the two widths come from `clamp()`. Body text is capped at `52ch`. A `ch` is the width of a zero, which is wide in Atkinson, so that is about 70 letters a line and never more than 80. Headings use `text-wrap: balance`. Sentence case everywhere. No text under 15 px, labels on drawings included: they are page text laid over the picture, so they do not shrink with it.
+Sizes between the two widths come from `clamp()`. Body text is capped at `52ch`. A `ch` is the width of a zero, which is wide in Atkinson, so that is about 70 letters a line and never more than 80. Headings use `text-wrap: balance`. Sentence case everywhere. No text under 15 px.
 
 ## Grid
 
 - **Phone (up to 599 px):** one column, 20 px side margins. This is the design; the others are adaptations of it.
 - **Tablet (600-899 px):** one column, 40 px margins, text capped at `52ch`, evidence at full width.
-- **Desktop (900 px and up):** 40 px margins, 1240 px maximum. Two columns, 5fr and 7fr, with a 72 px gap. Words on the left, evidence on the right. Rows and charts may span both. The three chart pairs sit side by side only from 1200 px; below that they stack.
+- **Desktop (900 px and up):** 40 px margins, 1240 px maximum. Two columns, 5fr and 7fr, with a 72 px gap. Words on the left, evidence on the right. Rows and charts may span both. Kinetomo's two chart pairs sit side by side only from 1200 px; below that they stack.
 - **Below 360 px:** bar labels narrow to 5.4em. Nothing scrolls sideways at 320 px.
 - **Very large text** (the root size doubled on a 390 px screen): the header wraps onto a second row, a bar's name goes above its bar, and the big numbers stop growing at 13% of the screen's width, so no word is cut off at the edge.
 - Everything aligns left. Nothing is centred except button text on phones.
@@ -209,7 +209,7 @@ Phone order. Desktop uses the same 5fr and 7fr grid.
 |---|---|
 | Kinetomo | The two bar pairs, then the screenshot, then the panel |
 | SecuSpark | A two-player duel the visitor runs with three buttons, one per player and one for both at once, and a switch for the lock. An answer reads the round at the press and writes 900 ms later. With the lock, which is on to begin with, a second answer inside that time waits its turn; with the lock switched off it reads old state. Every answer that arrives is written, so the demo always ends. Labelled "A small re-creation, not the real game". Then the inventory screenshot |
-| agentic-swarm | The simulation from `bench.html`: 24 agents, one set to hang, "All at once" and "In waves". Then four bar pairs: 30 to 94, 22 to 92, 19 to 89, 20 to 77 |
+| agentic-swarm | A simulation: 24 agents, one set to hang, "All at once" and "In waves". Then four bar pairs: 30 to 94, 22 to 92, 19 to 89, 20 to 77 |
 | Tool servers | Four ruled rows that say what the servers do, in words from the public documentation |
 | FieldLiaison | Screenshot. Its question is about saving offline and no cleared picture shows that yet |
 | CPR Metro | One bar pair, blocking time 430 to 190 ms (June 2026), then the screenshot, then the panel, which says what blocking time is |
@@ -257,7 +257,7 @@ Simulations on project pages move only after a press and have a stop button if t
 
 The first draft of this spec retired the chatbot. **Pawel's answer:** keep it. It moves from a floating button to a section called “Ask the assistant”, between About and Contact.
 
-- Its first line says what it is: “I’m an AI assistant, not Pawel. I answer from the notes behind this site: his projects, his work history and how to reach him.” A second line says that nobody has scored its answers yet. That line matters more on this site than on any other: the page's claim is that results are measured.
+- Its first line says what it is: “I’m an AI assistant, not Pawel. I answer from the notes behind this site: his projects, his work history and how to reach him.” A second line tells the reader to check anything that matters against the page, and that it answers from written notes when it can't reach the model.
 - Four starter buttons, a text field with a visible label, a “Send” button, and the conversation above the field in a polite live region.
 - It is a custom element in TypeScript. Its script loads when the section comes near the screen, so the rest of the page does not pay for it.
 - Without JavaScript, and on paper, the section shows the four starter questions with their written answers.

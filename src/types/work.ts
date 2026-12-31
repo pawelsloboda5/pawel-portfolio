@@ -55,9 +55,8 @@ export interface WorkPage {
 /** One question in the hero. A visitor guesses `real` before seeing it. */
 export interface Call {
   id: string;
-  /** The project the result belongs to, and where to read more. */
+  /** The project the result belongs to. */
   project: string;
-  href?: string;
   question: string;
   /** The slider runs from 0 to max. */
   max: number;
@@ -65,7 +64,7 @@ export interface Call {
   start: number;
   real: number;
   /** Written after the number. A unit that is a word starts with a space. */
-  unit: '' | '%' | ' s' | ' ms';
+  unit: '%' | ' s' | ' ms';
   /** The unit as a screen reader should say it, when `unit` is an abbreviation. */
   spoken?: string;
   /** The answer in one short sentence. */

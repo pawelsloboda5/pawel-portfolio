@@ -185,7 +185,7 @@ function build(): string {
     `- Under it: ${profile.hero.intro}`,
     '- Labels beside the number: “your guess”, then “measured”',
     '- Button: “Show the result”, then “Call another one”, and “Start again” after the last question',
-    '- The answer starts with what the visitor said, for example “You said 50%.” An exact guess starts with “You called it.” instead.',
+    '- The answer starts with what the visitor said, for example “You said 50%.” or “You said 120 seconds.” An exact guess starts with “You called it.” instead.',
     '',
     'The questions, in order. With script off all three are on the page as plain text, each with its answer.',
     '',

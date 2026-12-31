@@ -131,7 +131,8 @@ class CallIt extends HTMLElement {
   /** A value with its unit as a sentence has it: “120 seconds”, not “120 s”. */
   private say(value: number) {
     const { unit, spoken } = this.call;
-    return spoken ? `${show(value, '')} ${spoken}` : show(value, unit);
+    if (!spoken) return show(value, unit);
+    return `${show(value, '')} ${value === 1 ? spoken.replace(/s$/, '') : spoken}`;
   }
 
   /** The largest squares at which every one of `max` fits in the field. */
@@ -264,7 +265,7 @@ class CallIt extends HTMLElement {
     const value = Number(this.range.value);
     this.output.textContent = show(value, unit);
     this.range.style.setProperty('--at', `${(value / max) * 100}%`);
-    this.range.setAttribute('aria-valuetext', unit ? this.say(value) : `${show(value, '')} of ${show(max, '')}`);
+    this.range.setAttribute('aria-valuetext', this.say(value));
     this.paint(value);
   }
 

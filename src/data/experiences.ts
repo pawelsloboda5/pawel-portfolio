@@ -29,7 +29,7 @@ export const experiences: Experience[] = [
       },
       {
         title: 'The code map',
-        text: 'I built a service that reads the company’s repositories into a map of what calls what, so an agent can look up who uses a function before changing it. Every answer names the commit it came from.'
+        text: 'I built a service that reads 23 repositories into a map of what calls what, so an agent can look up who uses a function before changing it. Every answer names the commit it came from.'
       },
       {
         title: 'Document search',
