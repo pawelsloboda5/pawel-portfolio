@@ -1,6 +1,6 @@
 /**
- * Reads the built site and fails on an old resume, a missing project image, or any text in
- * the optional copy-check.local.json. Run after `npm run build`.
+ * Reads the built site and fails on an old resume, a picture or font a page asks for that
+ * the build doesn't hold, or any text in the optional copy-check.local.json. Run after `npm run build`.
  *
  * It first plants one bad string per rule, so a rule that can't fire fails too.
  */
@@ -19,6 +19,8 @@ const RULES = [
 const TEXT = /\.(html|js|mjs|css|json|txt|xml|svg)$/;
 // Only the site's own output: bundled packages under node_modules hold none of its copy.
 const SKIP = new Set(['node_modules', '.git']);
+
+const ASSET = /(?:["'\s,(]|pawelbuilds\.com)(\/[\w./@%-]+\.(?:avif|webp|jpe?g|png|svg|woff2))(?=["'\s,)])/g;
 
 const violations = (text) => RULES.filter((rule) => rule.pattern.test(text));
 
@@ -59,19 +61,21 @@ for (const root of roots) {
     for (const rule of violations(text)) {
       problems.push(`${relative('.', path)}: ${rule.name} (${text.match(rule.pattern)[0]})`);
     }
-    for (const [, image] of text.matchAll(/["'`](\/projects\/[\w-]+\.\w+)["'`]/g)) imagePaths.add(image);
+    if (!path.endsWith('.html')) continue;
+    // Every picture, share image, icon and font a page asks for, srcset entries included.
+    for (const [, image] of text.matchAll(ASSET)) imagePaths.add(image);
   }
 }
 
 // A check that read the wrong folder would pass on anything.
 if (!sawCopy) problems.push('the hero text was not found in the build, so this check read the wrong files');
-if (!imagePaths.size) problems.push('no project images were found in the build');
+if (imagePaths.size < 20) problems.push(`only ${imagePaths.size} pictures and fonts were found in the pages`);
 for (const image of imagePaths) {
-  if (![...served].some((path) => path.endsWith(image))) problems.push(`missing image: ${image}`);
+  if (![...served].some((path) => path.endsWith(image))) problems.push(`a page asks for a file the build does not hold: ${image}`);
 }
 
 if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);
 }
-console.log(`Copy check passed: ${RULES.length} rules (${local.length} local), ${checked} files, ${imagePaths.size} images.`);
+console.log(`Copy check passed: ${RULES.length} rules (${local.length} local), ${checked} files, ${imagePaths.size} pictures and fonts.`);

@@ -1,0 +1,135 @@
+/**
+ * Acceptance check 9: measures the home page against the spec's budget, as the median of
+ * five cold loads in installed Chrome on a phone-sized screen with a slowed network and CPU.
+ *
+ *   node tests/e2e/budget.mjs <base-url> [report.json] [--runs=5] [--header=name:value]
+ *
+ * Throttling follows Lighthouse's phone profile: 1.6 Mbit/s down, 750 kbit/s up, 150 ms
+ * round trip, CPU slowed four times. Sizes are bytes on the wire, so run it against a host
+ * that compresses, not the local file server, for the size rows to mean anything.
+ */
+
+import { chromium } from 'playwright-core';
+import { writeFileSync } from 'node:fs';
+
+const args = process.argv.slice(2);
+const [base, reportPath] = args.filter((arg) => !arg.startsWith('--'));
+const option = (name) => args.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
+const runs = Number(option('runs') ?? 5);
+const header = option('header');
+if (!base) {
+  console.error('Give the base URL.');
+  process.exit(1);
+}
+
+const BUDGET = {
+  lcp: { limit: 1800, unit: 'ms', name: 'Largest Contentful Paint' },
+  inp: { limit: 100, unit: 'ms', name: 'Interaction to Next Paint (turning a plate)' },
+  cls: { limit: 0.02, unit: '', name: 'Cumulative Layout Shift' },
+  script: { limit: 12 * 1024, unit: 'bytes', name: 'JavaScript, home page, before the assistant loads' },
+  font: { limit: 95 * 1024, unit: 'bytes', name: 'Fonts' },
+  total: { limit: 250 * 1024, unit: 'bytes', name: 'Home page, first load, before lazy images' }
+};
+
+const median = (values) => {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.floor(sorted.length / 2)];
+};
+
+const browser = await chromium.launch({ channel: 'chrome' });
+const samples = [];
+
+for (let run = 0; run < runs; run += 1) {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 3,
+    isMobile: true,
+    hasTouch: true,
+    extraHTTPHeaders: header ? { [header.split(':')[0]]: header.split(':').slice(1).join(':') } : undefined
+  });
+  const page = await context.newPage();
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Network.enable');
+  await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
+  await cdp.send('Network.emulateNetworkConditions', {
+    offline: false,
+    latency: 150,
+    downloadThroughput: (1.6 * 1024 * 1024) / 8,
+    uploadThroughput: (750 * 1024) / 8
+  });
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+
+  const kinds = new Map();
+  const bytes = { script: 0, font: 0, image: 0, document: 0, other: 0 };
+  const files = [];
+  cdp.on('Network.responseReceived', (event) => kinds.set(event.requestId, { type: event.type, url: event.response.url, encoding: event.response.headers['content-encoding'] ?? event.response.headers['Content-Encoding'] ?? '' }));
+  cdp.on('Network.loadingFinished', (event) => {
+    const seen = kinds.get(event.requestId);
+    if (!seen) return;
+    const kind = { Script: 'script', Font: 'font', Image: 'image', Document: 'document' }[seen.type] ?? 'other';
+    bytes[kind] += event.encodedDataLength;
+    files.push({ url: seen.url.replace(base, ''), kind, bytes: event.encodedDataLength, encoding: seen.encoding });
+  });
+
+  await page.addInitScript(() => {
+    window.__vitals = { lcp: 0, cls: 0, events: [] };
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) window.__vitals.lcp = entry.startTime;
+    }).observe({ type: 'largest-contentful-paint', buffered: true });
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.__vitals.cls += entry.value;
+    }).observe({ type: 'layout-shift', buffered: true });
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) if (entry.interactionId) window.__vitals.events.push(entry.duration);
+    }).observe({ type: 'event', buffered: true, durationThreshold: 16 });
+  });
+
+  const response = await page.goto(`${base}/`, { waitUntil: 'networkidle' });
+  if (!response || response.status() !== 200) {
+    console.error(`The page answered ${response?.status()}. If the host asks for a sign-in, pass --header.`);
+    process.exit(1);
+  }
+  await page.waitForTimeout(800);
+  const firstLoad = { ...bytes };
+  const firstFiles = [...files];
+
+  // Turn a plate and turn it back: the two interactions the page is built around.
+  const plate = page.locator('.plate.turns').first();
+  await plate.locator('.front [data-turn]').tap();
+  await page.waitForTimeout(1200);
+  await plate.locator('.back [data-turn]').tap();
+  await page.waitForTimeout(1200);
+
+  const vitals = await page.evaluate(() => window.__vitals);
+  samples.push({
+    lcp: vitals.lcp,
+    cls: vitals.cls,
+    inp: vitals.events.length ? Math.max(...vitals.events) : 0,
+    interactions: vitals.events.length,
+    script: firstLoad.script,
+    font: firstLoad.font,
+    total: Object.values(firstLoad).reduce((sum, value) => sum + value, 0),
+    files: firstFiles
+  });
+  await context.close();
+}
+
+await browser.close();
+
+const rows = Object.entries(BUDGET).map(([key, budget]) => {
+  const values = samples.map((sample) => sample[key]);
+  const value = median(values);
+  return { key, ...budget, median: value, values, pass: value <= budget.limit };
+});
+
+const show = (value, unit) => (unit === 'bytes' ? `${(value / 1024).toFixed(1)} KB` : unit === 'ms' ? `${Math.round(value)} ms` : value.toFixed(3));
+for (const row of rows) {
+  console.log(`${row.pass ? 'pass' : 'FAIL'}  ${row.name}: ${show(row.median, row.unit)} (budget ${show(row.limit, row.unit)}; runs ${row.values.map((v) => show(v, row.unit)).join(', ')})`);
+}
+const sample = samples[0];
+console.log(`\nFirst load, run 1: ${sample.files.length} files`);
+for (const file of sample.files) console.log(`  ${String(file.bytes).padStart(7)}  ${file.kind.padEnd(8)} ${file.encoding.padEnd(5)} ${file.url.slice(0, 80)}`);
+if (!sample.interactions) console.log('\nNo interaction was timed over 16 ms, so the turn is reported as 0 ms.');
+
+if (reportPath) writeFileSync(reportPath, JSON.stringify({ base, when: new Date().toISOString(), runs, rows, samples }, null, 2));
+process.exit(rows.every((row) => row.pass) ? 0 : 1);
