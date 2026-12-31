@@ -10,12 +10,13 @@ import { featuredProjects } from './featuredProjects';
 import { otherProjects } from './otherProjects';
 import { profile } from './profile';
 import { socialLinks } from './links';
+import { work } from './work';
 
 const email = socialLinks.email.replace('mailto:', '');
 
 export const quickActions: QuickAction[] = [
   { id: 'view-projects', label: 'Projects', prompt: 'What have you built?' },
-  { id: 'wrong-results', label: 'A wrong result', prompt: 'Tell me about a result that turned out to be wrong' },
+  { id: 'measured-results', label: 'Results', prompt: 'What have you measured?' },
   { id: 'ask-experience', label: 'Work history', prompt: 'Where have you worked?' },
   { id: 'contact-info', label: 'Contact', prompt: 'How can I contact you?' }
 ];
@@ -66,13 +67,16 @@ const jobPatterns: KeywordPattern[] = experiences.map((job) => ({
   response: answerFor(`${job.title} at ${job.company}, ${job.duration}`, job.description.join(' '), job.url)
 }));
 
+/** Each main piece of work with a number, as one line: the name, the number and what it counts. */
+const measured = work.flatMap((item) => (item.figure ? [`${item.title}: ${item.figure.value} ${item.figure.label}`] : []));
+
 export const keywordPatterns: KeywordPattern[] = [
   ...projectPatterns,
   ...jobPatterns,
   {
-    keywords: ['wrong', 'mistake', 'failed', 'failure', 'honest', 'measure'],
+    keywords: ['measured', 'measure', 'results', 'result', 'numbers'],
     priority: 11,
-    response: `${quote(profile.bio[1])} The back-tester entry on this page has more on the first one.`
+    response: `Some of the numbers on this page:\n\n${measured.join('\n')}\n\nEach project’s page says how its number was measured.`
   },
   {
     keywords: ['project', 'projects', 'built', 'build', 'portfolio', 'made'],
@@ -97,12 +101,12 @@ export const keywordPatterns: KeywordPattern[] = [
   {
     keywords: ['about', 'background', 'games', 'kongregate', 'scratch'],
     priority: 9,
-    response: quote(profile.bio[2])
+    response: quote(profile.bio[1])
   },
   {
     keywords: ['polish', 'citizen', 'clearance', 'certifications', 'certified', 'azure'],
     priority: 9,
-    response: quote(profile.bio[3])
+    response: quote(profile.bio[2])
   },
   {
     keywords: ['contact', 'email', 'hire', 'reach', 'linkedin', 'github'],

@@ -13,17 +13,13 @@ export interface BarPairData {
   mine: { name: string; value: number };
   other: { name: string; value: number };
   date: string;
-  /** One line under the pair, for example who won. */
-  note?: string;
 }
 
 export interface MeasuredPanel {
   tested: string;
-  cantTell?: string;
-  before?: string;
 }
 
-export type Evidence = 'work-items' | 'bars' | 'duel' | 'swarm' | 'months' | 'servers' | 'shot';
+export type Evidence = 'work-items' | 'bars' | 'duel' | 'swarm' | 'servers' | 'shot';
 
 export interface WorkPage {
   id: string;
@@ -44,8 +40,6 @@ export interface WorkPage {
   summary: string;
   say: string;
   figure?: Figure;
-  /** Set when the figure turned out to be wrong. Pages show both numbers, never the first alone. */
-  correction?: { was: { value: string; label: string }; now: Figure };
   description: string[];
   evidence: Evidence[];
   bars?: BarPairData[];
@@ -53,7 +47,6 @@ export interface WorkPage {
   rows?: { title: string; text: string }[];
   /** Facts shown as a plain list on the page. */
   facts?: string[];
-  wentWrong?: string[];
   measured?: MeasuredPanel;
   builtWith: string[];
   links: { label: string; href: string }[];
@@ -71,7 +64,10 @@ export interface Call {
   /** Where the slider starts. */
   start: number;
   real: number;
-  unit: '' | '%';
+  /** Written after the number. A unit that is a word starts with a space. */
+  unit: '' | '%' | ' s' | ' ms';
+  /** The unit as a screen reader should say it, when `unit` is an abbreviation. */
+  spoken?: string;
   /** The answer in one short sentence. */
   head: string;
   /** What it means. */
@@ -80,6 +76,4 @@ export interface Call {
   source: string;
   /** When it was measured. It must also appear in the question or the body. */
   date: string;
-  /** What the test did not cover. */
-  limits: string;
 }

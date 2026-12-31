@@ -10,7 +10,7 @@ export const otherProjects: OtherProject[] = [
     id: 'cackpot',
     title: 'Cackpot',
     description:
-      'Cackpot is a street-heist game for Windows, in development. The server judges every shot, and police respond to what you do. I write the rules and make the design decisions. AI coding agents build it under tests I set. It isn’t released and has no players yet.',
+      'Cackpot is a street-heist game for Windows, in development. The server judges every shot, and police respond to what you do. I write the rules and make the design decisions. AI coding agents build it under tests I set.',
     techStack: [],
     category: 'Games'
   },
@@ -53,7 +53,7 @@ export const otherProjects: OtherProject[] = [
     id: 'cybercane',
     title: 'CyberCane',
     description:
-      'A phishing filter for health clinics, built in 22 hours at a September 2025 hackathon. I led the team of three. It checks each message against fixed rules, then shows the closest known attack beside its verdict. It’s a prototype. The one saved evaluation, from September 2025, tested only the rules: they caught 1 of 1,565 phishing emails and marked 71 for review. The AI step was never scored.',
+      'A phishing filter for health clinics, built in 22 hours at a September 2025 hackathon. I led the team of three. It checks each message against fixed rules, then shows the closest known attack beside its verdict. It’s a prototype.',
     techStack: ['Next.js', 'FastAPI', 'PostgreSQL', 'pgvector', 'OpenAI'],
     githubUrl: repoLinks.cyberCane,
     externalUrl: projectLinks.cyberCaneDemo,
@@ -72,7 +72,7 @@ export const otherProjects: OtherProject[] = [
     id: 'healthcare-cost-navigator',
     title: 'Healthcare Cost Navigator',
     description:
-      'Ask in plain English what a procedure costs at US hospitals and get an answer from public Medicare data. The model’s SQL goes through a read-only safety check before it runs. The hosted demo’s server is off, so the link goes to the code.',
+      'Ask in plain English what a procedure costs at US hospitals and get an answer from public Medicare data. The model’s SQL goes through a read-only safety check before it runs. The code is public.',
     techStack: ['Python', 'FastAPI', 'PostgreSQL', 'PostGIS', 'pgvector', 'SQLGlot'],
     githubUrl: repoLinks.healthcareCostNavigator,
     category: 'AI'
@@ -98,7 +98,7 @@ export const otherProjects: OtherProject[] = [
     id: 'ffmpeg-fork',
     title: 'FFmpeg, a small fork',
     description:
-      'Threads shared one flag in FFmpeg’s report writer, so log lines sometimes lost their prefix. My fork adds a lock, and a recipe that builds the Windows version twice and fails unless both copies are identical. It’s only in my fork. FFmpeg itself doesn’t have it.',
+      'Threads shared one flag in FFmpeg’s report writer, so log lines sometimes lost their prefix. My fork adds a lock, and a recipe that builds the Windows version twice and fails unless both copies are identical. The code is public.',
     techStack: ['C', 'Docker'],
     githubUrl: repoLinks.ffmpegFork,
     category: 'Tools'
@@ -107,7 +107,7 @@ export const otherProjects: OtherProject[] = [
     id: 'calworks-analysis',
     title: 'CalWORKs analysis',
     description:
-      'Uses Census survey data on 167,262 California households to estimate who qualifies for the state’s cash aid (2024). An early version dropped households with no income before the test ran. I fixed that and added a check for it. The code is public.',
+      'Uses Census survey data on 167,262 California households to estimate who qualifies for the state’s cash aid (2024). The code is public.',
     techStack: ['Python', 'pandas', 'Census PUMS'],
     githubUrl: repoLinks.calworks,
     category: 'Data'
@@ -119,6 +119,15 @@ export const otherProjects: OtherProject[] = [
       'Finds a product’s official pricing page and turns the plans, limits and usage prices into typed records. It flags hidden prices and repairs broken model output. Part of the work behind Apicus. The code is public.',
     techStack: ['Python', 'OpenAI'],
     githubUrl: repoLinks.pricingExtraction,
+    category: 'Data'
+  },
+  {
+    id: 'back-tester',
+    title: 'Crude-oil back-tester',
+    description:
+      'A Python back-tester for micro crude-oil futures. It has stops, position sizing and loss limits you can switch on, and it writes an HTML report for each run. The code is public.',
+    techStack: ['Python', 'pandas', 'Numba', 'Plotly', 'Databento'],
+    githubUrl: repoLinks.backTester,
     category: 'Data'
   }
 ];

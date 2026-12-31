@@ -8,7 +8,6 @@ import BarPair from '../../components/BarPair.astro';
 import Measured from '../../components/Measured.astro';
 import DuelDemo from '../../components/DuelDemo.astro';
 import SwarmDemo from '../../components/SwarmDemo.astro';
-import MonthsDrawing from '../../components/MonthsDrawing.astro';
 import { nextLine, nextWork, stateLine, work } from '../../data/work';
 import { shots } from '../../data/shots';
 import { generateWorkSchema, siteConfig } from '../../utils/seo';
@@ -49,7 +48,7 @@ const title = `${item.title}: ${item.summary} | ${siteConfig.name}`;
         <div class="prose">
           {item.description.map((paragraph) => <p>{paragraph}</p>)}
           {
-            item.figure && !item.correction && (
+            item.figure && (
               <p class="figure">
                 <b>{item.figure.value}</b>
                 <span>{item.figure.label}</span>
@@ -74,24 +73,9 @@ const title = `${item.title}: ${item.summary} | ${siteConfig.name}`;
         <h2 id="evidence-heading">{item.kind === 'job' ? 'What I built there' : 'The evidence'}</h2>
         <div class="evidence">
           {
-            item.correction && (
-              <div class="correction">
-                <p class="figure">
-                  <s>{item.correction.was.value}</s>
-                  <span>{item.correction.was.label}</span>
-                </p>
-                <p class="figure">
-                  <b>{item.correction.now.value}</b>
-                  <span>{item.correction.now.label}</span>
-                </p>
-              </div>
-            )
-          }
-          {
             item.evidence.map((kind) => {
               if (kind === 'duel') return <DuelDemo />;
               if (kind === 'swarm') return <SwarmDemo />;
-              if (kind === 'months') return <MonthsDrawing />;
               if (kind === 'shot' && shot) return <Shot shot={shot} />;
               if (kind === 'bars' && item.bars)
                 return (
@@ -126,21 +110,6 @@ const title = `${item.title}: ${item.summary} | ${siteConfig.name}`;
         </div>
       </div>
     </section>
-
-    {
-      item.wentWrong && (
-        <section class="band" aria-labelledby="wrong-heading">
-          <div class="band-in split">
-            <h2 id="wrong-heading">What went wrong</h2>
-            <div class="prose">
-              {item.wentWrong.map((paragraph) => (
-                <p>{paragraph}</p>
-              ))}
-            </div>
-          </div>
-        </section>
-      )
-    }
 
     {
       (item.builtWith.length > 0 || item.links.length > 0) && (
@@ -216,15 +185,6 @@ const title = `${item.title}: ${item.summary} | ${siteConfig.name}`;
     font: 700 min(2.75rem, 13vw) / 1.1 var(--display);
     letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
-  }
-
-  .figure s {
-    text-decoration-thickness: 0.07em;
-  }
-
-  .correction {
-    display: grid;
-    gap: var(--space-4);
   }
 
   .evidence {

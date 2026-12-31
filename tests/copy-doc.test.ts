@@ -45,29 +45,26 @@ const fixed = {
     'What it is',
     'What I built there',
     'The evidence',
-    'What went wrong',
     'Built with',
     'Links',
     'Next question',
     'How this was measured',
     'What was tested',
-    'What it can’t tell you',
-    'What happened before',
     'Two of these tools are public: read about the tool servers'
   ],
   duel: [
     'A small re-creation, not the real game.',
     'The round’s state',
-    'Without the lock',
     'With the lock',
+    'Without the lock',
     'Player A answers',
     'Player B answers',
     'Both at the same moment',
     'Start again',
     'Both answers are in. The round moves on to 4.',
     'Both answers read old state. The round shows 1 of 2 and waits for an answer that already came.',
-    'An answer reads the round when its button is pressed and writes a moment later. A second answer that arrives in between reads the old number.',
-    'Without the lock, two answers that arrive together both read “0 of 2 answers” and both write “1 of 2”, so the round waits for an answer that already came. With the lock, the second answer waits, reads “1 of 2” and writes “2 of 2”, and the round moves on.'
+    'An answer reads the round when its button is pressed and writes a moment later. With the lock, a second answer waits its turn and reads the new number. Switch the lock off to see what it prevents.',
+    'With the lock, the second of two answers that arrive together waits, reads “1 of 2” and writes “2 of 2”, and the round moves on. Without it, both would read “0 of 2 answers” and both write “1 of 2”, and the round would wait for an answer that already came.'
   ],
   swarm: [
     'A simulation with one agent set to hang.',
@@ -82,17 +79,9 @@ const fixed = {
     '23 of 24 done. Agent 17 is missing, and the report says so.',
     'All at once: 23 of 24 agents finish, and the run waits for agent 17 with no end. In waves of six: agent 17 times out, is tried once more, and the report names it as missing.'
   ],
-  months: [
-    'One contract month',
-    'Another contract month',
-    'Bought here',
-    'Two contract months in one price file',
-    'Two price lines at different levels, one for each contract month. A trade is bought on the lower line and “sold” on the upper one.',
-    'A drawing, not real prices. The price file had several contract months mixed together, so the test was buying one contract and “selling” another.'
-  ],
   assistant: [
     'Ask the assistant',
-    'Nobody has scored its answers yet, so check anything that matters against the page. When it can’t reach the model it answers from written notes and says so.',
+    'Check anything that matters against the page. When it can’t reach the model it answers from written notes and says so.',
     'Your question',
     'Send',
     'Looking that up.',
@@ -130,18 +119,11 @@ function pageBlock(item: WorkPage): string {
     '**What it is**',
     '',
     ...item.description.flatMap((p) => [p, '']),
-    ...(item.figure && !item.correction ? [`- Figure: **${item.figure.value}** ${item.figure.label}`, ''] : []),
+    ...(item.figure ? [`- Figure: **${item.figure.value}** ${item.figure.label}`, ''] : []),
     ...(item.facts?.length ? [list(item.facts), ''] : []),
     `**${item.kind === 'job' ? 'What I built there' : 'The evidence'}**`,
     ''
   ];
-  if (item.correction) {
-    out.push(
-      `- Struck out: **${item.correction.was.value}** ${item.correction.was.label}`,
-      `- Under it: **${item.correction.now.value}** ${item.correction.now.label}`,
-      ''
-    );
-  }
   // In the order the page shows them.
   for (const kind of item.evidence) {
     if ((kind === 'work-items' || kind === 'servers') && item.rows?.length) {
@@ -151,15 +133,12 @@ function pageBlock(item: WorkPage): string {
     if (kind === 'bars' && item.bars?.length) {
       for (const pair of item.bars) {
         const unit = pair.unit === '%' ? '%' : ` ${pair.unit}`;
-        out.push(
-          `- ${pair.label}, ${pair.date}: ${pair.mine.name} ${pair.mine.value}${unit}; ${pair.other.name} ${pair.other.value}${unit}.${pair.note ? ` ${pair.note}` : ''}`
-        );
+        out.push(`- ${pair.label}, ${pair.date}: ${pair.mine.name} ${pair.mine.value}${unit}; ${pair.other.name} ${pair.other.value}${unit}.`);
       }
       out.push('');
     }
     if (kind === 'duel') out.push('- The duel re-creation (strings under “Demos”).', '');
     if (kind === 'swarm') out.push('- The agent simulation (strings under “Demos”).', '');
-    if (kind === 'months') out.push('- The contract-months drawing (strings under “Demos”).', '');
     if (kind === 'shot' && shot) {
       out.push(`- Picture alt text: ${shot.alt}`);
       if (shot.phone) out.push(`- On a phone the picture is a closer crop, and the caption begins: ${shot.phone.alt}`);
@@ -167,13 +146,9 @@ function pageBlock(item: WorkPage): string {
     }
   }
   if (item.measured) {
-    out.push('**How this was measured**', '', `- What was tested: ${item.measured.tested}`);
-    if (item.measured.cantTell) out.push(`- What it can’t tell you: ${item.measured.cantTell}`);
-    if (item.measured.before) out.push(`- What happened before: ${item.measured.before}`);
-    out.push('');
+    out.push('**How this was measured**', '', `- What was tested: ${item.measured.tested}`, '');
   }
-  if (item.slug === 'chainit') out.push(`- Link under the list: ${fixed.workPage[11]} (/work/tool-servers)`, '');
-  if (item.wentWrong) out.push('**What went wrong**', '', ...item.wentWrong.flatMap((p) => [p, '']));
+  if (item.slug === 'chainit') out.push(`- Link under the list: ${fixed.workPage[8]} (/work/tool-servers)`, '');
   if (item.builtWith.length) out.push(`**Built with** ${item.builtWith.join(', ')}.`, '');
   if (item.links.length) out.push(...item.links.map((link) => `- Link: ${link.label} (${link.href})`), '');
   const next = nextWork(item.slug);
@@ -224,7 +199,7 @@ function build(): string {
     ]),
     `Under the game, a panel that opens: “${fixed.hero[7]}”. It is there with script off and it prints open.`,
     '',
-    ...calls.map((call) => `- **${call.project}, ${call.date}.** ${call.source} ${call.limits}`),
+    ...calls.map((call) => `- **${call.project}, ${call.date}.** ${call.source}`),
     '',
     '### One project in full',
     '',
@@ -232,7 +207,7 @@ function build(): string {
     `- Under it: ${stateLine(featured)}`,
     `- Line: ${featured.say}`,
     `- Picture caption: ${shots[featured.slug].caption}`,
-    '- The three pairs of bars and “How this was measured”, as on its page',
+    '- The two pairs of bars and “How this was measured”, as on its page',
     `- Link: Read about ${featured.linkName ?? featured.title}`,
     '',
     '### Questions the other projects answer',
@@ -325,13 +300,6 @@ function build(): string {
     '- While waiting: 23 of 24 done. Waiting for agent 17. (10 to 40) minutes.',
     '- While running in waves: Wave (1 to 4) of 4.',
     '',
-    '**The contract-months drawing, on the back-tester page**',
-    '',
-    list(fixed.months.slice(0, 3)),
-    '- Label on the second mark: “Sold”',
-    `- Read by a screen reader in place of the picture: ${fixed.months[3]}. ${fixed.months[4]}`,
-    `- Caption: ${fixed.months[5]}`,
-    '',
     '## Names a screen reader hears',
     '',
     '- The header links: “Site”',
@@ -348,8 +316,8 @@ function build(): string {
     `- Button: ${fixed.resume[0]}`,
     `- Summary: ${profile.hero.tagline} ${profile.bio[0]}`,
     '- Experience: the four jobs above, with the seven pieces of ChainIT work from /work/chainit',
-    `- Projects: ${projects.map((item) => item.title).join(', ')}. Each has its state, its line and its figure. The back-tester has both paragraphs of “What went wrong” in place of the figure, so the first return never appears without the loss.`,
-    `- Tools: the tools sentence from About, then: ${profile.bio[3]}`,
+    `- Projects: ${projects.map((item) => item.title).join(', ')}. Each has its state, its line and its figure.`,
+    `- Tools: the tools sentence from About, then: ${profile.bio[2]}`,
     '',
     '## Page not found',
     '',

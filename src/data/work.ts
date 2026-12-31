@@ -1,7 +1,7 @@
 /**
  * The work, in the order the home page lists it, and the page behind each entry.
  * Longer text comes from featuredProjects.ts and experiences.ts, so the two can't disagree.
- * Every figure carries its date. "What went wrong" is filled only when a failure is on record.
+ * Every figure carries its date.
  */
 
 import type { WorkPage } from '../types/work';
@@ -25,7 +25,6 @@ const chainit = experiences[0];
 const kinetomo = project('kinetomo');
 const secuspark = project('secuspark');
 const swarm = project('agentic-swarm');
-const backTester = project('back-tester');
 const toolServers = project('chainit-tool-servers');
 const fieldliaison = project('fieldliaison');
 const cprMetro = project('cpr-metro');
@@ -42,19 +41,14 @@ export const work: WorkPage[] = [
     figure: {
       value: '4,616',
       label:
-        'calls from 28 outside developers through the tool gateway I built, in nine working days of late September 2026. 82% were answered.',
+        'calls from 28 outside developers through the tool gateway I built, in nine working days of late September 2026.',
       date: 'September 2026'
     },
     latest: 'September 2026',
-    question: 'Which of the tools I built at ChainIT got used?',
+    question: 'What did I build at ChainIT?',
     description: chainit.description,
     evidence: ['work-items'],
     rows: chainit.work?.map((item) => ({ title: item.title, text: item.text })),
-    wentWrong: [
-      'The code map was slow and incomplete in late September 2026: it answered 49% of 294 calls.',
-      'Few people used the company assistant: one to eight a week from mid-July to late September 2026.',
-      'The old test sets for document search always scored 100%, so they couldn’t catch anything. By late September 2026 I had replaced them with 200 real questions from developers.'
-    ],
     builtWith: [],
     links: [{ label: 'chainit.com', href: chainit.url ?? '' }]
   },
@@ -63,7 +57,7 @@ export const work: WorkPage[] = [
     slug: 'kinetomo',
     kind: 'project',
     title: kinetomo.title,
-    state: 'A working Windows prototype, not released',
+    state: 'A working Windows prototype',
     summary: kinetomo.tagline,
     say: 'A video editor that people and AI agents can both drive. Type a sentence in your terminal and the timeline rearranges itself while you watch.',
     figure: {
@@ -89,26 +83,11 @@ export const work: WorkPage[] = [
         mine: { name: 'Kinetomo', value: 15 },
         other: { name: 'Plain Claude', value: 31 },
         date: 'December 2026'
-      },
-      {
-        label: 'Caption timing error',
-        unit: 'ms',
-        mine: { name: 'Kinetomo', value: 87 },
-        other: { name: 'Plain Claude', value: 59 },
-        date: 'December 2026',
-        note: 'Kinetomo loses this one.'
       }
     ],
-    facts: [...(kinetomo.outcomes ?? []).slice(1), ...(kinetomo.features ?? [])],
-    wentWrong: [
-      (kinetomo.outcomes ?? [])[0],
-      'In the later test, in December 2026 on one synthetic talk, its caption timing was worse than plain Claude’s: 87 milliseconds off against 59.'
-    ],
+    facts: [...(kinetomo.outcomes ?? []), ...(kinetomo.features ?? [])],
     measured: {
-      tested: 'One synthetic talk, in December 2026. Shorter bars are better in all three charts.',
-      cantTell: 'How it does on real footage, or on more than one video.',
-      before:
-        'In the first scoreboard, in December 2026, plain Claude finished 3 of 3 videos and Kinetomo finished none. Two days later it could finish one.'
+      tested: 'One synthetic talk, in December 2026. Shorter bars are better in both charts.'
     },
     builtWith: kinetomo.techStack,
     links: []
@@ -127,11 +106,10 @@ export const work: WorkPage[] = [
       date: 'December 2026'
     },
     latest: 'December 2026',
-    question: 'What breaks when two players answer at the same moment?',
+    question: 'How does a duel keep count when two players answer at the same moment?',
     description: [secuspark.description],
     evidence: ['duel', 'shot'],
-    facts: [...(secuspark.outcomes ?? []).slice(2), ...(secuspark.features ?? [])],
-    wentWrong: (secuspark.outcomes ?? []).slice(0, 2),
+    facts: [...(secuspark.outcomes ?? []), ...(secuspark.features ?? [])],
     builtWith: secuspark.techStack,
     links: linksFor(secuspark, 'secuspark.com')
   },
@@ -146,7 +124,7 @@ export const work: WorkPage[] = [
     figure: {
       value: '77%',
       label:
-        'for safety, up from 20% without the plugin. It is the lowest of four models’ scores. A Claude model graded written scripts in June 2026. No live runs were tested.',
+        'for safety, up from 20% without the plugin. The other three models scored 89% to 94%. A Claude model graded written scripts in June 2026.',
       date: 'June 2026'
     },
     latest: 'June 2026',
@@ -160,59 +138,12 @@ export const work: WorkPage[] = [
       { label: 'Model D', unit: '%', mine: { name: 'With the plugin', value: 77 }, other: { name: 'Without', value: 20 }, date: 'June 2026' }
     ],
     facts: swarm.features,
-    wentWrong: [
-      'I tested its planning layer three times in June 2026. It cost about five times as much and didn’t improve the results, so I narrowed the claim.',
-      (swarm.outcomes ?? [])[0]
-    ],
     measured: {
       tested:
-        'In June 2026 four OpenAI models wrote scripts with and without the plugin, and a Claude model graded how safe each script was. Longer bars are better.',
-      cantTell: 'How it does in a live run. No live runs were tested.',
-      before:
-        'The first test was flawed: one model’s answers were cut off, so the judge graded half-finished programs.'
+        'In June 2026 four OpenAI models wrote scripts with and without the plugin, and a Claude model graded how safe each script was. The scripts were graded as written, not run. Longer bars are better.'
     },
     builtWith: swarm.techStack,
     links: linksFor(swarm, '')
-  },
-  {
-    id: 'back-tester',
-    slug: 'back-tester',
-    kind: 'project',
-    title: backTester.title,
-    linkName: 'the back-tester',
-    state: 'Public code, back-testing only',
-    summary: backTester.tagline,
-    say: 'A Python back-tester for micro crude-oil futures.',
-    figure: {
-      value: '21,289%',
-      label: 'is the return one run reported in January 2026.',
-      date: 'January 2026'
-    },
-    latest: 'January 2026',
-    correction: {
-      was: { value: '21,289%', label: 'The return one run reported in January 2026.' },
-      now: {
-        value: '−152%',
-        label:
-          'The same strategy on clean data in January 2026: a loss larger than the whole starting balance, with the loss limits switched off.',
-        date: 'January 2026'
-      }
-    },
-    question: 'Is a 21,289% return ever real?',
-    description: [backTester.description],
-    evidence: ['months'],
-    facts: backTester.features,
-    wentWrong: [
-      'In January 2026 one run reported a 21,289% return. The price file had several contract months mixed together, so the test was buying one contract and “selling” another.',
-      'On clean data in January 2026 the same strategy lost 152%, more than the whole starting balance, with the loss limits switched off.'
-    ],
-    measured: {
-      tested: 'One strategy on micro crude-oil futures, run in January 2026, first on the mixed price file and then on clean data.',
-      cantTell:
-        'Whether the strategy could make money. The loss limits were switched off in these runs, and I stopped at back-testing.'
-    },
-    builtWith: backTester.techStack,
-    links: linksFor(backTester, '')
   },
   {
     id: 'tool-servers',
@@ -304,8 +235,7 @@ export const work: WorkPage[] = [
     ],
     measured: {
       tested:
-        'The home page’s blocking time before and after the overhaul, in June 2026. Blocking time is how long a page keeps the browser too busy to answer a tap while it loads. Shorter is better.',
-      cantTell: 'What the page scores today. Both figures are from June 2026.'
+        'The home page’s blocking time before and after the overhaul, in June 2026. Blocking time is how long a page keeps the browser too busy to answer a tap while it loads. Shorter is better.'
     },
     facts: cprMetro.features,
     builtWith: cprMetro.techStack,

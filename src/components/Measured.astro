@@ -1,6 +1,6 @@
 ---
 /**
- * "How this was measured": what the test covered, what it can't say, and what came before.
+ * "How this was measured": what the test covered and when.
  * The hero passes its own list, one entry for each question.
  */
 import type { MeasuredPanel } from '../types/work';
@@ -14,9 +14,7 @@ interface Props {
 const { panel, items, label = 'How this was measured' } = Astro.props;
 const answers = (
   items ?? [
-    { title: 'What was tested', text: panel?.tested },
-    { title: 'What it can’t tell you', text: panel?.cantTell },
-    { title: 'What happened before', text: panel?.before }
+    { title: 'What was tested', text: panel?.tested }
   ]
 ).filter((answer) => answer.text);
 ---

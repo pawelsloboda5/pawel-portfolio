@@ -11,17 +11,11 @@ import { socialLinks } from '../data/links';
 import { contactEmail, work } from '../data/work';
 import { siteConfig } from '../utils/seo';
 
-// A figure that was later corrected gets the correction here, not the figure alone.
 const projects = work
   .filter((item) => item.kind === 'project')
   .map((item) => ({
     ...item,
-    line: [
-      item.say,
-      item.correction ? item.wentWrong?.slice(0, 2).join(' ') : item.figure && `${item.figure.value} ${item.figure.label}`
-    ]
-      .filter(Boolean)
-      .join(' ')
+    line: [item.say, item.figure && `${item.figure.value} ${item.figure.label}`].filter(Boolean).join(' ')
   }));
 const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 ---
@@ -102,7 +96,7 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/
       <h2 id="r-tools">Tools</h2>
       <div class="body">
         <p>{profile.skills.join('; ')}.</p>
-        <p>{profile.bio[3]}</p>
+        <p>{profile.bio[2]}</p>
       </div>
     </section>
   </main>

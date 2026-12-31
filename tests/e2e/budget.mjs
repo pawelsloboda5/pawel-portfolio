@@ -23,11 +23,14 @@ if (!base) {
   process.exit(1);
 }
 
+/** The squares in the largest field: the third question's. */
+const LARGEST = 430;
+
 const BUDGET = {
   lcp: { limit: 1500, unit: 'ms', name: 'Largest Contentful Paint' },
   inp: { limit: 100, unit: 'ms', name: 'Interaction to Next Paint (guessing, revealing, dragging)' },
   cls: { limit: 0.02, unit: '', name: 'Cumulative Layout Shift' },
-  redraw: { limit: 8, unit: 'ms', name: 'Field redraw at 1,565 squares, slowest of 60' },
+  redraw: { limit: 8, unit: 'ms', name: `Field redraw at ${LARGEST} squares, slowest of 60` },
   redrawShort: { limit: 8, unit: 'ms', name: 'The same on five shorter phones (320 × 568 to 412 × 760), the slowest of them' },
   script: { limit: 12 * 1024, unit: 'bytes', name: 'JavaScript, home page, before the assistant loads' },
   font: { limit: 75 * 1024, unit: 'bytes', name: 'Fonts' },
@@ -82,7 +85,7 @@ async function shortScreens() {
       await page.waitForTimeout(900);
     }
     const max = Number(await page.locator('#call-guess').getAttribute('max'));
-    if (max < 1000) throw new Error(`At ${width} × ${height} the third question was not reached: the slider runs to ${max}.`);
+    if (max < LARGEST) throw new Error(`At ${width} × ${height} the third question was not reached: the slider runs to ${max}.`);
     slowest = Math.max(slowest, await page.evaluate(sixtySteps, max));
     await context.close();
   }
@@ -150,7 +153,7 @@ for (let run = 0; run < runs; run += 1) {
   const firstLoad = { ...bytes };
   const firstFiles = [...files];
 
-  // Play the hero through: every question is revealed, and the last one, with 1,565
+  // Play the hero through: every question is revealed, and the last one, with the most
   // squares, is dragged first.
   const act = page.locator('call-it .act');
   const range = page.locator('#call-guess');
@@ -158,7 +161,7 @@ for (let run = 0; run < runs; run += 1) {
   let lcpElement = '';
   for (let question = 0; question < 3; question += 1) {
     const max = Number(await range.getAttribute('max'));
-    if (max > 1000) {
+    if (max >= LARGEST) {
       const box = await page.locator('call-it canvas').boundingBox();
       await page.touchscreen.tap(box.x + box.width * 0.8, box.y + box.height * 0.8);
       await range.focus();

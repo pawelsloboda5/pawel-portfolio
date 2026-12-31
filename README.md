@@ -1,6 +1,6 @@
 # pawelbuilds.com
 
-The source for Pawel Sloboda's portfolio. The home page opens with a result to guess: you slide to a number, then see what was measured and what the test can't tell you. Each project is introduced by the question it answers, and every number has its date and its test beside it.
+The source for Pawel Sloboda's portfolio. The home page opens with a result to guess: you slide to a number, then see what was measured and how. Each project is introduced by the question it answers, and every number has its date and its test beside it.
 
 ## Stack
 
@@ -53,7 +53,7 @@ src/
 ├── scripts/       callIt.ts (the game), duel.ts, swarm.ts, assistant.ts, copy.ts
 └── styles/        global.css
 tests/             unit tests, plus e2e/ and shots/ scripts that drive Chrome
-docs/rebuild/      DESIGN-SPEC.md, COPY.md and the prototypes the design came from
+docs/rebuild/      DESIGN-SPEC.md and COPY.md
 ```
 
 ### Changing words
@@ -66,7 +66,7 @@ The colours are tokens in `src/styles/global.css`. Two of them mean something: y
 
 ### How the game works
 
-`src/data/calls.ts` holds the three questions; each needs a source, a date and the limits of its test. `CallIt.astro` writes all three with their answers into the page as a plain list, which is what you get with script off and on paper. `src/scripts/callIt.ts` reads its data from that list, draws the field of squares on a canvas, and uses a native range input, so the keyboard works without extra code.
+`src/data/calls.ts` holds the three questions; each needs a source and a date. `CallIt.astro` writes all three with their answers into the page as a plain list, which is what you get with script off and on paper. `src/scripts/callIt.ts` reads its data from that list, draws the field of squares on a canvas, and uses a native range input, so the keyboard works without extra code.
 
 ## The assistant
 

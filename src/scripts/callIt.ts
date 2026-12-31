@@ -14,6 +14,8 @@ interface Call {
   start: number;
   real: number;
   unit: string;
+  /** The unit in full, for a screen reader. */
+  spoken: string;
   head: string;
   body: string;
 }
@@ -78,6 +80,7 @@ class CallIt extends HTMLElement {
       start: Number(item.dataset.start),
       real: Number(item.dataset.real),
       unit: item.dataset.unit ?? '',
+      spoken: item.dataset.spoken ?? '',
       head: item.querySelector('.a b')?.textContent?.trim() ?? '',
       body: item.querySelector('.a span')?.textContent?.trim() ?? ''
     }));
@@ -123,6 +126,12 @@ class CallIt extends HTMLElement {
 
   private get call(): Call {
     return this.calls[this.at];
+  }
+
+  /** A value with its unit as a sentence has it: “120 seconds”, not “120 s”. */
+  private say(value: number) {
+    const { unit, spoken } = this.call;
+    return spoken ? `${show(value, '')} ${spoken}` : show(value, unit);
   }
 
   /** The largest squares at which every one of `max` fits in the field. */
@@ -173,12 +182,9 @@ class CallIt extends HTMLElement {
   private draw(lit: number, colour: string, fall?: { from: number; t: number }) {
     this.painted = -1;
     if (!this.geo) return;
-    const { max, real } = this.call;
+    const { real } = this.call;
     const { width, height, side } = this.geo;
     const pen = this.pen;
-    // One square in 1,565 can't be seen, so it gets a frame once the guesses have fallen.
-    const small = real > 0 && real < max / 50;
-    const tiny = this.shown && !fall && small;
 
     pen.clearRect(0, 0, width, height);
     pen.globalAlpha = this.shown ? 0.5 : 1;
@@ -186,11 +192,9 @@ class CallIt extends HTMLElement {
     pen.drawImage(this.rest, 0, 0);
     pen.setTransform(this.geo.ratio, 0, 0, this.geo.ratio, 0, 0);
     pen.globalAlpha = 1;
-    if (tiny) return this.frameOne();
 
     pen.fillStyle = colour;
-    const kept = fall && small ? 0 : real;
-    const stop = fall ? Math.min(lit, kept) : lit;
+    const stop = fall ? Math.min(lit, real) : lit;
     for (let n = 0; n < stop; n++) {
       const [x, y] = this.spot(n);
       pen.fillRect(x, y, side, side);
@@ -199,28 +203,13 @@ class CallIt extends HTMLElement {
     if (fall) {
       // Wrong guesses drop off the field, last ones first.
       pen.fillStyle = this.colour.guess;
-      for (let n = kept; n < fall.from; n++) {
+      for (let n = real; n < fall.from; n++) {
         const [x, y] = this.spot(n);
         const t = Math.max(0, fall.t * 1.7 - 0.7 * (1 - n / fall.from));
         const drop = t * t * height * 1.6;
         if (y + drop < height) pen.fillRect(x, y + drop, side, side);
       }
     }
-  }
-
-  /** Marks one square in the middle of the field. Its position means nothing. */
-  private frameOne() {
-    const { cols, side, height, dy } = this.geo;
-    const pen = this.pen;
-    const middle = Math.floor(height / dy / 2) * cols + Math.floor(cols / 2);
-    const [x, y] = this.spot(middle);
-    const gap = side * 2.2;
-    pen.clearRect(x - gap, y - gap, side + gap * 2, side + gap * 2);
-    pen.fillStyle = this.colour.measured;
-    pen.fillRect(x, y, side, side);
-    pen.strokeStyle = this.colour.measured;
-    pen.lineWidth = 3;
-    pen.strokeRect(x - gap, y - gap, side + gap * 2, side + gap * 2);
   }
 
   /**
@@ -275,7 +264,7 @@ class CallIt extends HTMLElement {
     const value = Number(this.range.value);
     this.output.textContent = show(value, unit);
     this.range.style.setProperty('--at', `${(value / max) * 100}%`);
-    this.range.setAttribute('aria-valuetext', unit ? show(value, unit) : `${show(value, '')} of ${show(max, '')}`);
+    this.range.setAttribute('aria-valuetext', unit ? this.say(value) : `${show(value, '')} of ${show(max, '')}`);
     this.paint(value);
   }
 
@@ -322,7 +311,7 @@ class CallIt extends HTMLElement {
     // answer's room is held open. The words arrive when the squares have fallen.
     const exact = from === call.real;
     const head = (exact ? 'You called it. ' : '') + call.head;
-    const body = (exact ? '' : `You said ${show(from, call.unit)}. `) + call.body;
+    const body = (exact ? '' : `You said ${this.say(from)}. `) + call.body;
     this.sizer.children[0].textContent = head;
     this.sizer.children[1].textContent = body;
     this.range.hidden = true;

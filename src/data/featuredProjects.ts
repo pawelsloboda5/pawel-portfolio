@@ -21,9 +21,8 @@ export const featuredProjects: FeaturedProject[] = [
     imageAlt:
       'The SecuSpark inventory: a blue slime character with four gear slots, beside a grid of items such as a Packet Slicer and a Rootkit Scythe.',
     outcomes: [
-      'Live duels sometimes never finished, because two answers landing almost together both read old state. One database function now locks, checks, scores and advances the round.',
-      'In 2026 checkout failed silently for a week after a provider key expired. Every failed checkout now raises an alert, and a health check runs every hour.',
-      '21,466 automated tests passed on the release of 2 December 2026.'
+      '21,466 automated tests passed on the release of 2 December 2026.',
+      'One database function locks, checks, scores and advances each round of a duel'
     ],
     features: [
       'Battles where answer speed changes the damage',
@@ -37,15 +36,14 @@ export const featuredProjects: FeaturedProject[] = [
     title: 'Kinetomo',
     tagline: 'A video editor that people and AI agents can both drive',
     description:
-      'Type a sentence in your terminal and the timeline rearranges itself while you watch. Every edit is logged with its author and can be undone, whether a person or an agent made it. In a December 2026 test on one synthetic talk, Kinetomo made a first cut in 49 seconds against 171 for plain Claude, and a small change in 15 against 31. Its caption timing was worse: 87 milliseconds off against 59. It’s a working Windows prototype and isn’t released.',
+      'Type a sentence in your terminal and the timeline rearranges itself while you watch. Every edit is logged with its author and can be undone, whether a person or an agent made it. In a December 2026 test on one synthetic talk, Kinetomo made a first cut in 49 seconds against 171 for plain Claude, and a small change in 15 against 31. It’s a working Windows prototype.',
     mobileDescription:
-      'Type a sentence in your terminal and the timeline rearranges itself while you watch. Every edit is logged with its author and can be undone, whether a person or an agent made it. A working Windows prototype, not released.',
+      'Type a sentence in your terminal and the timeline rearranges itself while you watch. Every edit is logged with its author and can be undone, whether a person or an agent made it. A working Windows prototype.',
     techStack: ['Tauri', 'Rust', 'React', 'TypeScript', 'ffmpeg', 'Whisper', 'TLA+'],
     liveUrl: '',
     imageAlt:
       'The Kinetomo editor in September 2026: a media list, a preview showing a colour-bar test pattern, and a timeline with three video clips and one audio clip.',
     outcomes: [
-      'The first scoreboard, in December 2026, had plain Claude finishing 3 of 3 videos and Kinetomo finishing none. I re-ordered the plan around finishing a video, and two days later it could.',
       'An export check compared 107,536 video frames across 110 exports and found none wrong (27 December 2026).',
       'A 25-minute video with 237 cuts exports in 88 seconds, down from 556 (December 2026).'
     ],
@@ -60,15 +58,12 @@ export const featuredProjects: FeaturedProject[] = [
     title: 'agentic-swarm',
     tagline: 'A Claude Code plugin for running many agents at once',
     description:
-      'When one agent hangs, a large run can wait forever and never tell you. agentic-swarm teaches Claude Code to work in small waves, watch for stalls, resume, and name what’s missing from a partial result. In June 2026 four OpenAI models wrote scripts with and without it, and a Claude model graded how safe each script was: 94% against 30%, 92% against 22%, 89% against 19%, and 77% against 20%. No live runs were tested. I also tested its planning layer three times that month. It cost about five times as much and didn’t improve the results, so I narrowed the claim.',
+      'When one agent hangs, a large run can wait forever and never tell you. agentic-swarm teaches Claude Code to work in small waves, watch for stalls, resume, and name what’s missing from a partial result. In June 2026 four OpenAI models wrote scripts with and without it, and a Claude model graded how safe each script was: 94% against 30%, 92% against 22%, 89% against 19%, and 77% against 20%.',
     mobileDescription:
-      'One hung agent can freeze a large run without telling you. This plugin teaches Claude Code to work in small waves, watch for stalls and resume. I tested its planning layer three times, found no gain in quality, and narrowed the claim.',
+      'One hung agent can freeze a large run without telling you. This plugin teaches Claude Code to work in small waves, watch for stalls, resume, and name what’s missing from a partial result.',
     techStack: ['JavaScript', 'Python', 'Claude Code plugin', 'GitHub Actions'],
     liveUrl: '',
     githubUrl: repoLinks.agenticSwarm,
-    outcomes: [
-      'The first test was flawed: one model’s answers were cut off, so the judge graded half-finished programs. I found it by reading the transcripts, fixed the limits and changed the judge.'
-    ],
     features: ['Small waves with retries', 'A watchdog timer', 'Checkpoint and resume', 'MIT licence']
   },
   {
@@ -114,18 +109,5 @@ export const featuredProjects: FeaturedProject[] = [
     imageAlt:
       'Part of the CPR Metro homepage: a white checklist card on navy. It lists certified courses, equipment brought to you, same-day cards and groups of 4 to 50 or more.',
     features: ['140 pages in the sitemap (December 2026)', 'A browser test that checks the exact form data sent']
-  },
-  {
-    id: 'back-tester',
-    title: 'Crude-oil back-tester',
-    tagline: 'The 21,289% return of January 2026 that wasn’t real',
-    description:
-      'A Python back-tester for micro crude-oil futures. In January 2026 one run reported a 21,289% return. The price file had several contract months mixed together, so the test was buying one contract and “selling” another. On clean data the same strategy lost 152%, more than the whole starting balance, with the loss limits switched off. I stopped at back-testing. The code is public.',
-    mobileDescription:
-      'In January 2026 one run reported a 21,289% return. The price file had several contract months mixed together. On clean data the same strategy lost 152%, more than the whole starting balance, with the loss limits switched off.',
-    techStack: ['Python', 'pandas', 'Numba', 'Plotly', 'Databento'],
-    liveUrl: '',
-    githubUrl: repoLinks.backTester,
-    features: ['Stops, plus position sizing and loss limits you can switch on', 'HTML reports for each run']
   }
 ];

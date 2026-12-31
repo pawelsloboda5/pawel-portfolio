@@ -1,8 +1,8 @@
 /**
  * The questions in the hero. A visitor guesses each result before seeing it.
  * The order matters: the page opens with the first one, and with script off its answer
- * is the first thing under the headline. Every entry says where its number comes from,
- * when it was measured and what the test did not cover.
+ * is the first thing under the headline. Every entry says where its number comes from
+ * and when it was measured.
  */
 
 import type { Call } from '../types/work';
@@ -19,41 +19,41 @@ export const calls: Call[] = [
     real: 77,
     unit: '%',
     head: '77%, up from 20%.',
-    body: 'The other three went from 30 to 94, 22 to 92 and 19 to 89. A Claude model graded the written programs. No live runs were tested.',
-    source: 'Four OpenAI models wrote scripts with and without the plugin, and a Claude model graded how safe each script was.',
-    date: 'June 2026',
-    limits: 'A model graded written programs. No live runs were tested.'
+    body: 'The other three went from 30 to 94, 22 to 92 and 19 to 89. A Claude model graded the written programs.',
+    source:
+      'Four OpenAI models wrote scripts with and without the plugin, and a Claude model graded how safe each script was. The scripts were graded as written, not run.',
+    date: 'June 2026'
   },
   {
     id: 'kinetomo',
     project: 'Kinetomo',
     href: '/work/kinetomo',
     question:
-      'December 2026, first scoreboard. Plain Claude finished 3 of 3 videos. How many did Kinetomo, the video editor I built, finish?',
-    max: 3,
-    start: 2,
-    real: 0,
-    unit: '',
-    head: 'None.',
-    body: 'I re-ordered the plan around finishing a video. Two days later it could finish one.',
-    source: 'The first scoreboard, on which plain Claude finished 3 of 3 videos.',
-    date: 'December 2026',
-    limits: 'One scoreboard of three videos.'
+      'In a December 2026 test, plain Claude took 171 seconds to make a first cut of a talk. How long did Kinetomo, the video editor I built, take?',
+    max: 171,
+    start: 120,
+    real: 49,
+    unit: ' s',
+    spoken: 'seconds',
+    head: '49 seconds, against 171.',
+    body: 'A small change afterwards took 15 seconds against 31. The test used one synthetic talk.',
+    source: 'One synthetic talk, timed for Kinetomo and for plain Claude.',
+    date: 'December 2026'
   },
   {
-    id: 'cybercane',
-    project: 'CyberCane',
-    href: '/#more',
+    id: 'cpr-metro',
+    project: 'CPR Metro',
+    href: '/work/cpr-metro',
     question:
-      'In September 2025 my hackathon team built a phishing filter in 22 hours. We saved one test of its rules, on 1,565 phishing emails. How many did they catch?',
-    max: 1565,
-    start: 780,
-    real: 1,
-    unit: '',
-    head: 'They caught 1.',
-    body: 'They marked 71 more for review and passed the rest. The test covered only the fixed rules. We never scored the AI step.',
-    source: 'The one saved evaluation of the filter’s fixed rules.',
-    date: 'September 2025',
-    limits: 'Only the fixed rules were tested. The AI step was never scored.'
+      'In June 2026 the CPR Metro home page kept the browser busy for 430 milliseconds while it loaded. How long after I overhauled the site?',
+    max: 430,
+    start: 320,
+    real: 190,
+    unit: ' ms',
+    spoken: 'milliseconds',
+    head: '190 milliseconds, down from 430.',
+    body: 'That is blocking time: how long a page is too busy to answer a tap while it loads.',
+    source: 'The home page’s blocking time before and after the overhaul.',
+    date: 'June 2026'
   }
 ];

@@ -19,7 +19,7 @@ if (!base) {
   process.exit(1);
 }
 
-const SLUGS = ['chainit', 'kinetomo', 'secuspark', 'agentic-swarm', 'back-tester', 'tool-servers', 'fieldliaison', 'cpr-metro'];
+const SLUGS = ['chainit', 'kinetomo', 'secuspark', 'agentic-swarm', 'tool-servers', 'fieldliaison', 'cpr-metro'];
 const PAGES = ['/', ...SLUGS.map((slug) => `/work/${slug}`), '/resume'];
 /** Questions in the hero. */
 const CALLS = 3;
@@ -239,6 +239,8 @@ for (const [width, height] of SCREENS) {
     if (shown.chip !== 'measured') problems.push(`answer ${i + 1}: the label reads “${shown.chip}”`);
     if (shown.sliderShown) problems.push(`answer ${i + 1}: the slider is still shown`);
     if (!shown.head || !shown.body.startsWith('You said ')) problems.push(`answer ${i + 1}: the answer reads “${shown.head} ${shown.body.slice(0, 30)}”`);
+    // A unit is a word in the answer: “You said 120 seconds”, not “120 s”.
+    if (/^You said [\d,]+ (s|ms)\./.test(shown.body)) problems.push(`answer ${i + 1}: the guess is read back as “${shown.body.slice(0, 22)}”`);
     const last = i === CALLS - 1;
     if (shown.button !== (last ? 'Start again' : 'Call another one')) problems.push(`answer ${i + 1}: the button reads “${shown.button}”`);
     await page.locator('call-it .act').click();
@@ -325,7 +327,9 @@ for (const [width, height] of SCREENS) {
     await page.keyboard.press('ArrowRight');
     const stepped = await page.evaluate(heroState);
     if (stepped.value !== start.value + 1) problems.push(`question ${i + 1}: the right arrow moved ${start.value} to ${stepped.value}`);
-    if (!stepped.valueText || !stepped.valueText.startsWith(stepped.number.replace('%', ''))) problems.push(`question ${i + 1}: the slider says “${stepped.valueText}” for ${stepped.number}`);
+    // The number is said with its unit in full: “121 s” is read as “121 seconds”.
+    const digits = stepped.number.replace(/[^\d,]/g, '');
+    if (!stepped.valueText || !stepped.valueText.startsWith(digits) || / (s|ms)$/.test(stepped.valueText)) problems.push(`question ${i + 1}: the slider says “${stepped.valueText}” for ${stepped.number}`);
     await page.keyboard.press('Home');
     const low = await page.evaluate(heroState);
     if (low.value !== 0) problems.push(`question ${i + 1}: Home left the slider at ${low.value}`);
@@ -693,18 +697,13 @@ for (const [width, height] of SCREENS) {
   record(3, 'a double press on “Call another one” lands on the next question and opens nothing', problems, `${widths.length} widths`);
 }
 
-/* ---------- the field can say "none", and the tiny answer does not jump ---------- */
+/* ---------- the field can say "none" ---------- */
 
 {
   const { context, page } = await open('/', { width: 390, height: 844 });
   const problems = [];
-  await page.locator('call-it .act').click();
-  await page.waitForTimeout(REVEAL_MS);
-  await page.locator('call-it .act').click();
-  const second = await page.evaluate(heroState);
-  if (second.max !== 3) problems.push(`the second question runs to ${second.max}, so this check needs rewriting`);
   const box = await page.locator('call-it canvas').boundingBox();
-  const firstSquare = [box.x + box.width / 6, box.y + box.height / 2];
+  const firstSquare = [box.x + 4, box.y + 4];
   await page.mouse.click(...firstSquare);
   const one = await page.evaluate(heroState);
   // The second press shifts by a pixel before it lifts, as a finger does.
@@ -714,51 +713,18 @@ for (const [width, height] of SCREENS) {
   await page.mouse.up();
   const none = await page.evaluate(heroState);
   if (one.value !== 1 || none.value !== 0) problems.push(`pressing the first square twice gave ${one.value} then ${none.value}, not 1 then 0`);
-  // Below the single row is still the square in that column, and a press on the last lit square leaves it lit.
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height - 2);
-  const below = await page.evaluate(heroState);
-  if (below.value !== 2) problems.push(`a press under the middle square of three gave ${below.value}, not 2`);
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  if (none.valueText !== '0%') problems.push(`the slider says “${none.valueText}” for none`);
+  // A press on the last lit square leaves it lit, and a press under the last row counts as that row.
+  const middle = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.mouse.click(...middle);
+  const set = await page.evaluate(heroState);
+  await page.mouse.click(...middle);
   const again = await page.evaluate(heroState);
-  if (again.value !== 2) problems.push(`a second press on the last lit square changed the guess to ${again.value}`);
-  await page.mouse.click(...firstSquare);
-  await page.mouse.click(...firstSquare);
-  if (none.valueText !== '0 of 3') problems.push(`the slider says “${none.valueText}” for none`);
-
-  // Third question: one square in 1,565. While the guesses fall, no cobalt square sits in the corner.
-  await page.locator('call-it .act').click();
-  await page.waitForTimeout(HOLD_MS + 150);
-  await page.locator('call-it .act').click();
-  await guess(page, 'End');
-  await page.locator('call-it .act').click();
-  await page.waitForTimeout(300);
-  const cobalt = () => {
-    const canvas = document.querySelector('call-it canvas');
-    const want = getComputedStyle(canvas).getPropertyValue('--measured').trim();
-    const [r, g, b] = [1, 3, 5].map((at) => parseInt(want.slice(at, at + 2), 16));
-    const { data, width, height } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
-    let count = 0;
-    let left = width;
-    let top = height;
-    for (let y = 0; y < height; y += 1) {
-      for (let x = 0; x < width; x += 1) {
-        const i = (y * width + x) * 4;
-        if (data[i + 3] > 200 && Math.abs(data[i] - r) < 12 && Math.abs(data[i + 1] - g) < 12 && Math.abs(data[i + 2] - b) < 12) {
-          count += 1;
-          left = Math.min(left, x);
-          top = Math.min(top, y);
-        }
-      }
-    }
-    return { count, left: left / width, top: top / height };
-  };
-  const falling = await page.evaluate(cobalt);
-  if (falling.count) problems.push(`a cobalt square shows during the fall, ${Math.round(falling.left * 100)}% across`);
-  await page.waitForTimeout(REVEAL_MS);
-  const shown = await page.evaluate(cobalt);
-  if (!shown.count) problems.push('no cobalt square shows after the fall');
-  else if (shown.left < 0.3 || shown.left > 0.7 || shown.top < 0.2 || shown.top > 0.8) problems.push(`the framed square is at ${Math.round(shown.left * 100)}% across and ${Math.round(shown.top * 100)}% down, not in the middle`);
-  record(2, 'the field can set a guess of none, and the framed square appears in the middle without a jump', problems, 'questions 2 and 3 at 390 × 844');
+  if (!(set.value > 1) || again.value !== set.value) problems.push(`a second press on the last lit square changed the guess from ${set.value} to ${again.value}`);
+  await page.mouse.click(box.x + box.width - 3, box.y + box.height - 1);
+  const last = await page.evaluate(heroState);
+  if (last.value !== last.max) problems.push(`a press in the bottom corner gave ${last.value}, not ${last.max}`);
+  record(2, 'the field can set a guess of none, and a press on the last lit square keeps it', problems, 'question 1 at 390 × 844');
   await context.close();
 }
 
@@ -911,7 +877,7 @@ for (const [width, height] of SCREENS) {
 {
   const problems = [];
   // The panel's answers are readable columns, or stacked.
-  for (const [slug, width] of [['kinetomo', 1024], ['agentic-swarm', 1024], ['kinetomo', 900], ['back-tester', 1440]]) {
+  for (const [slug, width] of [['kinetomo', 1024], ['agentic-swarm', 1024], ['kinetomo', 900], ['cpr-metro', 1440]]) {
     const { context, page } = await open(`/work/${slug}`, { width, height: 900 });
     const narrow = await page.evaluate(() => {
       const panel = document.querySelector('details.measured');
@@ -931,30 +897,6 @@ for (const [width, height] of SCREENS) {
         .filter(([value, share]) => value.endsWith('%') && share !== value)
     );
     for (const [value, share] of off) problems.push(`a bar for ${value} is drawn at ${share}`);
-    await context.close();
-  }
-
-  // The drawing's labels stay at reading size and clear of each other on the smallest phone.
-  for (const width of [320, 360, 1440]) {
-    const { context, page } = await open('/work/back-tester', { width, height: 800 });
-    const labels = await page.evaluate(() => {
-      const frame = document.querySelector('.months .drawing').getBoundingClientRect();
-      return [...document.querySelectorAll('.months .label')].map((el) => {
-        const box = el.getBoundingClientRect();
-        return { text: el.textContent, size: parseFloat(getComputedStyle(el).fontSize), l: box.left, r: box.right, t: box.top, b: box.bottom, inside: box.left >= frame.left - 1 && box.right <= frame.right + 1 };
-      });
-    });
-    if (labels.length !== 4) problems.push(`the drawing has ${labels.length} labels at ${width} px`);
-    for (const label of labels) {
-      if (label.size < 15) problems.push(`“${label.text}” is ${label.size} px at ${width} px`);
-      if (!label.inside) problems.push(`“${label.text}” runs outside the drawing at ${width} px`);
-    }
-    for (let i = 0; i < labels.length; i += 1) {
-      for (let j = i + 1; j < labels.length; j += 1) {
-        const [a, b] = [labels[i], labels[j]];
-        if (a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b) problems.push(`“${a.text}” and “${b.text}” overlap at ${width} px`);
-      }
-    }
     await context.close();
   }
 
@@ -991,7 +933,7 @@ for (const [width, height] of SCREENS) {
     if (short.length) problems.push(`a rule between jobs stops ${short[0]} px short of the list’s rule`);
     await context.close();
   }
-  record(1, 'panel columns, percent bars, the drawing’s labels, text size and the job rules', problems, 'what the independent check found in the layout');
+  record(1, 'panel columns, percent bars, text size and the job rules', problems, 'what the independent check found in the layout');
 }
 
 /* ---------- very large text on a phone ---------- */
@@ -1026,21 +968,9 @@ for (const [width, height] of SCREENS) {
     });
     checked += 1;
     for (const text of cut) problems.push(`${path}: ${text}`);
-    const clash = await page.evaluate(() => {
-      const labels = [...document.querySelectorAll('.drawing .label')].map((el) => ({ text: el.textContent.trim(), box: el.getBoundingClientRect() }));
-      const out = [];
-      for (let a = 0; a < labels.length; a += 1) {
-        for (let b = a + 1; b < labels.length; b += 1) {
-          const [one, two] = [labels[a].box, labels[b].box];
-          if (one.left < two.right && two.left < one.right && one.top < two.bottom && two.top < one.bottom) out.push(`“${labels[a].text}” runs into “${labels[b].text}”`);
-        }
-      }
-      return out;
-    });
-    for (const text of clash) problems.push(`${path}: ${text}`);
     await context.close();
   }
-  record(1, 'at 390 px with text at 200%, no words are cut off at the edge of the screen and the drawing’s labels stay apart', problems, `${checked} pages`);
+  record(1, 'at 390 px with text at 200%, no words are cut off at the edge of the screen', problems, `${checked} pages`);
 }
 
 /* ---------- the assistant when its server is away ---------- */

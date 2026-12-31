@@ -44,7 +44,14 @@ const show = (n: number, unit: string) => n.toLocaleString('en-US') + unit;
   <ol class="plain">
     {
       calls.map((call) => (
-        <li data-call data-max={call.max} data-start={call.start} data-real={call.real} data-unit={call.unit}>
+        <li
+          data-call
+          data-max={call.max}
+          data-start={call.start}
+          data-real={call.real}
+          data-unit={call.unit}
+          data-spoken={call.spoken}
+        >
           <p class="q">{call.question}</p>
           <p class="a">
             <b>{call.head}</b> <span>{call.body}</span>
@@ -56,7 +63,7 @@ const show = (n: number, unit: string) => n.toLocaleString('en-US') + unit;
 
   <Measured
     label="How these three were measured"
-    items={calls.map((call) => ({ title: `${call.project}, ${call.date}`, text: `${call.source} ${call.limits}` }))}
+    items={calls.map((call) => ({ title: `${call.project}, ${call.date}`, text: call.source }))}
   />
 </call-it>
 

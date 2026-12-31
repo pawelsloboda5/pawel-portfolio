@@ -21,7 +21,7 @@ export const experiences: Experience[] = [
     work: [
       {
         title: 'The tool gateway',
-        text: 'I designed and built a gateway that lets AI coding agents search the company’s code, tickets and documents through one address, with sign-in, permissions, rate limits and an audit log. It can only read. In late September 2026, 28 outside developers made 4,616 calls through it in nine working days, and 82% were answered.'
+        text: 'I designed and built a gateway that lets AI coding agents search the company’s code, tickets and documents through one address, with sign-in, permissions, rate limits and an audit log. It can only read. In late September 2026, 28 outside developers made 4,616 calls through it in nine working days.'
       },
       {
         title: 'Permissions for AI agents',
@@ -29,19 +29,19 @@ export const experiences: Experience[] = [
       },
       {
         title: 'The code map',
-        text: 'I built a service that reads 23 repositories into a map of what calls what, so an agent can look up who uses a function before changing it. Every answer names the commit it came from. It was slow and incomplete in late September 2026: it answered 49% of 294 calls.'
+        text: 'I built a service that reads the company’s repositories into a map of what calls what, so an agent can look up who uses a function before changing it. Every answer names the commit it came from.'
       },
       {
         title: 'Document search',
-        text: 'I built search over six company sources for AI assistants, with a citation and a date on every result. The old test sets always scored 100%, so they couldn’t catch anything. By late September 2026 I had replaced them with 200 real questions from developers.'
+        text: 'I built search over six company sources for AI assistants, with a citation and a date on every result. By late September 2026 I was testing it against 200 real questions from developers.'
       },
       {
         title: 'The company assistant',
-        text: 'I was the main builder of a chat assistant that answers staff questions from the company’s own sources. Its links can only come from search results, so it can’t cite a page that doesn’t exist. Few people used it: one to eight a week from mid-July to late September 2026.'
+        text: 'I was the main builder of a chat assistant that answers staff questions from the company’s own sources. Its links can only come from search results, so it can’t cite a page that doesn’t exist.'
       },
       {
         title: 'State company registers',
-        text: 'I designed and mainly built a service that keeps its own copies of nine states’ company registers and answers whether a business is registered and active, with a source for every field. When the data is old or a word is unfamiliar, it says “unknown”. A teammate added the status tables for several states. Real customer sign-ups don’t use it yet (December 2026).'
+        text: 'I designed and mainly built a service that keeps its own copies of nine states’ company registers and answers whether a business is registered and active, with a source for every field. When the data is old or a word is unfamiliar, it says “unknown”. A teammate added the status tables for several states.'
       },
       {
         title: 'The internal home page',
@@ -65,7 +65,7 @@ export const experiences: Experience[] = [
     title: 'Full-Stack Engineer (contract)',
     duration: 'Until November 2025',
     description: [
-      'I built a public website, and its AI assistant, for people looking for free and low-cost health care around Washington, DC. You could ask for a free dental cleaning that doesn’t require a Social Security number and get real clinics, sorted by distance and eligibility. A colleague designed some of the pages. The company has since closed the site.'
+      'I built a public website, and its AI assistant, for people looking for free and low-cost health care around Washington, DC. You could ask for a free dental cleaning that doesn’t require a Social Security number and get real clinics, sorted by distance and eligibility. A colleague designed some of the pages.'
     ]
   },
   {

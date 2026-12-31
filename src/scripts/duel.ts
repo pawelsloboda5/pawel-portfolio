@@ -1,6 +1,6 @@
 /**
  * The duel re-creation. Each answer reads the round at once and writes a moment later.
- * A second answer that arrives in between reads old state, unless the lock is on.
+ * With the lock on, a second answer that arrives in between waits and reads the new state.
  * The round itself is in src/lib/duelRound.ts; this file only draws it.
  */
 
