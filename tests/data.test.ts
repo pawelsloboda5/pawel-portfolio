@@ -1,7 +1,8 @@
-/** Rules the copy has to keep: dated numbers, plate order, and nothing left over from the old site. */
+/** Rules the copy has to keep: dated numbers, the agreed order, and nothing left over from the old site. */
 
 import { describe, expect, it } from 'vitest';
-import { allPlates, contactPlate, heroPlate, nextWork, work } from '../src/data/work';
+import { calls } from '../src/data/calls';
+import { featured, nextWork, questionRows, stateLine, work } from '../src/data/work';
 import { experiences } from '../src/data/experiences';
 import { otherProjects } from '../src/data/otherProjects';
 import { profile } from '../src/data/profile';
@@ -12,9 +13,9 @@ import { generateResponse } from '../src/utils/responseEngine';
 const YEAR = /\b20\d\d\b/;
 
 describe('numbers keep their dates', () => {
-  const figures = allPlates.flatMap((plate) => [
-    ...(plate.figure ? [[`${plate.title}, front`, plate.figure] as const] : []),
-    ...(plate.back ? [[`${plate.title}, back`, plate.back.now] as const] : [])
+  const figures = work.flatMap((item) => [
+    ...(item.figure ? [[`${item.title}, figure`, item.figure] as const] : []),
+    ...(item.correction ? [[`${item.title}, corrected figure`, item.correction.now] as const] : [])
   ]);
 
   it.each(figures)('%s: the label says when', (_where, figure) => {
@@ -22,6 +23,18 @@ describe('numbers keep their dates', () => {
     // The date has to be on the page, not only in the data.
     expect(figure.label).toMatch(YEAR);
   });
+
+  it('a corrected figure says when the first number was reported', () => {
+    for (const item of work) if (item.correction) expect(item.correction.was.label, item.slug).toMatch(YEAR);
+  });
+
+  it.each(work.filter((item) => item.figure).map((item) => [item.title, item] as const))(
+    '%s: the line under the question dates its numbers',
+    (_title, item) => {
+      expect(item.latest).toBe(item.figure?.date);
+      expect(stateLine(item)).toContain(`Numbers from ${item.latest}.`);
+    }
+  );
 
   it.each(work.flatMap((item) => (item.bars ?? []).map((pair) => [`${item.title}: ${pair.label}`, pair] as const)))(
     '%s has a date and a scale that can be drawn',
@@ -40,8 +53,45 @@ describe('numbers keep their dates', () => {
   );
 });
 
-describe('plates', () => {
-  it('are in the agreed order', () => {
+describe('the questions in the hero', () => {
+  it('open with a result that held up, and keep the worst one for last', () => {
+    // Pawel's answer of 30 December 2026: the home page does not open with the phishing filter.
+    expect(calls.map((call) => call.id)).toEqual(['agentic-swarm', 'kinetomo', 'cybercane']);
+  });
+
+  it.each(calls.map((call) => [call.id, call] as const))('%s can be drawn and answered', (_id, call) => {
+    expect(call.max).toBeGreaterThan(0);
+    expect(Number.isInteger(call.max)).toBe(true);
+    expect(call.real).toBeGreaterThanOrEqual(0);
+    expect(call.real).toBeLessThanOrEqual(call.max);
+    expect(call.start).toBeGreaterThan(0);
+    expect(call.start).toBeLessThanOrEqual(call.max);
+    // A starting guess that is already right would give the game away.
+    expect(call.start).not.toBe(call.real);
+    expect(call.question.trim().endsWith('?')).toBe(true);
+  });
+
+  it.each(calls.map((call) => [call.id, call] as const))('%s says when, from where and with what limits', (_id, call) => {
+    expect(call.date).toMatch(YEAR);
+    // The date has to be on the page: in the question or in the answer.
+    expect(`${call.question} ${call.body}`).toContain(call.date);
+    expect(call.source.length).toBeGreaterThan(20);
+    expect(call.limits.length).toBeGreaterThan(20);
+  });
+
+  it('says what the phishing test did not cover', () => {
+    const cybercane = calls.find((call) => call.id === 'cybercane');
+    expect(cybercane?.body).toMatch(/only the fixed rules/);
+    expect(cybercane?.body).toMatch(/never scored the AI step/);
+  });
+
+  it('says the plugin was graded on written programs, not live runs', () => {
+    expect(calls.find((call) => call.id === 'agentic-swarm')?.body).toMatch(/No live runs were tested/);
+  });
+});
+
+describe('the work', () => {
+  it('is in the agreed order', () => {
     expect(work.map((item) => item.slug)).toEqual([
       'chainit',
       'kinetomo',
@@ -54,37 +104,58 @@ describe('plates', () => {
     ]);
   });
 
-  it('turn over only where a failure is on record', () => {
-    expect(work.filter((item) => item.back).map((item) => item.slug)).toEqual([
+  it('shows Kinetomo in full and lists the other six projects as questions', () => {
+    expect(featured.slug).toBe('kinetomo');
+    expect(questionRows.map((item) => item.slug)).toEqual([
+      'secuspark',
+      'agentic-swarm',
+      'back-tester',
+      'tool-servers',
+      'fieldliaison',
+      'cpr-metro'
+    ]);
+  });
+
+  it('introduces every entry by a question of its own', () => {
+    const questions = work.map((item) => item.question);
+    for (const question of questions) expect(question.trim().endsWith('?'), question).toBe(true);
+    expect(new Set(questions).size).toBe(questions.length);
+  });
+
+  it('says what went wrong only where a failure is on record', () => {
+    expect(work.filter((item) => item.wentWrong).map((item) => item.slug)).toEqual([
       'chainit',
       'kinetomo',
       'secuspark',
       'agentic-swarm',
       'back-tester'
     ]);
-    for (const item of work) expect(Boolean(item.back), item.slug).toBe(Boolean(item.wentWrong));
   });
 
-  it('have unique ids, which become anchors', () => {
-    const ids = allPlates.map((plate) => plate.id);
-    expect(new Set(ids).size).toBe(ids.length);
-    expect(heroPlate.id).toBe('top');
-    expect(contactPlate.id).toBe('contact');
+  it('never shows the back-tester’s first return without its correction', () => {
+    const backTester = work.find((item) => item.slug === 'back-tester');
+    expect(backTester?.correction?.was.value).toBe('21,289%');
+    expect(backTester?.correction?.now.value).toBe('−152%');
   });
 
-  it('link round in a loop', () => {
+  it('has unique slugs, which become addresses', () => {
+    const slugs = work.map((item) => item.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+  });
+
+  it('links round in a loop', () => {
     expect(nextWork('chainit').slug).toBe('kinetomo');
     expect(nextWork('cpr-metro').slug).toBe('chainit');
   });
 
-  it('have a screenshot only where one exists, each with alt text', () => {
+  it('has a screenshot only where one exists, each with alt text', () => {
     expect(Object.keys(shots).sort()).toEqual(['cpr-metro', 'fieldliaison', 'kinetomo', 'secuspark']);
     for (const shot of Object.values(shots)) expect(shot.alt.length).toBeGreaterThan(20);
   });
 });
 
 describe('copy that was withdrawn stays out', () => {
-  const everything = JSON.stringify({ profile, experiences, otherProjects, work });
+  const everything = JSON.stringify({ profile, experiences, otherProjects, work, calls });
 
   it('has no education in it', () => {
     expect(everything).not.toMatch(/Bowie|GPA|B\.S\.|college football/i);

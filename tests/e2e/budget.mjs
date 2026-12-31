@@ -24,11 +24,12 @@ if (!base) {
 }
 
 const BUDGET = {
-  lcp: { limit: 1800, unit: 'ms', name: 'Largest Contentful Paint' },
-  inp: { limit: 100, unit: 'ms', name: 'Interaction to Next Paint (turning a plate)' },
+  lcp: { limit: 1500, unit: 'ms', name: 'Largest Contentful Paint' },
+  inp: { limit: 100, unit: 'ms', name: 'Interaction to Next Paint (guessing, revealing, dragging)' },
   cls: { limit: 0.02, unit: '', name: 'Cumulative Layout Shift' },
+  redraw: { limit: 8, unit: 'ms', name: 'Field redraw at 1,565 squares, slowest of 60' },
   script: { limit: 12 * 1024, unit: 'bytes', name: 'JavaScript, home page, before the assistant loads' },
-  font: { limit: 95 * 1024, unit: 'bytes', name: 'Fonts' },
+  font: { limit: 75 * 1024, unit: 'bytes', name: 'Fonts' },
   total: { limit: 250 * 1024, unit: 'bytes', name: 'Home page, first load, before lazy images' }
 };
 
@@ -73,12 +74,19 @@ for (let run = 0; run < runs; run += 1) {
   });
 
   await page.addInitScript(() => {
-    window.__vitals = { lcp: 0, cls: 0, events: [] };
+    window.__vitals = { lcp: 0, lcpElement: '', cls: 0, shifts: [], events: [] };
     new PerformanceObserver((list) => {
-      for (const entry of list.getEntries()) window.__vitals.lcp = entry.startTime;
+      for (const entry of list.getEntries()) {
+        window.__vitals.lcp = entry.startTime;
+        window.__vitals.lcpElement = `${entry.element?.tagName.toLowerCase() ?? '?'} “${(entry.element?.textContent ?? '').trim().slice(0, 40)}”`;
+      }
     }).observe({ type: 'largest-contentful-paint', buffered: true });
     new PerformanceObserver((list) => {
-      for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.__vitals.cls += entry.value;
+      for (const entry of list.getEntries()) {
+        if (entry.hadRecentInput) continue;
+        window.__vitals.cls += entry.value;
+        window.__vitals.shifts.push(`${entry.value.toFixed(4)} at ${Math.round(entry.startTime)} ms`);
+      }
     }).observe({ type: 'layout-shift', buffered: true });
     new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) if (entry.interactionId) window.__vitals.events.push(entry.duration);
@@ -94,12 +102,41 @@ for (let run = 0; run < runs; run += 1) {
   const firstLoad = { ...bytes };
   const firstFiles = [...files];
 
-  // Turn a plate and turn it back: the two interactions the page is built around.
-  const plate = page.locator('.plate.turns').first();
-  await plate.locator('.front [data-turn]').tap();
-  await page.waitForTimeout(1200);
-  await plate.locator('.back [data-turn]').tap();
-  await page.waitForTimeout(1200);
+  // Play the hero through: every question is revealed, and the last one, with 1,565
+  // squares, is dragged first.
+  const act = page.locator('call-it .act');
+  const range = page.locator('#call-guess');
+  let redraw = 0;
+  let lcpElement = '';
+  for (let question = 0; question < 3; question += 1) {
+    const max = Number(await range.getAttribute('max'));
+    if (max > 1000) {
+      const box = await page.locator('call-it canvas').boundingBox();
+      await page.touchscreen.tap(box.x + box.width * 0.8, box.y + box.height * 0.8);
+      await range.focus();
+      for (let press = 0; press < 12; press += 1) await page.keyboard.press('ArrowLeft');
+      // One redraw per slider step, timed inside the page, with the CPU still slowed.
+      redraw = await page.evaluate((top) => {
+        const slider = document.querySelector('#call-guess');
+        let slowest = 0;
+        for (let step = 0; step < 60; step += 1) {
+          slider.value = String(Math.round((top * (step + 1)) / 61));
+          const began = performance.now();
+          slider.dispatchEvent(new Event('input', { bubbles: true }));
+          slowest = Math.max(slowest, performance.now() - began);
+        }
+        return slowest;
+      }, max);
+    } else {
+      await range.focus();
+      await page.keyboard.press('ArrowRight');
+    }
+    await act.tap();
+    await page.waitForTimeout(1300);
+    await act.tap();
+    await page.waitForTimeout(300);
+  }
+  lcpElement = await page.evaluate(() => window.__vitals.lcpElement);
 
   const vitals = await page.evaluate(() => window.__vitals);
   // Script written into the page counts too. It travels inside the document, so it is
@@ -113,6 +150,9 @@ for (let run = 0; run < runs; run += 1) {
     cls: vitals.cls,
     inp: vitals.events.length ? Math.max(...vitals.events) : 0,
     interactions: vitals.events.length,
+    redraw,
+    lcpElement,
+    shifts: vitals.shifts,
     script: firstLoad.script + inlineBytes,
     inlineScript: inlineBytes,
     font: firstLoad.font,
@@ -130,7 +170,8 @@ const rows = Object.entries(BUDGET).map(([key, budget]) => {
   return { key, ...budget, median: value, values, pass: value <= budget.limit };
 });
 
-const show = (value, unit) => (unit === 'bytes' ? `${(value / 1024).toFixed(1)} KB` : unit === 'ms' ? `${Math.round(value)} ms` : value.toFixed(3));
+const show = (value, unit) =>
+  unit === 'bytes' ? `${(value / 1024).toFixed(1)} KB` : unit === 'ms' ? `${value < 20 ? value.toFixed(1) : Math.round(value)} ms` : value.toFixed(3);
 for (const row of rows) {
   console.log(`${row.pass ? 'pass' : 'FAIL'}  ${row.name}: ${show(row.median, row.unit)} (budget ${show(row.limit, row.unit)}; runs ${row.values.map((v) => show(v, row.unit)).join(', ')})`);
 }
@@ -138,7 +179,9 @@ const sample = samples[0];
 console.log(`\nFirst load, run 1: ${sample.files.length} files`);
 for (const file of sample.files) console.log(`  ${String(file.bytes).padStart(7)}  ${file.kind.padEnd(8)} ${file.encoding.padEnd(5)} ${file.url.slice(0, 80)}`);
 console.log(`Script written into the page: ${sample.inlineScript} bytes compressed, counted in the JavaScript row.`);
-if (!sample.interactions) console.log('\nNo interaction was timed over 16 ms, so the turn is reported as 0 ms.');
+console.log(`The largest paint was ${sample.lcpElement}.`);
+console.log(sample.shifts.length ? `Layout shifts: ${sample.shifts.join('; ')}.` : 'No layout shift was recorded.');
+if (!sample.interactions) console.log('\nNo interaction was timed over 16 ms, so the interaction row is reported as 0 ms.');
 
 if (reportPath) writeFileSync(reportPath, JSON.stringify({ base, when: new Date().toISOString(), runs, rows, samples }, null, 2));
 process.exit(rows.every((row) => row.pass) ? 0 : 1);

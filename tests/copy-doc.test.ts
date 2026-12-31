@@ -9,27 +9,37 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { calls } from '../src/data/calls';
 import { chatbotConfig, quickActions } from '../src/data/chatbotData';
 import { experiences } from '../src/data/experiences';
 import { otherProjects } from '../src/data/otherProjects';
 import { profile } from '../src/data/profile';
 import { shots } from '../src/data/shots';
-import { contactEmail, contactPlate, heroPlate, work } from '../src/data/work';
+import { contactEmail, featured, questionRows, stateLine, work } from '../src/data/work';
 import { generateResponse } from '../src/utils/responseEngine';
 import { siteConfig } from '../src/utils/seo';
-import type { Plate, WorkPage } from '../src/types/work';
+import type { WorkPage } from '../src/types/work';
 
 /** Strings written in components and scripts, by where a visitor meets them. */
 const fixed = {
-  header: ['Skip to content', 'AI systems engineer', 'Work', 'About', 'Resume', 'Email'],
-  plates: ['What I got wrong', 'What went wrong', 'Back to the front', 'Read about the back-tester'],
-  home: ['More projects', 'Where I’ve worked', 'Read about my work at ChainIT', 'The two public servers', 'Code on GitHub'],
+  header: ['Skip to content', 'Pawel Sloboda', 'Work', 'Results', 'Email'],
+  hero: ['your guess', 'measured', 'Show the result', 'Call another one', 'Start again', 'You called it. ', 'You said '],
+  home: [
+    'Questions the other projects answer',
+    'Smaller projects',
+    'Where I’ve worked',
+    'Read about my work at ChainIT',
+    'The two public servers',
+    'Code on GitHub'
+  ],
   workPage: [
     'What it is',
     'What I built there',
+    'The evidence',
+    'What went wrong',
     'Built with',
     'Links',
-    'Next',
+    'Next question',
     'How this was measured',
     'What was tested',
     'What it can’t tell you',
@@ -92,42 +102,31 @@ const fixed = {
 const list = (items: readonly string[]) => items.map((item) => `- ${item}`).join('\n');
 const quote = (text: string) => text.split('\n').map((line) => `> ${line}`).join('  \n');
 
-function plateBlock(plate: Plate, frontBar: string, backTitle: string, link?: string): string {
-  const out = [
-    `- Name, as set: ${plate.lines.join(' / ')}`,
-    `- State: ${plate.state}`,
-    `- Line: ${plate.say}`
-  ];
-  if (plate.figure) out.push(`- Figure: **${plate.figure.value}** ${plate.figure.label}`);
-  if (link) out.push(`- Link: ${link}`);
-  if (plate.back) {
-    out.push(`- Bar: ${frontBar}`, `- Back, heading: ${backTitle}`);
-    if (plate.back.was) out.push(`- Back, struck out: **${plate.back.was.value}** ${plate.back.was.label}`);
-    out.push(`- Back, figure: **${plate.back.now.value}** ${plate.back.now.label}`);
-    for (const line of plate.back.why) out.push(`- Back: ${line}`);
-    out.push('- Back, bar: Back to the front');
-  } else {
-    out.push('- No back. Nothing is on record as having gone wrong.');
-  }
-  return out.join('\n');
-}
-
 function pageBlock(item: WorkPage): string {
   const shot = shots[item.slug];
   const out = [
     `### /work/${item.slug}`,
     '',
     `- Page title: ${item.title}: ${item.summary} | ${siteConfig.name}`,
-    `- Share image alt text: ${item.title} in tall letters on a plain colour.`,
-    '- The plate at the top is the one from the home page, with the same back.',
+    `- Share image alt text: “${item.question}” in large letters, with ${item.title} under it.`,
+    `- Heading: ${item.question}`,
+    `- Under the heading: ${stateLine(item)}`,
     '',
     '**What it is**',
     '',
     ...item.description.flatMap((p) => [p, '']),
+    ...(item.figure && !item.correction ? [`- Figure: **${item.figure.value}** ${item.figure.label}`, ''] : []),
     ...(item.facts?.length ? [list(item.facts), ''] : []),
-    `**${item.question ?? (item.kind === 'job' ? 'What I built there' : 'The evidence')}**`,
+    `**${item.kind === 'job' ? 'What I built there' : 'The evidence'}**`,
     ''
   ];
+  if (item.correction) {
+    out.push(
+      `- Struck out: **${item.correction.was.value}** ${item.correction.was.label}`,
+      `- Under it: **${item.correction.now.value}** ${item.correction.now.label}`,
+      ''
+    );
+  }
   for (const row of item.rows ?? []) out.push(`- **${row.title}.** ${row.text}`);
   if (item.rows?.length) out.push('');
   for (const pair of item.bars ?? []) {
@@ -175,27 +174,45 @@ function build(): string {
     '## Header',
     '',
     list(fixed.header.slice(0, 1).map((s) => `Skip link: ${s}`)),
-    '- Home page: “AI systems engineer” on the left (from 480 px wide); links Work, About, Resume, Email',
-    '- Other pages: “Pawel Sloboda”, linked to the home page; links Work, Resume, Email',
+    '- Home page: “Pawel Sloboda” on the left; links Work, Results, Email',
+    '- Other pages: “Pawel Sloboda”, linked to the home page; the same three links, pointing at the home page',
     '',
     '## Home page',
     '',
-    '### First plate',
+    '### Call one',
     '',
-    plateBlock(heroPlate, 'What I got wrong', 'What I got wrong'),
-    `- Under the line: ${profile.hero.intro}`,
-    '- Back, link: Read about the back-tester',
+    `- Headline: ${profile.hero.tagline}`,
+    `- Under it: ${profile.hero.intro}`,
+    '- Labels beside the number: “your guess”, then “measured”',
+    '- Button: “Show the result”, then “Call another one”, and “Start again” after the last question',
+    '- The answer starts with what the visitor said, for example “You said 50%.” An exact guess starts with “You called it.” instead.',
     '',
-    ...work.flatMap((item) => [
-      `### ${item.title}`,
+    'The questions, in order. With script off all three are on the page as plain text, each with its answer.',
+    '',
+    ...calls.flatMap((call, i) => [
+      `**${i + 1}. ${call.project}**`,
       '',
-      plateBlock(item, 'What went wrong', `${item.title}: what went wrong`, `Read about ${item.linkName ?? item.title}`),
-      ...(shots[item.slug]
-        ? [`- Under the plate, beside the picture: ${shots[item.slug].text}`, `- Picture caption: ${shots[item.slug].caption}`]
-        : []),
+      `- Question: ${call.question}`,
+      `- Answer: **${call.head}** ${call.body}`,
+      `- Slider: 0 to ${call.max.toLocaleString('en-US')}${call.unit}, starting at ${call.start.toLocaleString('en-US')}${call.unit}`,
+      `- Measured: ${call.date}. ${call.source}`,
+      `- Limits: ${call.limits}`,
       ''
     ]),
-    '### More projects',
+    '### One project in full',
+    '',
+    `- Question: ${featured.question}`,
+    `- Under it: ${stateLine(featured)}`,
+    `- Line: ${featured.say}`,
+    `- Picture caption: ${shots[featured.slug].caption}`,
+    '- The three pairs of bars and “How this was measured”, as on its page',
+    `- Link: Read about ${featured.linkName ?? featured.title}`,
+    '',
+    '### Questions the other projects answer',
+    '',
+    ...questionRows.map((item) => `- ${item.question} ${item.title}. ${item.state}.`),
+    '',
+    '### Smaller projects',
     '',
     'Each row shows the name and the first sentence. It opens to the rest.',
     '',
@@ -246,11 +263,11 @@ function build(): string {
     ]),
     'Project and job answers quote the short version above, word for word, after “In Pawel’s words:”. The model gets the same data files and is told to say it doesn’t know when the answer isn’t in them.',
     '',
-    '### Last plate',
+    '### Get in touch',
     '',
-    `- Heading: ${contactPlate.title}`,
-    `- Name, as set: ${contactPlate.lines.join(' / ')} (a link that opens an email to ${contactEmail})`,
-    `- Line: ${contactPlate.say}`,
+    `- Heading: ${fixed.contact[0]}`,
+    `- Line: ${profile.contact}`,
+    `- Address, as a link that opens an email: ${contactEmail}`,
     `- Button: ${fixed.contact[1]}, which changes to “${fixed.contact[2]}” for two seconds`,
     `- Said to screen readers: ${fixed.contact[3]} If copying fails: ${fixed.contact[4]}`,
     '- Links: GitHub, LinkedIn, X, Resume',
@@ -261,7 +278,7 @@ function build(): string {
     '',
     '## Work pages',
     '',
-    'Each page ends with a band that says “Next” and the name of the plate after it.',
+    'Each page opens with its question and ends with “Next question” and the question of the page after it.',
     '',
     ...work.flatMap((item) => [pageBlock(item)]),
     '## Demos',
@@ -270,8 +287,10 @@ function build(): string {
     '',
     list(fixed.duel),
     '- Status line: Round 3. 0 of 2 answers recorded.',
-    '- Steps, one at a time: Player A reads the round: 0 of 2 answers. Player B reads the round: 0 of 2 answers. Player A writes 1 of 2. Player B writes 1 of 2.',
-    '- Steps with the lock: Player A takes the lock and reads the round: 0 of 2 answers. Player B waits for the lock. Player A writes 1 of 2 and lets go of the lock. Player B takes the lock and reads the round: 1 of 2 answers. Player B writes 2 of 2.',
+    '- An answer reads the round when its button is pressed and writes a moment later. A second answer that arrives in between reads the old number.',
+    '- Steps without the lock, both at once: Player A reads the round: 0 of 2 answers. Player B reads the round: 0 of 2 answers. Player A writes 1 of 2. Player B writes 1 of 2.',
+    '- Steps with the lock, both at once: Player A takes the lock and reads the round: 0 of 2 answers. Player B waits for the lock. Player A writes 1 of 2 and lets go of the lock. Player B takes the lock and reads the round: 1 of 2 answers. Player B writes 2 of 2 and lets go of the lock.',
+    '- A button that can do nothing more is dimmed.',
     '',
     '**The agent simulation, on the agentic-swarm page**',
     '',
@@ -292,7 +311,7 @@ function build(): string {
     `- Button: ${fixed.resume[0]}`,
     `- Summary: ${profile.hero.tagline} ${profile.bio[0]}`,
     '- Experience: the four jobs above, with the seven pieces of ChainIT work from /work/chainit',
-    `- Projects: ${projects.map((item) => item.title).join(', ')}. Each has its state, its line and its figure from the plate. The back-tester has its correction in place of the figure.`,
+    `- Projects: ${projects.map((item) => item.title).join(', ')}. Each has its state, its line and its figure. The back-tester has its correction in place of the figure.`,
     `- Tools: the tools sentence from About, then: ${profile.bio[3]}`,
     '',
     '## Page not found',
@@ -302,7 +321,7 @@ function build(): string {
     '## Dropped by the new design',
     '',
     '- The hero greeting “Hi, I’m”, the longer hero intro and the button “See what I’ve built”',
-    '- The header links Experience, Projects and Contact, and the phone menu',
+    '- The header links About, Experience, Projects, Contact and Resume, and the phone menu. The old addresses #about, #experience, #projects and #contact still land on their sections, and the resume is linked from “Get in touch”.',
     '- The project filter labels, “Show More” and “Show Less”',
     '- The “Fork this site” section. The footer keeps the link to the code and the credit.',
     '- The assistant’s speech bubble and floating button. The assistant is now a section of the home page.',

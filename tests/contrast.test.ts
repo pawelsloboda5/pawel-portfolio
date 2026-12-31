@@ -1,17 +1,16 @@
 /**
- * Locks text contrast at WCAG 2 level AA. Plate pairs are read from the data file and the
- * paper colours from the stylesheet, so a palette change that breaks AA fails here first.
+ * Locks text contrast at WCAG 2 level AA, and the rule that yellow is a guess and cobalt
+ * is a measurement. Colours are read from the stylesheet, so a palette change that breaks
+ * either fails here first. The ratios are the ones printed in docs/rebuild/DESIGN-SPEC.md.
  */
 
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { allPlates, work } from '../src/data/work';
+import { tokens } from '../src/lib/tokens';
 
 const AA_TEXT = 4.5;
 const AA_LARGE = 3;
-/** Opacity of a struck-out figure, as set on `.was` in Plate.astro. */
-const STRUCK = 0.62;
 
 type Rgb = [number, number, number];
 
@@ -35,15 +34,12 @@ const ratio = (one: Rgb, two: Rgb) => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-const blend = (fg: Rgb, bg: Rgb, alpha: number): Rgb =>
-  fg.map((v, i) => Math.round(v * alpha + bg[i] * (1 - alpha))) as Rgb;
-
-const css = readFileSync('src/styles/global.css', 'utf8');
 const token = (name: string) => {
-  const m = new RegExp(`--${name}:\\s*(#[0-9a-f]{6})\\b`, 'i').exec(css);
-  if (!m) throw new Error(`--${name} is not a six-digit hex colour in global.css`);
-  return m[1];
+  const value = tokens()[name];
+  if (!value || !/^#[0-9a-f]{6}$/i.test(value)) throw new Error(`--${name} is not a six-digit hex colour in global.css`);
+  return value;
 };
+const pair = (fg: string, bg: string) => ratio(rgb(token(fg)), rgb(token(bg)));
 
 describe('the contrast maths', () => {
   it('gives 21 for black on white and 1 for a colour on itself', () => {
@@ -56,47 +52,37 @@ describe('the contrast maths', () => {
   });
 });
 
-describe('plate colours', () => {
-  it('covers every plate, the first and last included', () => {
-    expect(allPlates.length).toBe(work.length + 2);
-  });
-
-  // The back swaps the two colours, so one ratio covers both sides and both bars.
-  it.each(allPlates.map((plate) => [plate.title, plate.colours.a, plate.colours.b] as const))(
-    '%s: text passes AA on both sides',
-    (_title, a, b) => {
-      expect(ratio(rgb(a), rgb(b))).toBeGreaterThanOrEqual(AA_TEXT);
-    }
-  );
-
-  it.each(
-    allPlates.filter((plate) => plate.back?.was).map((plate) => [plate.title, plate.colours.a, plate.colours.b] as const)
-  )('%s: the struck-out figure passes as large text', (_title, a, b) => {
-    // On the back the text is `a` on `b`, at 62% strength.
-    expect(ratio(blend(rgb(a), rgb(b), STRUCK), rgb(b))).toBeGreaterThanOrEqual(AA_LARGE);
-  });
-
-  it('gives each piece of work its own pair', () => {
-    const pairs = work.map((item) => `${item.colours.a} ${item.colours.b}`.toLowerCase());
-    expect(new Set(pairs).size).toBe(pairs.length);
-  });
-});
-
-describe('paper colours', () => {
-  const paper = rgb(token('paper'));
-
+describe('text and controls', () => {
+  // foreground, background, the floor it must clear, the ratio the spec prints
   it.each([
-    ['ink', AA_TEXT],
-    ['soft', AA_TEXT],
-    ['ink-hover', AA_TEXT],
-    ['edge', AA_LARGE]
-  ] as const)('--%s on paper', (name, floor) => {
-    expect(ratio(rgb(token(name)), paper)).toBeGreaterThanOrEqual(floor);
+    ['ink', 'page', AA_TEXT, 13.44],
+    ['ink', 'sheet', AA_TEXT, 15.42],
+    ['soft', 'page', AA_TEXT, 6.36],
+    ['soft', 'sheet', AA_TEXT, 7.29],
+    ['ink', 'guess', AA_TEXT, 10.87],
+    ['white', 'measured', AA_TEXT, 7.97],
+    ['white', 'ink', AA_TEXT, 17.1],
+    ['white', 'ink-hover', AA_TEXT, 10.41],
+    ['measured', 'page', AA_LARGE, 6.27],
+    ['measured', 'sheet', AA_LARGE, 7.19],
+    ['edge', 'page', AA_LARGE, 3.19],
+    ['edge', 'sheet', AA_LARGE, 3.66]
+  ] as const)('--%s on --%s', (fg, bg, floor, printed) => {
+    const measured = pair(fg, bg);
+    expect(measured).toBeGreaterThanOrEqual(floor);
+    expect(Math.abs(measured - printed)).toBeLessThan(0.01);
   });
 
-  it('white text on a button passes at rest and on hover', () => {
-    expect(ratio(paper, rgb(token('ink')))).toBeGreaterThanOrEqual(AA_TEXT);
-    expect(ratio(paper, rgb(token('ink-hover')))).toBeGreaterThanOrEqual(AA_TEXT);
+  it('knows which pairs must never carry meaning alone', () => {
+    // Yellow on the page and grey on the page are both under 3:1, so every bar and every
+    // guess has its value printed beside it. If a palette change lifts them, say so here.
+    expect(pair('guess', 'page')).toBeLessThan(AA_LARGE);
+    expect(pair('rest', 'page')).toBeLessThan(AA_LARGE);
+  });
+
+  it('tells the browser the page colour', () => {
+    const layout = readFileSync('src/layouts/Base.astro', 'utf8');
+    expect(layout).toContain(`<meta name="theme-color" content="${token('page')}" />`);
   });
 });
 
@@ -107,34 +93,42 @@ describe('where colours may appear', () => {
       return statSync(path).isDirectory() ? files(path) : [path];
     });
 
-  const sources = files('src').filter((path) => /\.(astro|css|ts)$/.test(path));
-  const allowed = new Set(
-    ['paper', 'ink', 'ink-hover', 'soft', 'edge'].map((name) => token(name).toLowerCase())
-  );
+  const sources = files('src')
+    .filter((path) => /\.(astro|css|ts)$/.test(path))
+    .map((path) => path.replaceAll('\\', '/'));
 
-  it('keeps plate colours in the data file and nowhere else', () => {
-    const plateHexes = new Set(allPlates.flatMap((plate) => [plate.colours.a, plate.colours.b]).map((h) => h.toLowerCase()));
-    const leaks: string[] = [];
-    for (const path of sources) {
-      if (path.replaceAll('\\', '/').endsWith('src/data/work.ts')) continue;
-      for (const [hex] of readFileSync(path, 'utf8').matchAll(/#[0-9a-f]{6}\b/gi)) {
-        if (plateHexes.has(hex.toLowerCase())) leaks.push(`${path}: ${hex}`);
-      }
-    }
-    expect(leaks).toEqual([]);
-  });
-
-  it('uses no colour outside the tokens in components and pages', () => {
+  it('uses no colour outside the tokens', () => {
     const stray: string[] = [];
     for (const path of sources) {
-      const normal = path.replaceAll('\\', '/');
-      if (normal.endsWith('src/data/work.ts') || normal.endsWith('src/styles/global.css')) continue;
+      if (path === 'src/styles/global.css') continue;
       for (const [hex] of readFileSync(path, 'utf8').matchAll(/#[0-9a-f]{3,8}\b(?![\w-])/gi)) {
-        if (/^#[0-9a-f]{3}$|^#[0-9a-f]{6}$|^#[0-9a-f]{8}$/i.test(hex) && !allowed.has(hex.toLowerCase())) {
-          stray.push(`${path}: ${hex}`);
-        }
+        if (!/^#[0-9a-f]{3}$|^#[0-9a-f]{6}$|^#[0-9a-f]{8}$/i.test(hex)) continue;
+        // The one place a token can't reach: the browser's own bars.
+        if (path === 'src/layouts/Base.astro' && hex.toLowerCase() === token('page').toLowerCase()) continue;
+        stray.push(`${path}: ${hex}`);
       }
     }
     expect(stray).toEqual([]);
+  });
+
+  it('keeps yellow for a guess and cobalt for a measurement', () => {
+    const uses: Record<string, { guess?: number; measured?: number }> = {};
+    for (const path of sources) {
+      const text = readFileSync(path, 'utf8');
+      for (const name of ['guess', 'measured'] as const) {
+        const count = [...text.matchAll(new RegExp(`var\\(--${name}\\)|getPropertyValue\\('--${name}'\\)`, 'g'))].length;
+        if (count) uses[path] = { ...uses[path], [name]: count };
+      }
+    }
+    expect(uses).toEqual({
+      // The focus ring.
+      'src/styles/global.css': { measured: 1 },
+      // The "your guess" label and the slider; the "measured" label.
+      'src/components/CallIt.astro': { guess: 5, measured: 1 },
+      // The squares of the field.
+      'src/scripts/callIt.ts': { guess: 1, measured: 1 },
+      // The bar of the thing that was measured.
+      'src/components/BarPair.astro': { measured: 1 }
+    });
   });
 });

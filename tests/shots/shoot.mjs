@@ -1,7 +1,7 @@
 /**
  * Takes screenshots of pages for a person to look at. Not a test: it asserts nothing.
  *   node tests/shots/shoot.mjs <base-url> <out-dir> <spec> [<spec> ...]
- * A spec is path@WIDTHxHEIGHT[:full][:turn=N][:at=selector][:nojs][:dpr=1][:name=label]
+ * A spec is path@WIDTHxHEIGHT[:full][:reveal=N][:print][:at=selector][:nojs][:dpr=1][:wait=ms][:name=label]
  * Chrome can't draw a picture taller than 16,384 px, so use dpr=1 for a long page.
  */
 import { chromium } from 'playwright-core';
@@ -32,13 +32,13 @@ for (const spec of specs) {
   await page.goto(base + path, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
 
-  const turn = flag('turn');
-  if (turn !== false && turn !== undefined) {
-    const bar = page.locator('.plate.turns').nth(Number(turn)).locator('.front [data-turn]');
-    await bar.scrollIntoViewIfNeeded();
-    await bar.click();
-    await page.waitForTimeout(900);
+  // reveal=1 shows the first answer, reveal=2 moves on and shows the second, and so on.
+  const reveals = Number(flag('reveal')) || 0;
+  for (let i = 0; i < reveals * 2 - 1; i += 1) {
+    await page.locator('call-it .act').click();
+    await page.waitForTimeout(1300);
   }
+  if (flag('print')) await page.emulateMedia({ media: 'print' });
   const at = flag('at');
   if (typeof at === 'string') {
     await page.locator(at).first().scrollIntoViewIfNeeded();
@@ -46,7 +46,18 @@ for (const spec of specs) {
     await page.waitForTimeout(250);
   }
 
-  if (flag('full')) {
+  const wait = Number(flag('wait'));
+  if (wait) await page.waitForTimeout(wait);
+
+  if (flag('full') && flag('nojs')) {
+    // With script off there are no timers to wait on, so walk down with the wheel.
+    for (let i = 0; i < 40; i += 1) {
+      await page.mouse.wheel(0, 800);
+      await page.waitForTimeout(60);
+    }
+    await page.mouse.wheel(0, -40000);
+    await page.waitForTimeout(300);
+  } else if (flag('full')) {
     // Walk down the page so pictures that load on approach are there for the picture.
     await page.evaluate(async () => {
       for (let y = 0; y < document.documentElement.scrollHeight; y += 600) {
