@@ -33,7 +33,7 @@ export const experiences: Experience[] = [
       },
       {
         title: 'Document search',
-        text: 'I built search over six company sources for AI assistants, with a citation and a date on every result. The old test sets always scored 100%, so they couldn’t catch anything. I replaced them with 200 real questions from developers.'
+        text: 'I built search over six company sources for AI assistants, with a citation and a date on every result. The old test sets always scored 100%, so they couldn’t catch anything. By late September 2026 I had replaced them with 200 real questions from developers.'
       },
       {
         title: 'The company assistant',

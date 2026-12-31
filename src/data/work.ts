@@ -85,7 +85,7 @@ export const work: WorkPage[] = [
       },
       why: [
         'A chat assistant I mainly built had few users: one to eight a week from mid-July to late September 2026.',
-        'The old test sets for document search always scored 100%, so they couldn’t catch anything. I replaced them with 200 real questions from developers.'
+        'The old test sets for document search always scored 100%, so they couldn’t catch anything. By late September 2026 I had replaced them with 200 real questions from developers.'
       ]
     },
     description: chainit.description,
@@ -94,7 +94,7 @@ export const work: WorkPage[] = [
     wentWrong: [
       'The code map was slow and incomplete in late September 2026: it answered 49% of 294 calls.',
       'Few people used the company assistant: one to eight a week from mid-July to late September 2026.',
-      'The old test sets for document search always scored 100%, so they couldn’t catch anything. I replaced them with 200 real questions from developers.'
+      'The old test sets for document search always scored 100%, so they couldn’t catch anything. By late September 2026 I had replaced them with 200 real questions from developers.'
     ],
     builtWith: [],
     links: [{ label: 'chainit.com', href: chainit.url ?? '' }]
@@ -122,7 +122,7 @@ export const work: WorkPage[] = [
       },
       why: [
         'I re-ordered the plan around finishing a video. Two days later it could.',
-        'In the later test its caption timing was worse than plain Claude’s: 87 milliseconds off against 59.'
+        'In the later test, in December 2026, its caption timing was worse than plain Claude’s: 87 milliseconds off against 59.'
       ]
     },
     question: 'Can an AI edit a video faster with its own editor?',
@@ -155,13 +155,13 @@ export const work: WorkPage[] = [
     facts: [...(kinetomo.outcomes ?? []).slice(1), ...(kinetomo.features ?? [])],
     wentWrong: [
       (kinetomo.outcomes ?? [])[0],
-      'In the later test, on one synthetic talk, its caption timing was worse than plain Claude’s: 87 milliseconds off against 59.'
+      'In the later test, in December 2026 on one synthetic talk, its caption timing was worse than plain Claude’s: 87 milliseconds off against 59.'
     ],
     measured: {
       tested: 'One synthetic talk, in December 2026. Shorter bars are better in all three charts.',
       cantTell: 'How it does on real footage, or on more than one video.',
       before:
-        'In the first scoreboard, plain Claude finished 3 of 3 videos and Kinetomo finished none. Two days later it could finish one.'
+        'In the first scoreboard, in December 2026, plain Claude finished 3 of 3 videos and Kinetomo finished none. Two days later it could finish one.'
     },
     builtWith: kinetomo.techStack,
     links: []
@@ -283,7 +283,7 @@ export const work: WorkPage[] = [
     facts: backTester.features,
     wentWrong: [
       'In January 2026 one run reported a 21,289% return. The price file had several contract months mixed together, so the test was buying one contract and “selling” another.',
-      'On clean data the same strategy lost 152%, more than the whole starting balance, with the loss limits switched off.'
+      'On clean data in January 2026 the same strategy lost 152%, more than the whole starting balance, with the loss limits switched off.'
     ],
     measured: {
       tested: 'One strategy on micro crude-oil futures, run in January 2026, first on the mixed price file and then on clean data.',

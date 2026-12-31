@@ -43,7 +43,7 @@ Numbers keep their dates. “Built”, “live” and “used by people” are s
 - Back, heading: ChainIT: what went wrong
 - Back, figure: **49%** of 294 calls answered by the code map I built, in late September 2026. It was slow and incomplete.
 - Back: A chat assistant I mainly built had few users: one to eight a week from mid-July to late September 2026.
-- Back: The old test sets for document search always scored 100%, so they couldn’t catch anything. I replaced them with 200 real questions from developers.
+- Back: The old test sets for document search always scored 100%, so they couldn’t catch anything. By late September 2026 I had replaced them with 200 real questions from developers.
 - Back, bar: Back to the front
 
 ### Kinetomo
@@ -57,7 +57,7 @@ Numbers keep their dates. “Built”, “live” and “used by people” are s
 - Back, heading: Kinetomo: what went wrong
 - Back, figure: **0 of 3** videos finished in the first test, December 2026. Plain Claude finished 3 of 3.
 - Back: I re-ordered the plan around finishing a video. Two days later it could.
-- Back: In the later test its caption timing was worse than plain Claude’s: 87 milliseconds off against 59.
+- Back: In the later test, in December 2026, its caption timing was worse than plain Claude’s: 87 milliseconds off against 59.
 - Back, bar: Back to the front
 - Under the plate, beside the picture: Every edit is logged with its author and can be undone, whether a person or an agent made it. It’s saved to disk before it shows on screen.
 - Picture caption: The editor in September 2026, with test footage loaded.
@@ -142,13 +142,13 @@ Each row shows the name and the first sentence. It opens to the rest.
 
 **Cackpot.** Cackpot is a street-heist game for Windows, in development. The server judges every shot, and police respond to what you do. I write the rules and make the design decisions. AI coding agents build it under tests I set. It isn’t released and has no players yet.
 
-**Seekle.** Seekle is a sales-lead tool. AI agents read public posts and listings for signs that a company is ready to buy, and your votes on a few leads steer the next search. I led development. Two other people also wrote code.
+**Seekle.** Seekle is a sales-lead tool. AI agents read public posts and listings for signs that a company is ready to buy, and your votes on a few leads steer the next search. I led development. Two other people also wrote code. Its site is live.
 
 - Link: https://www.seekleai.com
 
 **MissionIndex.** MissionIndex is a demo I built in four days in March 2026. You ask one question, and it decides whether the answer is in a table or a document, then replies with a citation. It runs on demo data.
 
-**Apicus.** Shows an automation consultant what a workflow is worth. Draw it on a canvas, enter a few numbers, and get the return and a PDF report, with pricing models for Zapier, Make and n8n. Another contributor made two commits to the April 2025 version.
+**Apicus.** Shows an automation consultant what a workflow is worth. Draw it on a canvas, enter a few numbers, and get the return and a PDF report, with pricing models for Zapier, Make and n8n. Another contributor made two commits to the April 2025 version. The code is public.
 
 - Built with Next.js 15, React Flow, Azure OpenAI, Cosmos DB.
 - Code on GitHub: https://github.com/pawelsloboda5/apicus-mvp-1
@@ -164,7 +164,7 @@ Each row shows the name and the first sentence. It opens to the rest.
 - Link: https://www.loom.com/share/bbf84dcad8484863bbf4febc4674518b
 - Code on GitHub: https://github.com/pawelsloboda5/UMBC-hackathon
 
-**NPI Lookup.** A tool server that lets an AI agent look up and check US health providers in the federal registry. Written in July 2025, and my first public Model Context Protocol server.
+**NPI Lookup.** A tool server that lets an AI agent look up and check US health providers in the federal registry. Written in July 2025, and my first public Model Context Protocol server. The code is public.
 
 - Built with Python, Model Context Protocol, Pydantic, RapidFuzz.
 - Code on GitHub: https://github.com/pawelsloboda5/NPI_Lookup_MCP_Server
@@ -174,12 +174,12 @@ Each row shows the name and the first sentence. It opens to the rest.
 - Built with Python, FastAPI, PostgreSQL, PostGIS, pgvector, SQLGlot.
 - Code on GitHub: https://github.com/pawelsloboda5/Healthcare-Cost-Navigator
 
-**FATS.** An applicant tracking system for applicants: it ranks the jobs, not you. A Claude skill that scores postings against your profile and drafts a resume for the ones you pick. A script flags numbers, skills, schools and certificates that aren’t in your profile, so you can check them before saving.
+**FATS.** An applicant tracking system for applicants: it ranks the jobs, not you. A Claude skill that scores postings against your profile and drafts a resume for the ones you pick. A script flags numbers, skills, schools and certificates that aren’t in your profile, so you can check them before saving. The code is public.
 
 - Built with Python, Claude skill.
 - Code on GitHub: https://github.com/pawelsloboda5/fats
 
-**Founder dashboard.** A private dashboard that reads seven sources of SecuSpark data and shows where they disagree. Every percentage carries its raw count. A source that fails shows as a red block, never as a zero.
+**Founder dashboard.** A private dashboard that reads seven sources of SecuSpark data (September 2026) and shows where they disagree. Every percentage carries its raw count. A source that fails shows as a red block, never as a zero.
 
 - Built with TypeScript, Next.js, React, Vercel.
 
@@ -188,12 +188,12 @@ Each row shows the name and the first sentence. It opens to the rest.
 - Built with C, Docker.
 - Code on GitHub: https://github.com/pawelsloboda5/FFmpeg/tree/engine/43dbc011fa
 
-**CalWORKs analysis.** Uses Census survey data on 167,262 California households to estimate who qualifies for the state’s cash aid (2024). An early version dropped households with no income before the test ran. I fixed that and added a check for it.
+**CalWORKs analysis.** Uses Census survey data on 167,262 California households to estimate who qualifies for the state’s cash aid (2024). An early version dropped households with no income before the test ran. I fixed that and added a check for it. The code is public.
 
 - Built with Python, pandas, Census PUMS.
 - Code on GitHub: https://github.com/pawelsloboda5/calworks-analysis
 
-**SaaS pricing extraction.** Finds a product’s official pricing page and turns the plans, limits and usage prices into typed records. It flags hidden prices and repairs broken model output. Part of the work behind Apicus.
+**SaaS pricing extraction.** Finds a product’s official pricing page and turns the plans, limits and usage prices into typed records. It flags hidden prices and repairs broken model output. Part of the work behind Apicus. The code is public.
 
 - Built with Python, OpenAI.
 - Code on GitHub: https://github.com/pawelsloboda5/Datamine_pricing_data
@@ -336,7 +336,7 @@ Two of those tools are public: servers that a customer’s AI coding agent can c
 - **The tool gateway.** I designed and built a gateway that lets AI coding agents search the company’s code, tickets and documents through one address, with sign-in, permissions, rate limits and an audit log. It can only read. In late September 2026, 28 outside developers made 4,616 calls through it in nine working days, and 82% were answered.
 - **Permissions for AI agents.** An AI agent will call any tool it can name, so hiding a tool isn’t a permission. I built checks that run when the call is made. New data sources stay hidden until someone approves them.
 - **The code map.** I built a service that reads 23 repositories into a map of what calls what, so an agent can look up who uses a function before changing it. Every answer names the commit it came from. It was slow and incomplete in late September 2026: it answered 49% of 294 calls.
-- **Document search.** I built search over six company sources for AI assistants, with a citation and a date on every result. The old test sets always scored 100%, so they couldn’t catch anything. I replaced them with 200 real questions from developers.
+- **Document search.** I built search over six company sources for AI assistants, with a citation and a date on every result. The old test sets always scored 100%, so they couldn’t catch anything. By late September 2026 I had replaced them with 200 real questions from developers.
 - **The company assistant.** I was the main builder of a chat assistant that answers staff questions from the company’s own sources. Its links can only come from search results, so it can’t cite a page that doesn’t exist. Few people used it: one to eight a week from mid-July to late September 2026.
 - **State company registers.** I designed and mainly built a service that keeps its own copies of nine states’ company registers and answers whether a business is registered and active, with a source for every field. When the data is old or a word is unfamiliar, it says “unknown”. A teammate added the status tables for several states. Real customer sign-ups don’t use it yet (December 2026).
 - **The internal home page.** I designed and built the start page for the company’s internal tools. One search box finds tools, meeting notes, specs, people and documents, and it says when a source didn’t answer.
@@ -347,7 +347,7 @@ The code map was slow and incomplete in late September 2026: it answered 49% of 
 
 Few people used the company assistant: one to eight a week from mid-July to late September 2026.
 
-The old test sets for document search always scored 100%, so they couldn’t catch anything. I replaced them with 200 real questions from developers.
+The old test sets for document search always scored 100%, so they couldn’t catch anything. By late September 2026 I had replaced them with 200 real questions from developers.
 
 - Link: chainit.com (https://chainit.com)
 
@@ -381,13 +381,13 @@ Type a sentence in your terminal and the timeline rearranges itself while you wa
 
 - What was tested: One synthetic talk, in December 2026. Shorter bars are better in all three charts.
 - What it can’t tell you: How it does on real footage, or on more than one video.
-- What happened before: In the first scoreboard, plain Claude finished 3 of 3 videos and Kinetomo finished none. Two days later it could finish one.
+- What happened before: In the first scoreboard, in December 2026, plain Claude finished 3 of 3 videos and Kinetomo finished none. Two days later it could finish one.
 
 **What went wrong**
 
 The first scoreboard, in December 2026, had plain Claude finishing 3 of 3 videos and Kinetomo finishing none. I re-ordered the plan around finishing a video, and two days later it could.
 
-In the later test, on one synthetic talk, its caption timing was worse than plain Claude’s: 87 milliseconds off against 59.
+In the later test, in December 2026 on one synthetic talk, its caption timing was worse than plain Claude’s: 87 milliseconds off against 59.
 
 **Built with** Tauri, Rust, React, TypeScript, ffmpeg, Whisper, TLA+.
 
@@ -432,7 +432,7 @@ In 2026 checkout failed silently for a week after a provider key expired. Every 
 
 **What it is**
 
-When one agent hangs, a large run can wait forever and never tell you. agentic-swarm teaches Claude Code to work in small waves, watch for stalls, resume, and name what’s missing from a partial result. In June 2026 four OpenAI models wrote scripts with and without it, and a Claude model graded how safe each script was: 94% against 30%, 92% against 22%, 89% against 19%, and 77% against 20%. No live runs were tested. I also tested its planning layer three times. It cost about five times as much and didn’t improve the results, so I narrowed the claim.
+When one agent hangs, a large run can wait forever and never tell you. agentic-swarm teaches Claude Code to work in small waves, watch for stalls, resume, and name what’s missing from a partial result. In June 2026 four OpenAI models wrote scripts with and without it, and a Claude model graded how safe each script was: 94% against 30%, 92% against 22%, 89% against 19%, and 77% against 20%. No live runs were tested. I also tested its planning layer three times that month. It cost about five times as much and didn’t improve the results, so I narrowed the claim.
 
 - Small waves with retries
 - A watchdog timer
@@ -490,7 +490,7 @@ A Python back-tester for micro crude-oil futures. In January 2026 one run report
 
 In January 2026 one run reported a 21,289% return. The price file had several contract months mixed together, so the test was buying one contract and “selling” another.
 
-On clean data the same strategy lost 152%, more than the whole starting balance, with the loss limits switched off.
+On clean data in January 2026 the same strategy lost 152%, more than the whole starting balance, with the loss limits switched off.
 
 **Built with** Python, pandas, Numba, Plotly, Databento.
 
