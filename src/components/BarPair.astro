@@ -1,0 +1,150 @@
+---
+/**
+ * Two bars on one scale that starts at zero. A percentage runs to 100, so pairs can be
+ * compared with each other. Any other unit runs to the larger of the two values. The
+ * thing that was measured is cobalt and the comparison is grey. Each value is printed in
+ * its own column, so it can't run off the screen, and no bar's meaning depends on its
+ * colour alone.
+ */
+import type { BarPairData } from '../types/work';
+
+interface Props {
+  pair: BarPairData;
+}
+
+const { pair } = Astro.props;
+const top = pair.unit === '%' ? 100 : Math.max(pair.mine.value, pair.other.value);
+const rows = [
+  { ...pair.mine, kind: 'mine' },
+  { ...pair.other, kind: 'other' }
+];
+const unit = pair.unit === '%' ? '%' : ` ${pair.unit}`;
+---
+
+<figure class="pair">
+  <figcaption>
+    <h3>{pair.label}</h3>
+    <span class="soft">{pair.date}</span>
+  </figcaption>
+  <dl>
+    {
+      rows.map((row) => (
+        <div class="bar-row">
+          <dt>{row.name}</dt>
+          <dd>
+            <span class:list={['bar', row.kind]} style={`--share:${(row.value / top) * 100}%`} aria-hidden="true" />
+            <span class="value">{`${row.value}${unit}`}</span>
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</figure>
+
+<style>
+  .pair {
+    margin: 0;
+    display: grid;
+    gap: var(--space-2);
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--line);
+    container-type: inline-size;
+  }
+
+  /* The date takes its own line, so pairs that sit side by side keep the same shape. */
+  figcaption {
+    display: grid;
+  }
+
+  figcaption h3 {
+    font: 650 1rem/1.4 var(--text);
+    letter-spacing: 0;
+  }
+
+  dl {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .bar-row {
+    display: grid;
+    grid-template-columns: 6.4em minmax(0, 1fr);
+    gap: 10px;
+    align-items: center;
+  }
+
+  dt {
+    line-height: 1.25;
+  }
+
+  dd {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 4.6em;
+    gap: 10px;
+    align-items: center;
+  }
+
+  /* A bar is a background, which a printer leaves out unless told otherwise. */
+  .bar {
+    display: block;
+    height: 26px;
+    width: max(var(--share), 3px);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .mine {
+    background: var(--measured);
+  }
+
+  .other {
+    background: var(--rest);
+  }
+
+  .value {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 359px) {
+    .bar-row {
+      grid-template-columns: 5.4em minmax(0, 1fr);
+      gap: 6px;
+    }
+
+    dd {
+      grid-template-columns: minmax(0, 1fr) 4.4em;
+      gap: 6px;
+    }
+  }
+
+  /* With very large text the name goes above its bar, so the value still fits. */
+  @container (max-width: 15em) {
+    .bar-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+    }
+  }
+
+  /* A colour scheme chosen by the visitor: the measured bar is solid, the other an outline. */
+  @media (forced-colors: active) {
+    .bar {
+      forced-color-adjust: none;
+    }
+
+    .mine {
+      background: CanvasText;
+    }
+
+    .other {
+      background: Canvas;
+      border: 2px solid CanvasText;
+    }
+  }
+
+  @media print {
+    .pair {
+      break-inside: avoid;
+    }
+  }
+</style>

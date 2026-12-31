@@ -1,198 +1,113 @@
 /**
- * Featured Projects Data
- * Contains the actual featured project entries for portfolio display
+ * Featured projects, in display order.
+ * Every number carries its date. "Built", "live" and "used by people" are
+ * separate claims: only say the one that can be shown.
  */
 
 import type { FeaturedProject } from '../types/project';
-import { companyLinks } from './links';
+import { projectLinks, repoLinks } from './links';
 
 export const featuredProjects: FeaturedProject[] = [
   {
-    id: 'sie-wellness',
-    title: 'SIE Wellness',
-    tagline: 'AI Copilot for Health Access',
-    description: `An AI-powered healthcare discovery platform helping uninsured Americans find affordable care across the DMV area. Combines a multi-turn AI Copilot with dual-collection semantic vector search (50K+ provider services), a 6-agent parallel data extraction pipeline, and programmatic SEO. Adopted by caseworkers and shelters across Washington D.C. with 100K+ Google impressions in 3 weeks.`,
-    mobileDescription: `An AI-powered platform helping uninsured users find affordable healthcare. Features an AI Copilot with semantic search across 50K+ services, adopted by shelters and caseworkers across D.C.`,
-    techStack: [
-      'Next.js 15',
-      'React 19',
-      'TypeScript',
-      'Azure OpenAI',
-      'Azure Cosmos DB',
-      'Docker',
-      'Python'
-    ],
-    liveUrl: 'https://www.sie2.com',
-    githubUrl: undefined, // Private repository
-    imageUrl: '/sie2-photo.png',
-    outcomes: [
-      'Adopted by 2 shelters and 30+ caseworkers across Washington D.C.',
-      'Indexed 3,500+ programmatic pages, achieving 100K+ Google impressions in 3 weeks',
-      'Reduced query latency from 300ms to <150ms and Cosmos DB RU cost by 38%'
-    ],
-    features: [
-      'AI Copilot Chat with retrieval-augmented generation',
-      'Semantic search across 50K+ provider services',
-      'Multi-agent data extraction pipeline (6 parallel AI agents)',
-      'SEO automation for programmatic pages',
-      'Nightly data refresh pipeline'
-    ]
-  },
-  {
-    id: 'apicus',
-    title: 'Apicus.io',
-    tagline: 'Automation ROI & AI Recommender System',
-    description: `An AI-powered automation ROI intelligence platform that helps companies calculate return on investment for workflow automations. Uses an advanced Retrieval-Augmented Generation (RAG) system and a vector database of 500,000+ automation combinations to match use cases to the most cost-effective workflows. Increased retrieval accuracy by 50% and scaled to 50+ consultants evaluating platform.`,
-    mobileDescription: `An AI-powered platform helping companies calculate ROI for workflow automations. Uses RAG and a vector database of 500,000+ automation combinations to match use cases to cost-effective workflows. Scaled to 50+ beta users across 3 agencies.`,
-    techStack: [
-      'Next.js 15',
-      'FastAPI',
-      'Python',
-      'Azure OpenAI',
-      'MongoDB Atlas',
-      'LangChain',
-      'Docker'
-    ],
-    liveUrl: 'https://apicus.io',
-    githubUrl: undefined, // Private repository
-    imageUrl: '/apicus-photo.png',
-    outcomes: [
-      'Increased retrieval accuracy by 50% with vector search and hybrid filtering',
-      'Reduced deployment cycle by 70% via containerized Azure pipeline',
-      'Scaled platform to 50+ beta users across 3 agencies'
-    ],
-    features: [
-      'ROI Calculator with dynamic savings computation',
-      'Automation Recommender using contextual embeddings',
-      'RAG Retrieval System powered by OpenAI',
-      'Dashboard Analytics for automation metrics',
-      'Containerized CI/CD pipeline'
-    ]
-  },
-  {
     id: 'secuspark',
     title: 'SecuSpark',
-    tagline: 'Gamified AI Security+ Exam Prep',
-    description: `A gamified, AI-powered learning platform for CompTIA Security+ certification prep. Built as an <a href="${companyLinks.SecuSparkoffline_PWA}" target="_blank" rel="noopener noreferrer" class="keyword-link">offline-first progressive web app (PWA)</a>, SecuSpark provides personalized question recommendations and AI explanations running directly in the browser. Scaled to 1,000+ monthly active users with 54% increase in engagement rates through adaptive difficulty and RPG-style progression.`,
-    mobileDescription: `A gamified AI-powered platform for CompTIA Security+ exam prep. Built as an <a href="${companyLinks.SecuSparkoffline_PWA}" target="_blank" rel="noopener noreferrer" class="keyword-link">offline-first PWA</a> with personalized recommendations and AI explanations. Scaled to 1,000+ monthly active users with 54% increase in engagement.`,
-    techStack: [
-      'React',
-      'TypeScript',
-      'Vite',
-      'IndexedDB',
-      'Responses API',
-      'Tailwind CSS'
-    ],
-    liveUrl: 'https://secuspark.com',
-    githubUrl: undefined, // Private repository
-    imageUrl: '/secuspark-screenshot.png',
+    tagline: 'A study game for IT certifications',
+    description:
+      'SecuSpark turns certification study into a role-playing game you play in the browser. Right answers hurt the enemy and win gear, and questions you’ve faced come back later as flashcards. It has 7,547 questions in 332 practice exams across seven certifications (December 2026), plus live one-on-one duels. I’m the founder and lead engineer. A second team member led the wide-screen redesign of the hub, campaign and inventory pages.',
+    mobileDescription:
+      'Certification study as a role-playing game in the browser. 7,547 questions, 332 practice exams and seven certifications (December 2026), plus live one-on-one duels. I’m the founder and lead engineer, with a second team member.',
+    techStack: ['TypeScript', 'Next.js 16', 'React 19', 'Supabase', 'OpenAI', 'Playwright', 'TLA+'],
+    liveUrl: projectLinks.secuspark,
+    imageAlt:
+      'The SecuSpark inventory: a blue slime character with four gear slots, beside a grid of items such as a Packet Slicer and a Rootkit Scythe.',
     outcomes: [
-      'Scaled to 1,000+ monthly active users',
-      'Boosted engagement rates with 54% increase in session duration',
-      'Delivered AI-powered explanations improving retention in user testing'
+      '21,466 automated tests passed on the release of 2 December 2026.',
+      'One database function locks, checks, scores and advances each round of a duel'
     ],
     features: [
-      'AI Explanations & Mnemonics for every question',
-      'Adaptive Difficulty Engine based on performance',
-      'Progress Analytics across Security+ domains',
-      'Gamified UX with RPG-style levels and achievements',
-      'Offline Mode with automatic resync'
+      'Battles where answer speed changes the damage',
+      'Live and leave-a-challenge duels with ranked seasons',
+      'Flashcards on a spaced-repetition schedule',
+      'A free tier and a paid Campaign Pass'
     ]
   },
   {
-    id: 'missionindex',
-    title: 'MissionIndex',
-    tagline: 'AI Middleware for Government SharePoint',
-    description: `An AI-powered middleware engine for government SharePoint environments that routes natural language queries to structured data, semantic document search, and deep analysis tools. Features a 4-tool AI engine with NL-to-SQL translation, RAG over 25,566 vector-embedded document chunks with sub-100ms HNSW lookups, and a 10-panel Agent Builder for non-technical admins. Built as a monorepo with an Art Deco landing page and Fluent UI v9 agent dashboard.`,
-    mobileDescription: `AI middleware for government SharePoint — routes natural language queries to structured data and semantic document search. Features NL-to-SQL, RAG over 25K+ document chunks, and a 10-panel no-code Agent Builder.`,
-    techStack: [
-      'Next.js 16',
-      'React 19',
-      'TypeScript',
-      'Neon Postgres',
-      'pgvector',
-      'OpenAI GPT-5',
-      'Drizzle ORM',
-      'Turborepo'
-    ],
+    id: 'kinetomo',
+    title: 'Kinetomo',
+    tagline: 'A video editor that people and AI agents can both drive',
+    description:
+      'Type a sentence in your terminal and the timeline rearranges itself while you watch. Every edit is logged with its author and can be undone, whether a person or an agent made it. In a December 2026 test on one synthetic talk, Kinetomo made a first cut in 49 seconds against 171 for plain Claude, and a small change in 15 against 31. It’s a working Windows prototype.',
+    mobileDescription:
+      'Type a sentence in your terminal and the timeline rearranges itself while you watch. Every edit is logged with its author and can be undone, whether a person or an agent made it. A working Windows prototype.',
+    techStack: ['Tauri', 'Rust', 'React', 'TypeScript', 'ffmpeg', 'Whisper', 'TLA+'],
     liveUrl: '',
-    githubUrl: undefined,
-    imageUrl: '/mission-index-image.png',
+    imageAlt:
+      'The Kinetomo editor in September 2026: a media list, a preview showing a colour-bar test pattern, and a timeline with three video clips and one audio clip.',
     outcomes: [
-      '42,455+ records across 17 database tables (16,889 structured + 25,566 embedded chunks)',
-      '~76ms average vector query time on 25K+ chunks via HNSW index',
-      'Live demo presented to prospective DoD client (VG Systems)'
+      'An export check compared 107,536 video frames across 110 exports and found none wrong (27 December 2026).',
+      'A 25-minute video with 237 cuts exports in 88 seconds, down from 556 (December 2026).'
     ],
     features: [
-      '4-tool AI engine with GPT-5-mini query router',
-      'Natural language to SQL with AST-based injection prevention',
-      'RAG semantic search with sub-100ms HNSW lookups',
-      '10-panel Agent Builder admin dashboard',
-      'Art Deco landing + Fluent UI v9 app (dual UI)'
+      'Imports, transcribes, cuts, captions and exports real recordings',
+      '43 commands for AI agents (October 2026)',
+      'Every edit is saved to disk before it shows on screen'
+    ]
+  },
+  {
+    id: 'agentic-swarm',
+    title: 'agentic-swarm',
+    tagline: 'A Claude Code plugin for running many agents at once',
+    description:
+      'When one agent hangs, a large run can wait forever and never tell you. agentic-swarm teaches Claude Code to work in small waves, watch for stalls, resume, and name what’s missing from a partial result. In June 2026 four OpenAI models wrote scripts with and without it, and a Claude model graded how safe each script was: 94% against 30%, 92% against 22%, 89% against 19%, and 77% against 20%.',
+    mobileDescription:
+      'One hung agent can freeze a large run without telling you. This plugin teaches Claude Code to work in small waves, watch for stalls, resume, and name what’s missing from a partial result.',
+    techStack: ['JavaScript', 'Python', 'Claude Code plugin', 'GitHub Actions'],
+    liveUrl: '',
+    githubUrl: repoLinks.agenticSwarm,
+    features: ['Small waves with retries', 'A watchdog timer', 'Checkpoint and resume', 'MIT licence']
+  },
+  {
+    id: 'chainit-tool-servers',
+    title: 'Public tool servers for coding agents',
+    tagline: 'Built at ChainIT, open without a login',
+    description:
+      'Two servers that a customer’s AI coding agent can connect to. One helps it install ChainIT’s sign-in SDK. The correct package name arrives in the first handshake, and any documented path the server can’t prove is marked unverified. The other builds and checks files for Pactvera, ChainIT’s agreement and escrow product. Its checker has 44 rules (October 2026) and says where a mistake is and what to write instead. A colleague on the Pactvera team supplied example files and tested it.',
+    mobileDescription:
+      'Two servers that a customer’s AI coding agent can connect to. One helps it install ChainIT’s sign-in SDK. The other builds and checks files for Pactvera, ChainIT’s agreement and escrow product, and says where a mistake is and how to fix it.',
+    techStack: ['TypeScript', 'Model Context Protocol', 'Cloudflare Workers', 'Zod', 'Vitest'],
+    liveUrl: projectLinks.chainitToolServer,
+    features: [
+      'No login on either server',
+      'The SDK server’s tools give the right package name, look up a symbol, search, and return a set of checked files',
+      'The Pactvera server stores nothing and calls no language model. Its page is https://pactvera-mcp.chainithub.com'
     ]
   },
   {
     id: 'fieldliaison',
     title: 'FieldLiaison',
-    tagline: 'Enterprise CRM for Medical Field Sales',
-    description: `A full-stack, enterprise-grade CRM platform for medical field sales reps and managers. Features territory management over 9M+ NPI provider records with PostGIS spatial queries, route optimization, real-time activity tracking across 7 activity types, Stripe subscription billing, Salesforce bidirectional sync, and offline-first PWA support. 105,800+ lines of TypeScript built solo in 22 days.`,
-    mobileDescription: `Enterprise CRM for medical field sales — territory management over 9M+ NPI records, route optimization, Stripe billing, Salesforce sync, and offline-first PWA. 105K+ lines built in 22 days.`,
-    techStack: [
-      'Next.js 16',
-      'React 19',
-      'TypeScript',
-      'Prisma',
-      'PostgreSQL',
-      'PostGIS',
-      'Stripe',
-      'Supabase'
-    ],
-    liveUrl: '',
-    githubUrl: undefined,
-    imageUrl: '/field-liaison.png',
-    outcomes: [
-      '105,800+ lines of TypeScript built solo in approximately 22 days',
-      '9M+ NPI provider records with PostGIS spatial queries at O(log n) performance',
-      '96 REST API endpoints, 47 Prisma models, 114 database indexes'
-    ],
-    features: [
-      'Territory management with 9M+ NPI provider search',
-      'Route optimization with TSP-based stop sequencing',
-      'Salesforce bidirectional CRM sync (outbox pattern)',
-      'Stripe billing with 3 tiers and 14-day trial',
-      'Offline-first PWA with IndexedDB sync queue'
-    ]
+    tagline: 'A phone-first CRM for clinical liaisons',
+    description:
+      'Clinical liaisons spend the day driving between referral sources. FieldLiaison is a CRM I built that plans the route, logs a visit at the door and keeps saving when the signal drops. Its public page lists 8.7 million provider records (December 2026).',
+    mobileDescription:
+      'A CRM I built for clinical liaisons, who spend the day on the road. It plans the route, logs a visit at the door and keeps saving when the signal drops.',
+    techStack: ['Next.js', 'React', 'TypeScript', 'PostgreSQL'],
+    liveUrl: projectLinks.fieldliaison,
+    imageAlt:
+      'The FieldLiaison homepage. The headline reads “You weren’t hired to do data entry. You were hired to sell.”',
+    features: ['Route planning', 'Visit logging', 'Works without a signal', 'A provider directory']
   },
   {
-    id: 'freemanfiling',
-    title: 'FreemanFiling',
-    tagline: 'AI-Powered Medicaid Filing Automation',
-    description: `An AI-powered Medicaid enrollment platform that guides users through multilingual intake wizards and autonomously submits applications on real government portals across 25 U.S. states using a Playwright-based filing agent. Features ARIA-only portal automation (no computer vision), PII isolation architecture where the LLM never sees sensitive data, 20-language support including RTL, and a streaming voice assistant.`,
-    mobileDescription: `AI-powered Medicaid filing automation across 25 U.S. states. Playwright-based agent navigates real government portals with ARIA-only automation. 20-language support and PII isolation architecture.`,
-    techStack: [
-      'Next.js 15',
-      'React 19',
-      'FastAPI',
-      'Playwright',
-      'Azure OpenAI',
-      'Cosmos DB',
-      'Prisma',
-      'Docker'
-    ],
-    liveUrl: 'https://freemanfiling.io',
-    githubUrl: undefined,
-    imageUrl: '/freemanfiling-website-screenshot.png',
-    outcomes: [
-      '25 U.S. states supported with autonomous portal filing',
-      '20 languages including RTL (Arabic, Farsi, Urdu)',
-      '316 reusable React components, 61 Prisma database models'
-    ],
-    features: [
-      'Autonomous Playwright filing agent on government portals',
-      'PII isolation — LLM never sees sensitive data',
-      '4-stage discovery crawler for portal form structures',
-      'Streaming voice assistant (Azure Speech SDK)',
-      'DocuSign-style e-signature ceremony'
-    ]
+    id: 'cpr-metro',
+    title: 'CPR Metro',
+    tagline: 'A website for an on-site CPR training company',
+    description:
+      'CPR Metro teaches CPR and first aid at workplaces around Washington, DC. The site explains each class, covers the cities the company travels to and makes it simple to ask for a quote. I designed and built it, and left the owner a plain-English guide for changing the text. The June 2026 overhaul cut the home page’s blocking time from 430 to 190 milliseconds.',
+    mobileDescription:
+      'A site that explains each class, covers the cities the company travels to and makes it simple to ask for a quote. I designed and built it, and left the owner a guide for changing the text.',
+    techStack: ['Next.js 16', 'React 19', 'Tailwind CSS 4', 'MDX', 'Playwright'],
+    liveUrl: projectLinks.cprMetro,
+    imageAlt:
+      'Part of the CPR Metro homepage: a white checklist card on navy. It lists certified courses, equipment brought to you, same-day cards and groups of 4 to 50 or more.',
+    features: ['140 pages in the sitemap (December 2026)', 'A browser test that checks the exact form data sent']
   }
 ];

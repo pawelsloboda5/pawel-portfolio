@@ -1,195 +1,91 @@
-# Pawel Sloboda - Portfolio Website
+# pawelbuilds.com
 
-A modern, accessible, and AI-powered portfolio website built with Astro, React, TypeScript, and Tailwind CSS.
+The source for Pawel Sloboda's portfolio. The home page opens with a result to guess: you slide to a number, then see what was measured and how. Each project is introduced by the question it answers, and every number has its date and its test beside it.
 
-## Features
+## Stack
 
-- **Modern Design**: Clean, minimalist design inspired by [Brittany Chiang's portfolio](https://github.com/bchiang7/v4)
-- **AI Chatbot**: Interactive AI assistant to answer questions about my experience and projects
-- **Responsive**: Fully responsive design that works on all devices
-- **Accessible**: Built with accessibility in mind, including keyboard navigation and screen reader support
-- **Fast**: Optimized for performance with Astro's static site generation
-- **Animated**: Smooth scroll animations and page load transitions
+- [Astro 7](https://astro.build/), built as static pages. One route, `/api/chatbot`, runs on the server through `@astrojs/vercel`.
+- No UI framework and no CSS framework. Components are `.astro` files with scoped styles, and `src/styles/global.css` holds the tokens.
+- TypeScript throughout. The scripts are small: the guessing game, the copy button, the assistant (fetched when you scroll near it), and two demos that load only on their own pages.
+- Two variable fonts, served from this site: Besley for headings and numbers, Atkinson Hyperlegible Next for text.
 
-## Tech Stack
+## Run it
 
-- **Framework**: [Astro](https://astro.build/) - Static site generator
-- **UI Library**: [React](https://react.dev/) - For interactive components
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/) - Utility-first CSS framework
-- **Language**: [TypeScript](https://www.typescriptlang.org/) - Type-safe JavaScript
-- **Animations**: CSS transitions and transforms
-- **AI Integration**: Custom chatbot with conversation history
+Node 24 is expected (`engines` in `package.json`).
 
-## Getting Started
-
-### Prerequisites
-
-- Node.js 18+ and npm
-
-### Installation
-
-1. Clone the repository:
-```bash
-git clone https://github.com/pawelsloboda5/pawel-portfolio.git
-cd pawel-portfolio
-```
-
-2. Install dependencies:
 ```bash
 npm install
+npm run dev        # http://localhost:4321
+npm run build      # static pages in dist/ and .vercel/output/
 ```
 
-3. Start the development server:
-```bash
-npm run dev
-```
-
-4. Open [http://localhost:4321](http://localhost:4321) in your browser.
-
-### Building for Production
+## Checks
 
 ```bash
+npm run check        # astro check: types in .astro and .ts files
+npm test             # vitest: contrast, the data's rules, the copy document, the duel, the assistant's route
 npm run build
+npm run check:copy   # reads the built pages; run after a build
 ```
 
-The built files will be in the `dist/` directory.
-
-## Chatbot
-
-### Features
-
-- **Desktop & Mobile UI**: Floating desktop window (`ChatWindow.tsx`) and mobile drawer experience (`MobileChatView.tsx`)
-- **Quick actions**: Starter prompts when the conversation is empty
-- **Typing indicator + auto-scroll**: Smooth, accessible message flow
-- **History persistence**: Conversation stored in `localStorage` with reset support
-- **Attention pulse**: Subtle pulse on the sidebar robot icon when you reach the Experience section
-- **Link handling**: Plain https links in bot replies are auto-underlined and clickable
-- **Graceful fallback**: If the API is unavailable, a local keyword engine answers basic questions
-
-### How it works
-
-- **Client**: React components in `src/components/chatbot/` orchestrated by `Chatbot.tsx`. Key parts: `ChatWindow.tsx`, `ChatMessages.tsx`, `ChatInput.tsx`, `QuickActions.tsx`, `MessageBubble.tsx`, `ChatbotPulse.tsx`.
-- **Server**: API route `src/pages/api/chatbot.ts` calls the OpenAI Responses API. If it fails or no key is present, the UI falls back to `src/utils/responseEngine.ts`.
-- **Mounting**: The chatbot is already mounted in `src/layouts/Layout.astro` via `<Chatbot client:load variant="desktop" />` and the sidebar robot button dispatches an `openChatbot` event to open it.
-
-### Setup (OpenAI)
-
-1. Create a root environment file and add your OpenAI key [[memory:9665805]]:
+Two more scripts need installed Chrome and a running copy of the site:
 
 ```bash
-# pawel-portfolio/.env
-OPENAI_API_KEY=sk-your-openai-key
+node tests/e2e/serve.mjs 4392                              # serves the build
+node tests/e2e/acceptance.mjs http://127.0.0.1:4392        # layout, the game, keyboard, script off, print, reduced motion, axe, links
+node tests/e2e/budget.mjs http://127.0.0.1:4392            # page weight and timings, median of five loads
 ```
 
-2. Restart the dev server:
+`docs/rebuild/DESIGN-SPEC.md` is the design and lists the ten acceptance checks these scripts cover.
 
-```bash
-npm run dev
-```
-
-3. Verify the API route (optional):
-
-```bash
-curl -X POST http://localhost:4321/api/chatbot \
-  -H "Content-Type: application/json" \
-  -d '{"message":"Hi!"}'
-```
-
-If you see a JSON response with a `text` field, the server integration is working. If not, the UI will automatically use the local fallback.
-
-### Files to know
-
-- `src/pages/api/chatbot.ts`: Server route using `OPENAI_API_KEY` to call OpenAI Responses API
-- `src/components/chatbot/`: Chatbot UI and state management
-- `src/utils/responseEngine.ts`: Local keyword-based fallback answers
-- `src/data/chatbotData.ts`: `chatbotConfig`, `quickActions`, and `keywordPatterns`
-
-### Troubleshooting
-
-- Error: "Missing OPENAI_API_KEY on server" → Add the key to `pawel-portfolio/.env` and restart
-- Error: "Empty response from model" → Temporary model/API issue; the UI will fall back to local responses
-
-## Customization Guide
-
-Want to use this portfolio as a template for your own? Here's how:
-
-### 1. Update Personal Information
-
-- **Data Files**: Update the files in `src/data/`:
-  - `links.ts` - Your social media links, email, and resume
-  - `experiences.ts` - Your work experience
-  - `featuredProjects.ts` - Your featured projects
-  - `otherProjects.ts` - Additional projects
-  - `chatbotData.ts` - Chatbot knowledge base (optional)
-
-### 2. Update Content
-
-- **Hero Section**: Edit `src/components/Hero.astro`
-- **About Section**: Edit `src/components/About.astro`
-- **Contact Section**: Edit `src/components/Contact.astro`
-
-### 3. Customize Styling
-
-- **Colors**: Update CSS variables in `src/styles/global.css`
-- **Fonts**: Change font imports in `src/styles/global.css`
-- **Layout**: Modify `src/layouts/Layout.astro`
-
-### 4. Add Your Resume
-
-Replace `/public/FULL-STACK-AZURE-ENGINEER-PAWEL-SLOBODA.pdf` with your own resume PDF.
-
-### 5. Update Meta Tags
-
-Edit the meta tags in `src/layouts/Layout.astro` for SEO and social media previews.
-
-## Project Structure
+## Where things are
 
 ```
-pawel-portfolio/
-├── public/              # Static assets
-├── src/
-│   ├── components/      # React and Astro components
-│   │   └── chatbot/    # AI chatbot components
-│   ├── data/           # Content data files
-│   ├── layouts/        # Page layouts
-│   ├── pages/          # Astro pages
-│   ├── styles/         # Global styles
-│   ├── types/          # TypeScript type definitions
-│   └── utils/          # Utility functions
-├── astro.config.mjs    # Astro configuration
-├── tailwind.config.js  # Tailwind CSS configuration
-└── tsconfig.json       # TypeScript configuration
+src/
+├── data/          every string on the site: calls.ts (the three questions), work.ts (pages),
+│                  experiences.ts, featuredProjects.ts, otherProjects.ts, profile.ts, links.ts,
+│                  chatbotData.ts
+├── components/    CallIt, SiteHeader, Shot, BarPair, Measured, the two demos, and the
+│                  sections of the home page
+├── layouts/       Base.astro: head, fonts and their fallback faces, share tags
+├── lib/           share images, the duel's round, the colour tokens, the rate limiter
+├── pages/         index, work/[slug], resume, 404, og/[slug].png, api/chatbot
+├── scripts/       callIt.ts (the game), duel.ts, swarm.ts, assistant.ts, copy.ts
+└── styles/        global.css
+tests/             unit tests, plus e2e/ and shots/ scripts that drive Chrome
+docs/rebuild/      DESIGN-SPEC.md and COPY.md
 ```
 
-## License
+### Changing words
 
-This project is licensed under the MIT License (Non-Commercial) - see the [LICENSE](LICENSE) file for details.
+Change the string in `src/data/`, then run `npx vitest run -u`. That rewrites `docs/rebuild/COPY.md`, which is generated from the data, and `npm test` fails if the two disagree. Every number needs its date in the same sentence, caption or panel; a test checks each figure and each of the three questions.
 
-**TL;DR**: You can freely use, modify, and distribute this code for personal and educational purposes, but not for commercial use. If you use this as a base for your own portfolio, just mention my name, email or one of my links in one of your repo's README.md at some point in the doc.
+### Changing colours
 
-## Acknowledgments
+The colours are tokens in `src/styles/global.css`. Two of them mean something: yellow (`--guess`) is a guess and cobalt (`--measured`) is a measurement, and neither is used for anything else except that the focus ring is cobalt. `tests/contrast.test.ts` holds the list of places where each may appear, checks every text pair against 4.5:1, and fails on a colour that isn't a token.
 
-- Design inspiration from [Brittany Chiang's portfolio](https://github.com/bchiang7/v4)
-- Icons from [Lucide](https://lucide.dev/)
-- Built with [Astro](https://astro.build/), [React](https://react.dev/), and [Tailwind CSS](https://tailwindcss.com/)
+### How the game works
+
+`src/data/calls.ts` holds the three questions; each needs a source and a date. `CallIt.astro` writes all three with their answers into the page as a plain list, which is what you get with script off and on paper. `src/scripts/callIt.ts` reads its data from that list, draws the field of squares on a canvas, and uses a native range input, so the keyboard works without extra code.
+
+## The assistant
+
+The "Ask the assistant" section posts to `/api/chatbot`, which calls OpenAI with the data files as context. Set `OPENAI_API_KEY` in the host's environment. Without a key, or past its limits, the route answers from written notes in `src/data/chatbotData.ts` and the page says so. `tests/chatbot-route.test.ts` covers the limits.
+
+## Licence
+
+The code is under the MIT License (Non-Commercial): see [LICENSE](LICENSE). You can use, change and share it for personal and educational purposes, but not for commercial use. If you base your own portfolio on it, mention my name, email or one of my links in your README.
+
+The fonts in `src/assets/fonts/` are not covered by that licence. Besley and Atkinson Hyperlegible Next are under the SIL Open Font License; the two `OFL.txt` files beside them hold the terms.
+
+The words, the screenshots and the portrait are mine and are not licensed for reuse.
+
+## Credit
+
+An earlier version of this site used a layout based on [Brittany Chiang's portfolio](https://github.com/bchiang7/v4).
 
 ## Contact
 
-Feel free to reach out if you have any questions or just want to connect!
-
-- **Email**: pawelsloboda5@gmail.com
-- **LinkedIn**: [Pawel Sloboda](https://www.linkedin.com/in/pawel-sloboda-383181216/)
-- **GitHub**: [@pawelsloboda5](https://github.com/pawelsloboda5)
-
-## Quick Access
-
-Scan or click the QR code below to quickly access my resume:
-
-<div align="center">
-  <a href="public/FULL-STACK-AZURE-ENGINEER-PAWEL-SLOBODA.pdf" target="_blank">
-    <img src="public/pawel-portfolio-site-qr.png" alt="QR Code to Pawel Sloboda's Resume" width="200" height="200">
-  </a>
-  <p><em>Scan or click to view my resume</em></p>
-</div>
-
----
+- Email: pawelsloboda5@gmail.com
+- LinkedIn: [Pawel Sloboda](https://www.linkedin.com/in/pawel-sloboda-383181216/)
+- GitHub: [@pawelsloboda5](https://github.com/pawelsloboda5)

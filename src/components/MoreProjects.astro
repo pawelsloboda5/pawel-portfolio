@@ -1,0 +1,132 @@
+---
+/** The smaller projects as ruled rows. Each opens to the rest of its text and its links. */
+import { otherProjects } from '../data/otherProjects';
+
+const firstSentence = (text: string) => text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text;
+
+const rows = otherProjects.map((project) => {
+  const lead = firstSentence(project.description);
+  return {
+    ...project,
+    lead,
+    rest: project.description.slice(lead.length).trim(),
+    links: [
+      ...(project.externalUrl
+        ? [{ label: new URL(project.externalUrl).hostname.replace('www.', ''), href: project.externalUrl, of: '' }]
+        : []),
+      ...(project.githubUrl ? [{ label: 'Code on GitHub', href: project.githubUrl, of: project.title }] : [])
+    ]
+  };
+});
+---
+
+<section class="band" id="more" aria-labelledby="more-heading">
+  <div class="band-in split">
+    <h2 id="more-heading">Smaller projects</h2>
+    <div class="rows">
+      {
+        rows.map((row) => (
+          <details class="row">
+            <summary>
+              <span class="row-name">{row.title}</span>
+              <span class="row-lead">{row.lead}</span>
+              <span class="sign" aria-hidden="true" />
+            </summary>
+            <div class="row-body">
+              {row.rest && <p>{row.rest}</p>}
+              {row.techStack.length > 0 && <p class="soft">Built with {row.techStack.join(', ')}.</p>}
+              {row.links.length > 0 && (
+                <p class="links">
+                  {row.links.map((link) => (
+                    <a href={link.href}>
+                      {link.label}
+                      {link.of && <span class="visually-hidden">, {link.of}</span>}
+                    </a>
+                  ))}
+                </p>
+              )}
+            </div>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .rows {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .row {
+    border-top: 1px solid var(--line);
+  }
+
+  summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 24px;
+    gap: 2px var(--space-4);
+    align-items: center;
+    min-height: 64px;
+    padding-block: var(--space-3);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .row-name {
+    font: 600 1.2rem/1.3 var(--display);
+  }
+
+  .row-lead {
+    grid-column: 1;
+    max-width: 52ch;
+    color: var(--soft);
+  }
+
+  .sign {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .row-body {
+    display: grid;
+    gap: var(--space-3);
+    padding-bottom: var(--space-4);
+  }
+
+  @media (hover: hover) {
+    summary:hover .row-name {
+      text-decoration: underline;
+      text-decoration-thickness: 3px;
+    }
+  }
+
+  @media (min-width: 900px) {
+    summary {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) 24px;
+    }
+
+    .row-lead {
+      grid-column: 2;
+    }
+
+    .sign {
+      grid-column: 3;
+      grid-row: 1;
+    }
+
+    .row-body {
+      margin-left: calc((100% - 24px - var(--space-4) * 2) * 5 / 12 + var(--space-4));
+    }
+  }
+
+  @media print {
+    .row-body {
+      display: grid !important;
+    }
+  }
+</style>

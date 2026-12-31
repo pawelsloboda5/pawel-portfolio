@@ -1,0 +1,84 @@
+---
+/** The one row of links at the top of every page. It scrolls away with the page. */
+import { socialLinks } from '../data/links';
+
+interface Props {
+  /** On the home page the name is not a link and the links point into the page. */
+  home?: boolean;
+}
+
+const { home = false } = Astro.props;
+const root = home ? '' : '/';
+---
+
+<header class="site-header">
+  <div class="in">
+    {home ? <strong class="name">Pawel Sloboda</strong> : <a class="name" href="/">Pawel Sloboda</a>}
+    <nav aria-label="Site">
+      <a href={`${root}#work`}>Work</a>
+      <a href={`${root}#results`}>Results</a>
+      <a href={socialLinks.email}>Email</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    padding-inline: var(--gutter);
+  }
+
+  /* The row wraps before it would run off the screen, which happens with very large text. */
+  .in {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-4);
+    min-height: 56px;
+    max-width: 1240px;
+    margin-inline: auto;
+  }
+
+  .name {
+    margin-right: auto;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-3);
+    margin-right: -6px;
+  }
+
+  nav a,
+  a.name {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 6px;
+  }
+
+  a.name {
+    padding-left: 0;
+    justify-content: flex-start;
+  }
+
+  /* At 320 px the name and three links only just fit. */
+  @media (max-width: 359px) {
+    .in {
+      gap: 0 var(--space-1);
+    }
+
+    nav {
+      gap: 0;
+      margin-right: -3px;
+    }
+
+    nav a {
+      padding-inline: 3px;
+    }
+  }
+</style>

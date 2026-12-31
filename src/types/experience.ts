@@ -1,25 +1,20 @@
-/**
- * Experience Type Definition
- * Represents the structure of a work experience entry
- */
+export interface WorkItem {
+  title: string;
+  text: string;
+}
 
 export interface Experience {
-  /** Company or organization name */
+  /** Used for anchors and keys. */
+  id: string;
   company: string;
-  
-  /** Job title */
   title: string;
-  
-  /** Employment duration (e.g., "May 2025 - August 2025") */
+  /** For example "March 2025 - June 2025". */
   duration: string;
-  
-  /** Location of work */
-  location: string;
-  
-  /** Array of achievement/responsibility descriptions */
+  /** Left out where sources disagree. */
+  location?: string;
   description: string[];
-  
-  /** Company website URL (optional) */
+  /** Named pieces of work at this job, each with its own paragraph. */
+  work?: WorkItem[];
   url?: string;
 }
 

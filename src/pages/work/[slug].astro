@@ -1,0 +1,254 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '../../layouts/Base.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import Shot from '../../components/Shot.astro';
+import BarPair from '../../components/BarPair.astro';
+import Measured from '../../components/Measured.astro';
+import DuelDemo from '../../components/DuelDemo.astro';
+import SwarmDemo from '../../components/SwarmDemo.astro';
+import { nextLine, nextWork, stateLine, work } from '../../data/work';
+import { shots } from '../../data/shots';
+import { generateWorkSchema, siteConfig } from '../../utils/seo';
+import type { WorkPage } from '../../types/work';
+
+export const getStaticPaths = (() =>
+  work.map((item) => ({ params: { slug: item.slug }, props: { item } }))) satisfies GetStaticPaths;
+
+interface Props {
+  item: WorkPage;
+}
+
+const { item } = Astro.props;
+const next = nextWork(item.slug);
+const shot = shots[item.slug];
+const title = `${item.title}: ${item.summary} | ${siteConfig.name}`;
+---
+
+<Base
+  title={title}
+  description={item.say}
+  image={`/og/${item.slug}.png`}
+  imageAlt={`“${item.question}” in large letters, with ${item.title} under it.`}
+  schema={[generateWorkSchema(item)]}
+>
+  <SiteHeader />
+  <main id="content">
+    <section class="top" aria-labelledby="page-title">
+      <div class="top-in">
+        <h1 id="page-title" style={`view-transition-name:q-${item.slug}`}>{item.question}</h1>
+        <p class="soft state">{stateLine(item)}</p>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="what-heading">
+      <div class="band-in split">
+        <h2 id="what-heading">What it is</h2>
+        <div class="prose">
+          {item.description.map((paragraph) => <p>{paragraph}</p>)}
+          {
+            item.figure && (
+              <p class="figure">
+                <b>{item.figure.value}</b>
+                <span>{item.figure.label}</span>
+              </p>
+            )
+          }
+          {
+            item.facts && item.facts.length > 0 && (
+              <ul class="plain-list">
+                {item.facts.map((fact) => (
+                  <li>{fact}</li>
+                ))}
+              </ul>
+            )
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="band sheet" aria-labelledby="evidence-heading">
+      <div class="band-in split">
+        <h2 id="evidence-heading">{item.kind === 'job' ? 'What I built there' : 'The evidence'}</h2>
+        <div class="evidence">
+          {
+            item.evidence.map((kind) => {
+              if (kind === 'duel') return <DuelDemo />;
+              if (kind === 'swarm') return <SwarmDemo />;
+              if (kind === 'shot' && shot) return <Shot shot={shot} />;
+              if (kind === 'bars' && item.bars)
+                return (
+                  <div class="bars">
+                    {item.bars.map((pair) => (
+                      <BarPair pair={pair} />
+                    ))}
+                  </div>
+                );
+              if ((kind === 'work-items' || kind === 'servers') && item.rows)
+                return (
+                  <div class="rows">
+                    {item.rows.map((row) => (
+                      <div class="row">
+                        <h3>{row.title}</h3>
+                        <p>{row.text}</p>
+                      </div>
+                    ))}
+                  </div>
+                );
+              return null;
+            })
+          }
+          {item.measured && <Measured panel={item.measured} />}
+          {
+            item.slug === 'chainit' && (
+              <p class="links">
+                <a href="/work/tool-servers">Two of these tools are public: read about the tool servers</a>
+              </p>
+            )
+          }
+        </div>
+      </div>
+    </section>
+
+    {
+      (item.builtWith.length > 0 || item.links.length > 0) && (
+        <section class="band ruled" aria-labelledby="built-heading">
+          <div class="band-in split">
+            <h2 id="built-heading">{item.builtWith.length > 0 ? 'Built with' : 'Links'}</h2>
+            <div class="prose">
+              {item.builtWith.length > 0 && <p>{item.builtWith.join(', ')}.</p>}
+              {item.links.length > 0 && (
+                <p class="links">
+                  {item.links.map((link) => (
+                    <a href={link.href}>{link.label}</a>
+                  ))}
+                </p>
+              )}
+            </div>
+          </div>
+        </section>
+      )
+    }
+
+    <nav class="band ruled" aria-label="Next question">
+      <div class="band-in">
+        <a class="next" href={`/work/${next.slug}`}>
+          <span class="next-label">Next question</span>
+          <span class="next-question" style={`view-transition-name:q-${next.slug}`}>{next.question}</span>
+          <span class="soft">{nextLine(next)}</span>
+        </a>
+      </div>
+    </nav>
+  </main>
+  <SiteFooter />
+</Base>
+
+<style>
+  .top {
+    padding: var(--space-5) var(--gutter) var(--space-3);
+  }
+
+  .top-in {
+    max-width: 1240px;
+    margin-inline: auto;
+  }
+
+  h1 {
+    font-size: clamp(1.85rem, 1.1rem + 3.15vw, 3.9rem);
+    max-width: 20ch;
+  }
+
+  .state {
+    max-width: 52ch;
+    margin-top: var(--space-3);
+  }
+
+  /* A band that follows another on the same background gets a rule, not a second gap. */
+  .ruled {
+    padding-top: 0;
+  }
+
+  .ruled .band-in {
+    border-top: 1px solid var(--line);
+    padding-top: var(--space-7);
+  }
+
+  .figure {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  /* The size stops growing at the width of a phone, so very large text can't push a figure off the screen. */
+  .figure b,
+  .figure s {
+    font: 700 min(2.75rem, 13vw) / 1.1 var(--display);
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .evidence {
+    display: grid;
+    gap: var(--space-6);
+    min-width: 0;
+  }
+
+  .bars {
+    display: grid;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .rows {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .row {
+    display: grid;
+    gap: var(--space-2);
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--line);
+  }
+
+  .next {
+    display: grid;
+    gap: var(--space-1);
+    min-height: 64px;
+    text-decoration: none;
+  }
+
+  .next-label {
+    font-weight: 650;
+  }
+
+  .next-question {
+    font-family: var(--display);
+    font-weight: 640;
+    font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem);
+    line-height: 1.08;
+    letter-spacing: -0.018em;
+    text-wrap: balance;
+    max-width: 24ch;
+  }
+
+  .next:focus-visible .next-question {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+  }
+
+  @media (hover: hover) {
+    .next:hover .next-question {
+      text-decoration: underline;
+      text-decoration-thickness: 3px;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .top {
+      padding-block: var(--space-7) var(--space-4);
+    }
+
+    .ruled .band-in {
+      padding-top: var(--space-8);
+    }
+  }
+</style>

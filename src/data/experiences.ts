@@ -1,73 +1,80 @@
 /**
- * Work Experience Data
- * Contains actual work history entries
+ * Work history, newest first.
+ * Each number keeps its date, and a count of users is only given where one was measured.
  */
 
 import type { Experience } from '../types/experience';
+import { companyLinks } from './links';
 
 export const experiences: Experience[] = [
   {
+    id: 'chainit',
+    company: 'ChainIT',
+    title: 'Senior AI Systems Engineer',
+    duration: 'April 2026 - Present',
+    location: 'Remote',
+    url: companyLinks.chainit,
+    description: [
+      'I build and run AI systems and developer tools for a company that works on identity, age verification and digital agreements.',
+      'Two of those tools are public: servers that a customer’s AI coding agent can connect to without a login.'
+    ],
+    work: [
+      {
+        title: 'The tool gateway',
+        text: 'I designed and built a gateway that lets AI coding agents search the company’s code, tickets and documents through one address, with sign-in, permissions, rate limits and an audit log. It can only read. In late September 2026, 28 outside developers made 4,616 calls through it in nine working days.'
+      },
+      {
+        title: 'Permissions for AI agents',
+        text: 'An AI agent will call any tool it can name, so hiding a tool isn’t a permission. I built checks that run when the call is made. New data sources stay hidden until someone approves them.'
+      },
+      {
+        title: 'The code map',
+        text: 'I built a service that reads 23 repositories into a map of what calls what, so an agent can look up who uses a function before changing it. Every answer names the commit it came from.'
+      },
+      {
+        title: 'Document search',
+        text: 'I built search over six company sources for AI assistants, with a citation and a date on every result. By late September 2026 I was testing it against 200 real questions from developers.'
+      },
+      {
+        title: 'The company assistant',
+        text: 'I was the main builder of a chat assistant that answers staff questions from the company’s own sources. Its links can only come from search results, so it can’t cite a page that doesn’t exist.'
+      },
+      {
+        title: 'State company registers',
+        text: 'I designed and mainly built a service that keeps its own copies of nine states’ company registers and answers whether a business is registered and active, with a source for every field. When the data is old or a word is unfamiliar, it says “unknown”. A teammate added the status tables for several states.'
+      },
+      {
+        title: 'The internal home page',
+        text: 'I designed and built the start page for the company’s internal tools. One search box finds tools, meeting notes, specs, people and documents, and it says when a source didn’t answer.'
+      }
+    ]
+  },
+  {
+    id: 'freemanfiling',
     company: 'FreemanFiling',
-    title: 'Sole Developer & Architect',
+    title: 'Lead Developer (contract)',
     duration: 'December 2025 - March 2026',
     location: 'Remote',
-    url: 'https://freemanfiling.io',
     description: [
-      'Built an AI-powered Medicaid enrollment platform automating government benefits applications across 25 U.S. states in 20 languages on Azure Container Apps',
-      'Designed an autonomous Playwright filing agent using ARIA accessibility trees — ~90% of portal fields handled without LLM calls, Claude Sonnet 4.5 for edge cases',
-      'Engineered PII-isolation architecture where the LLM never sees actual sensitive data — HIPAA compliant with automatic PII redaction in all logs',
-      'Built a 4-stage discovery crawler reverse-engineering state portal forms into YAML mappings with checkpoint/resume surviving container restarts',
-      'Shipped streaming voice assistant (Azure Speech STT → GPT-5-nano → TTS) and 22-section admin dashboard with real-time monitoring and fraud detection'
+      'I led development of a product that asks Medicaid questions in plain language, reads uploaded documents and saves progress at every step. A browser agent then fills in the state’s own website. In the California version it stops at review and signature, so a person sends the application. I wrote 96% of the commits in the product repository. A second developer wrote the rest.'
     ]
   },
   {
-    company: 'Social Impact Enterprise',
-    title: 'Full-Stack Software Engineer',
-    duration: 'May 2025 - November 2025',
-    location: 'Washington, DC',
-    url: 'https://www.sie2.com',
+    id: 'social-impact-enterprises',
+    company: 'Social Impact Enterprises',
+    title: 'Full-Stack Engineer (contract)',
+    duration: 'Until November 2025',
     description: [
-      'Architected an AWS pipeline (ECS Fargate, S3, Athena, Glue) processing 3.7B+ healthcare pricing records across 136 insurance plans — 100-500x cheaper than competitors',
-      'Built Python streaming JSON → Parquet processing sustaining ~630K records/sec across 14 parallel Fargate tasks with stable memory',
-      'Designed a Spark compaction engine achieving 98.5% file reduction and 7,373x deduplication (110B → 15M unique records), enabling sub-3s Athena queries',
-      'Created 6-agent parallel AI extraction pipeline with Pydantic schema enforcement, extracting 60+ validated fields per provider from unstructured websites',
-      'Developed AI Navigator web app with GPT-4.1 conversational AI + 1,536-dim vector search across 3,000+ providers and 50,000+ services for underserved populations'
+      'I built a public website, and its AI assistant, for people looking for free and low-cost health care around Washington, DC. You could ask for a free dental cleaning that doesn’t require a Social Security number and get real clinics, sorted by distance and eligibility. A colleague designed some of the pages.'
     ]
   },
   {
-    company: 'National Defense University (DoD)',
-    title: 'Software Engineer',
+    id: 'national-defense-university',
+    company: 'National Defense University',
+    title: 'Software Engineer (contract)',
     duration: 'March 2025 - June 2025',
-    location: 'Washington, DC',
-    url: undefined,
     description: [
-      'Led Windows 7 → 11 migration across 80 laptops for cyber warfare simulations with Windows & Ubuntu VM environments',
-      'Automated deployment of Kali, Metasploit, and Wireshark across 80+ systems via PowerShell and batch scripts — 70% reduction in manual setup time',
-      'Built a local RAG assistant (Python, LangChain, Llama, vector DB) integrated with SharePoint for instant offline access to lab documentation',
-      'Engineered a data pipeline processing 18,117 NDU graduates, discovering 2,628 LinkedIn profiles and extracting 689 career profiles using Selenium + GPT-4 Vision'
-    ]
-  },
-  {
-    company: 'Adobe',
-    title: 'Machine Learning Engineer',
-    duration: 'May 2023 - August 2024',
-    location: 'San Jose, CA',
-    url: 'https://www.adobe.com',
-    description: [
-      'Built end-to-end ML pipeline integrating 1.5M+ data points from multiple Adobe analytics sources to model enterprise product adoption',
-      'Engineered feature engineering pipelines turning raw telemetry into predictive models — decreased enterprise churn by 14% over 3 months',
-      'Applied Random Forest and XGBoost ensemble methods on 100M+ records with 40% runtime optimization via vectorized feature computation',
-      'Built FastAPI + Plotly dashboards exposing feature importance and adoption insights to leadership with automated QA/data-validation checks'
-    ]
-  },
-  {
-    company: 'Adobe',
-    title: 'Business Development Representative',
-    duration: 'May 2023 - August 2023',
-    location: 'San Jose, CA',
-    url: 'https://www.adobe.com',
-    description: [
-      'Automated outreach workflows with AI-driven personalization (+18% reach), improving enterprise lead engagement by 46%'
+      'A short contract at a university run by the Department of Defense. I led the move of 80 lab laptops from Windows 7 to Windows 11 and scripted their set-up.'
     ]
   }
 ];

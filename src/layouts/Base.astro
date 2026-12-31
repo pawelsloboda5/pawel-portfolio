@@ -1,0 +1,103 @@
+---
+import '../styles/global.css';
+import displayFont from '../assets/fonts/besley-latin-wght-normal.woff2?url';
+import textFont from '../assets/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2?url';
+import { siteConfig } from '../utils/seo';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Path of the share image, for example /og/kinetomo.png */
+  image?: string;
+  imageAlt?: string;
+  schema?: Record<string, unknown>[];
+  noindex?: boolean;
+}
+
+const {
+  title = siteConfig.title,
+  description = siteConfig.description,
+  image = '/og/home.png',
+  imageAlt = siteConfig.imageAlt,
+  schema = [],
+  noindex = false
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), siteConfig.url).href;
+const imageUrl = new URL(image, siteConfig.url).href;
+
+/*
+ * The fallback faces are sized to the web fonts, so the swap doesn't move the page.
+ * Measured with fontkit against Georgia and Arial: average advance of running English
+ * text, then ascent and descent restated at that size.
+ */
+const fontCss = `
+@font-face{font-family:Besley;src:url(${displayFont}) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:Atkinson;src:url(${textFont}) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Besley fallback";src:local("Georgia");font-weight:400 900;size-adjust:119.22%;ascent-override:104.85%;descent-override:35.65%;line-gap-override:0%}
+@font-face{font-family:"Atkinson fallback";src:local("Arial");font-weight:200 800;size-adjust:99%;ascent-override:99.39%;descent-override:31.92%;line-gap-override:0%}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={siteConfig.author} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#d9e6ee" />
+    <link rel="canonical" href={canonical} />
+
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
+    <style set:html={fontCss}></style>
+
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta property="og:site_name" content={siteConfig.name} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@pawelbuilds" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    {schema.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} />)}
+
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline>
+      // A closed panel prints open, then closes again.
+      addEventListener('beforeprint', () => {
+        for (const panel of document.querySelectorAll('details:not([open])')) {
+          panel.open = true;
+          panel.dataset.printing = '';
+        }
+      });
+      addEventListener('afterprint', () => {
+        for (const panel of document.querySelectorAll('details[data-printing]')) {
+          panel.open = false;
+          delete panel.dataset.printing;
+        }
+      });
+    </script>
+    <noscript>
+      <style>
+        .needs-js {
+          display: none !important;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <slot />
+  </body>
+</html>

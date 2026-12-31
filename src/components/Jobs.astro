@@ -1,0 +1,63 @@
+---
+/** Work history as one list, newest first, with everything visible. */
+import { experiences } from '../data/experiences';
+---
+
+<section class="band" id="experience" aria-labelledby="jobs-heading">
+  <div class="band-in split">
+    <h2 id="jobs-heading">Where I’ve worked</h2>
+    <ol class="jobs">
+      {
+        experiences.map((job) => (
+          <li class="job">
+            <div class="job-head">
+              <h3>{job.company}</h3>
+              <p>{job.title}</p>
+              <p class="soft">{[job.duration, job.location].filter(Boolean).join(', ')}</p>
+            </div>
+            <div class="prose">
+              {job.description.map((line) => (
+                <p>{line}</p>
+              ))}
+              {job.id === 'chainit' && (
+                <p class="links">
+                  <a href="/work/chainit">Read about my work at ChainIT</a>
+                  <a href="/work/tool-servers">The two public servers</a>
+                </p>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .jobs {
+    list-style: none;
+    padding: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* The row is as wide as the list, so its rule meets the list's own. The text keeps its measure. */
+  .job {
+    display: grid;
+    gap: var(--space-3);
+    max-width: none;
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--line);
+  }
+
+  .job-head p:first-of-type {
+    font-weight: 650;
+    margin-top: var(--space-1);
+  }
+
+  @media (min-width: 1100px) {
+    .job {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+      gap: var(--space-5);
+    }
+  }
+</style>

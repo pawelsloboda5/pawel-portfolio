@@ -1,0 +1,291 @@
+---
+/**
+ * The hero's game: a visitor guesses a result, then sees it. Yellow is the guess and
+ * cobalt is the measurement.
+ *
+ * The list at the end holds every question and answer as plain text. With script off it
+ * is what a visitor reads. With script on it is hidden, and src/scripts/callIt.ts reads
+ * its questions from it, so the words are in the page once.
+ */
+import { calls } from '../data/calls';
+import Measured from './Measured.astro';
+
+const first = calls[0];
+const show = (n: number, unit: string) => n.toLocaleString('en-US') + unit;
+---
+
+<call-it class="call">
+  <div class="game needs-js">
+    <p class="question" id="call-question">{first.question}</p>
+    <canvas class="field" aria-hidden="true"></canvas>
+    <div class="readout">
+      <span class="number">{show(first.start, first.unit)}</span>
+      <span class="chip guess" data-chip>your guess</span>
+    </div>
+    <div class="controls">
+      <div class="say">
+        <input
+        type="range"
+        id="call-guess"
+        min="0"
+        max={first.max}
+        step="1"
+        value={first.start}
+        aria-labelledby="call-question"
+        style={`--at:${(first.start / first.max) * 100}%`}
+      />
+        <div class="verdict" aria-live="polite" aria-atomic="true"><b></b><span></span></div>
+        <div class="verdict sizer" aria-hidden="true"><b></b><span></span></div>
+      </div>
+      <button type="button" class="button act">Show the result</button>
+    </div>
+  </div>
+
+  <ol class="plain">
+    {
+      calls.map((call) => (
+        <li
+          data-call
+          data-max={call.max}
+          data-start={call.start}
+          data-real={call.real}
+          data-unit={call.unit}
+          data-spoken={call.spoken}
+        >
+          <p class="q">{call.question}</p>
+          <p class="a">
+            <b>{call.head}</b> <span>{call.body}</span>
+          </p>
+        </li>
+      ))
+    }
+  </ol>
+
+  <Measured
+    label="How these three were measured"
+    items={calls.map((call) => ({ title: `${call.project}, ${call.date}`, text: call.source }))}
+  />
+</call-it>
+
+<script>
+  import '../scripts/callIt.ts';
+</script>
+
+<style>
+  .call {
+    display: block;
+  }
+
+  .question {
+    font-weight: 600;
+    line-height: 1.35;
+    max-width: 46ch;
+    min-height: 5.4em;
+  }
+
+  /* The height is set here, not by the script, so the page doesn't move when the script starts. */
+  .field {
+    display: block;
+    width: 100%;
+    height: min(232px, 25svh);
+    margin-top: var(--space-3);
+    touch-action: pan-y;
+    cursor: ew-resize;
+  }
+
+  .readout {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-height: 56px;
+    margin-top: var(--space-1);
+  }
+
+  .readout .number {
+    font: 700 min(2.75rem, 13vw) / 1.1 var(--display);
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chip {
+    padding: 1px 8px;
+    font-weight: 650;
+  }
+
+  .chip.guess {
+    background: var(--guess);
+  }
+
+  .chip.measured {
+    background: var(--measured);
+    color: var(--white);
+  }
+
+  input[type='range'] {
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 48px;
+    margin: 0;
+    background: none;
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  input[type='range']:active {
+    cursor: grabbing;
+  }
+
+  input[type='range']::-webkit-slider-runnable-track {
+    height: 6px;
+    background: linear-gradient(90deg, var(--guess) var(--at, 50%), var(--rest) var(--at, 50%));
+  }
+
+  input[type='range']::-moz-range-track {
+    height: 6px;
+    background: var(--rest);
+  }
+
+  input[type='range']::-moz-range-progress {
+    height: 6px;
+    background: var(--guess);
+  }
+
+  input[type='range']::-webkit-slider-thumb {
+    appearance: none;
+    width: 28px;
+    height: 48px;
+    margin-top: -21px;
+    background: var(--guess);
+    border: 2px solid var(--ink);
+    border-radius: 0;
+  }
+
+  input[type='range']::-moz-range-thumb {
+    width: 24px;
+    height: 44px;
+    background: var(--guess);
+    border: 2px solid var(--ink);
+    border-radius: 0;
+  }
+
+  /* Always in the page, and empty until a result is shown, so a screen reader hears the change. */
+  .verdict {
+    max-width: 52ch;
+  }
+
+  .verdict b {
+    display: block;
+    font: 650 1.35rem/1.25 var(--display);
+  }
+
+  /*
+   * The answer's twin, never seen. The script fills it at the moment of the press to
+   * learn how tall the answer will be, and holds that room open, so nothing moves when
+   * the answer arrives 900 ms later.
+   */
+  .say {
+    position: relative;
+  }
+
+  .sizer {
+    position: absolute;
+    inset: 0 0 auto;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .verdict b:not(:empty) {
+    margin-bottom: 6px;
+  }
+
+  .act {
+    width: 100%;
+    margin-top: 10px;
+  }
+
+  .act[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .call :global(.measured) {
+    margin-top: var(--space-4);
+  }
+
+  /* Script off: the questions and their answers, in order. */
+  .plain {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  :global(.js) .plain {
+    display: none;
+  }
+
+  /* On paper there is nothing to slide: the three questions and their answers print. */
+  @media print {
+    .game {
+      display: none !important;
+    }
+
+    :global(.js) .plain {
+      display: grid;
+    }
+  }
+
+  .plain .q {
+    font-weight: 600;
+    line-height: 1.35;
+    max-width: 46ch;
+  }
+
+  .plain .a {
+    margin-top: var(--space-2);
+    max-width: 52ch;
+  }
+
+  .plain b {
+    font: 650 1.35rem/1.25 var(--display);
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  @media (min-width: 900px) {
+    .question {
+      min-height: 4.1em;
+    }
+
+    .field {
+      height: min(430px, 46svh);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-5);
+      align-items: center;
+    }
+
+    .act {
+      width: auto;
+      min-width: 240px;
+      margin-top: 0;
+    }
+  }
+
+  /* A colour scheme chosen by the visitor drops the track's colours, so it gets an edge and a fill of its own. */
+  @media (forced-colors: active) {
+    input[type='range']::-webkit-slider-runnable-track {
+      forced-color-adjust: none;
+      background: linear-gradient(90deg, CanvasText var(--at, 50%), Canvas var(--at, 50%));
+      outline: 1px solid CanvasText;
+    }
+
+    input[type='range']::-moz-range-track {
+      border: 1px solid CanvasText;
+    }
+  }
+</style>
