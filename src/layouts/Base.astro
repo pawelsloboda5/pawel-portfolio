@@ -1,8 +1,7 @@
 ---
 import '../styles/global.css';
-import displayFont from '../assets/fonts/anybody-latin-standard-normal.woff2?url';
-import textFont from '../assets/fonts/instrument-sans-latin-wght-normal.woff2?url';
-import { FIT_SCRIPT } from '../lib/fitInline';
+import displayFont from '../assets/fonts/besley-latin-wght-normal.woff2?url';
+import textFont from '../assets/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2?url';
 import { siteConfig } from '../utils/seo';
 
 interface Props {
@@ -11,8 +10,6 @@ interface Props {
   /** Path of the share image, for example /og/kinetomo.png */
   image?: string;
   imageAlt?: string;
-  /** Background of the first plate, so the browser's own bars match it. */
-  themeColour?: string;
   schema?: Record<string, unknown>[];
   noindex?: boolean;
 }
@@ -22,17 +19,23 @@ const {
   description = siteConfig.description,
   image = '/og/home.png',
   imageAlt = siteConfig.imageAlt,
-  themeColour = '#ffffff',
   schema = [],
   noindex = false
 } = Astro.props;
 
-const canonical = new URL(Astro.url.pathname, siteConfig.url).href;
+const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), siteConfig.url).href;
 const imageUrl = new URL(image, siteConfig.url).href;
 
+/*
+ * The fallback faces are sized to the web fonts, so the swap doesn't move the page.
+ * Measured with fontkit against Georgia and Arial: average advance of running English
+ * text, then ascent and descent restated at that size.
+ */
 const fontCss = `
-@font-face{font-family:Anybody;src:url(${displayFont}) format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:swap}
-@font-face{font-family:"Instrument Sans";src:url(${textFont}) format("woff2");font-weight:400 700;font-display:swap}`;
+@font-face{font-family:Besley;src:url(${displayFont}) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:Atkinson;src:url(${textFont}) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Besley fallback";src:local("Georgia");font-weight:400 900;size-adjust:119.22%;ascent-override:104.85%;descent-override:35.65%;line-gap-override:0%}
+@font-face{font-family:"Atkinson fallback";src:local("Arial");font-weight:200 800;size-adjust:99%;ascent-override:99.39%;descent-override:31.92%;line-gap-override:0%}`;
 ---
 
 <!doctype html>
@@ -44,7 +47,7 @@ const fontCss = `
     <meta name="description" content={description} />
     <meta name="author" content={siteConfig.author} />
     {noindex && <meta name="robots" content="noindex" />}
-    <meta name="theme-color" content={themeColour} />
+    <meta name="theme-color" content="#d9e6ee" />
     <link rel="canonical" href={canonical} />
 
     <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
@@ -69,7 +72,22 @@ const fontCss = `
 
     {schema.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} />)}
 
-    <script is:inline set:html={FIT_SCRIPT}></script>
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline>
+      // A closed panel prints open, then closes again.
+      addEventListener('beforeprint', () => {
+        for (const panel of document.querySelectorAll('details:not([open])')) {
+          panel.open = true;
+          panel.dataset.printing = '';
+        }
+      });
+      addEventListener('afterprint', () => {
+        for (const panel of document.querySelectorAll('details[data-printing]')) {
+          panel.open = false;
+          delete panel.dataset.printing;
+        }
+      });
+    </script>
     <noscript>
       <style>
         .needs-js {

@@ -1,7 +1,8 @@
 ---
 /**
- * Two bars on one scale that starts at zero. The measured thing is filled; the comparison
- * is an outline. Each value is printed in its own column, so it can't run off the screen.
+ * Two bars on one scale that starts at zero. The thing that was measured is cobalt and
+ * the comparison is grey. Each value is printed in its own column, so it can't run off
+ * the screen, and no bar's meaning depends on its colour alone.
  */
 import type { BarPairData } from '../types/work';
 
@@ -19,7 +20,10 @@ const unit = pair.unit === '%' ? '%' : ` ${pair.unit}`;
 ---
 
 <figure class="pair">
-  <figcaption>{pair.label}, {pair.date}</figcaption>
+  <figcaption>
+    <h3>{pair.label}</h3>
+    <span class="soft">{pair.date}</span>
+  </figcaption>
   <dl>
     {
       rows.map((row) => (
@@ -27,10 +31,7 @@ const unit = pair.unit === '%' ? '%' : ` ${pair.unit}`;
           <dt>{row.name}</dt>
           <dd>
             <span class:list={['bar', row.kind]} style={`--share:${(row.value / top) * 100}%`} aria-hidden="true" />
-            <span class="value">
-              {row.value}
-              {unit}
-            </span>
+            <span class="value">{`${row.value}${unit}`}</span>
           </dd>
         </div>
       ))
@@ -44,10 +45,20 @@ const unit = pair.unit === '%' ? '%' : ` ${pair.unit}`;
     margin: 0;
     display: grid;
     gap: var(--space-2);
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--line);
   }
 
   figcaption {
-    font-weight: 650;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-3);
+  }
+
+  figcaption h3 {
+    font: 650 1rem/1.4 var(--text);
+    letter-spacing: 0;
   }
 
   dl {
@@ -57,8 +68,8 @@ const unit = pair.unit === '%' ? '%' : ` ${pair.unit}`;
 
   .bar-row {
     display: grid;
-    grid-template-columns: 7.2em minmax(0, 1fr);
-    gap: var(--space-3);
+    grid-template-columns: 6.4em minmax(0, 1fr);
+    gap: 10px;
     align-items: center;
   }
 
@@ -68,27 +79,26 @@ const unit = pair.unit === '%' ? '%' : ` ${pair.unit}`;
 
   dd {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 4.2em;
-    gap: var(--space-3);
+    grid-template-columns: minmax(0, 1fr) 4.6em;
+    gap: 10px;
     align-items: center;
   }
 
   .bar {
     display: block;
-    height: 28px;
+    height: 26px;
     width: max(var(--share), 3px);
   }
 
   .mine {
-    background: var(--ink);
+    background: var(--measured);
   }
 
   .other {
-    box-shadow: inset 0 0 0 2px var(--ink);
+    background: var(--rest);
   }
 
   .value {
-    font-weight: 650;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
@@ -96,6 +106,12 @@ const unit = pair.unit === '%' ? '%' : ` ${pair.unit}`;
   @media (max-width: 359px) {
     .bar-row {
       grid-template-columns: 5.4em minmax(0, 1fr);
+      gap: 6px;
+    }
+
+    dd {
+      grid-template-columns: minmax(0, 1fr) 4.4em;
+      gap: 6px;
     }
   }
 </style>

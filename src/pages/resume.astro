@@ -4,19 +4,19 @@
  * disagree. It prints on one or two sheets.
  */
 import Base from '../layouts/Base.astro';
-import TopNav from '../components/TopNav.astro';
+import SiteHeader from '../components/SiteHeader.astro';
 import { experiences } from '../data/experiences';
 import { profile } from '../data/profile';
 import { socialLinks } from '../data/links';
 import { contactEmail, work } from '../data/work';
 import { siteConfig } from '../utils/seo';
 
-// A plate whose figure was later struck out gets the correction here, not the figure alone.
+// A figure that was later corrected gets the correction here, not the figure alone.
 const projects = work
   .filter((item) => item.kind === 'project')
   .map((item) => ({
     ...item,
-    line: [item.say, item.back?.was ? item.wentWrong?.[0] : item.figure && `${item.figure.value} ${item.figure.label}`]
+    line: [item.say, item.correction ? item.wentWrong?.[0] : item.figure && `${item.figure.value} ${item.figure.label}`]
       .filter(Boolean)
       .join(' ')
   }));
@@ -27,10 +27,10 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/
   title={`Resume | ${profile.name}`}
   description={`Resume of ${profile.name}, ${profile.role} at ChainIT.`}
 >
-  <header class="top no-print">
-    <TopNav />
-  </header>
-  <main id="content" class="sheet">
+  <div class="no-print">
+    <SiteHeader />
+  </div>
+  <main id="content" class="resume">
     <header class="head">
       <h1>{profile.name}</h1>
       <p class="role">{profile.role}</p>
@@ -115,14 +115,7 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/
 </script>
 
 <style>
-  .top {
-    display: flex;
-    align-items: center;
-    min-height: 56px;
-    padding-inline: var(--gutter);
-  }
-
-  .sheet {
+  .resume {
     max-width: 1000px;
     margin-inline: auto;
     padding: var(--space-5) var(--gutter) var(--space-8);
@@ -137,12 +130,7 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/
   }
 
   h1 {
-    font-family: var(--display);
-    font-weight: 780;
-    font-stretch: 68%;
-    font-size: clamp(3rem, 14vw, 6rem);
-    line-height: 0.9;
-    letter-spacing: -0.02em;
+    font-size: clamp(2.4rem, 1.4rem + 5vw, 4.5rem);
   }
 
   .role {
@@ -170,16 +158,12 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/
   }
 
   h2 {
-    font-family: var(--display);
-    font-weight: 740;
-    font-stretch: 80%;
-    font-size: 1.5rem;
-    line-height: 1.1;
+    font-size: 1.35rem;
   }
 
   h3 {
-    font-size: 1rem;
-    font-weight: 700;
+    font: 700 1rem/1.4 var(--text);
+    letter-spacing: 0;
   }
 
   .body {
@@ -222,14 +206,14 @@ const short = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/
       line-height: 1.38;
     }
 
-    .sheet {
+    .resume {
       padding: 0;
       gap: 12pt;
       max-width: none;
     }
 
     h1 {
-      font-size: 34pt;
+      font-size: 28pt;
     }
 
     .contact a {

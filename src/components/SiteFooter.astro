@@ -1,12 +1,12 @@
 ---
-/** The last lines of the site. It sits at the bottom of the contact plate. */
+/** The last lines of every page. */
 import { socialLinks } from '../data/links';
 
 const year = new Date().getFullYear();
 ---
 
 <footer class="footer">
-  <p>
+  <p class="soft">
     © {year} Pawel Sloboda. The <a href={socialLinks.portfolioRepo}>code for this site</a> is public, for personal and
     educational use. An earlier version used a layout based on <a href="https://brittanychiang.com">Brittany Chiang’s</a
     > portfolio.
@@ -15,15 +15,15 @@ const year = new Date().getFullYear();
 
 <style>
   .footer {
-    margin-top: var(--space-6);
-    padding-block: var(--space-4);
-    border-top: 1px solid currentColor;
+    padding: 0 var(--gutter) var(--space-6);
     font-size: 0.9375rem;
-    line-height: 1.45;
   }
 
   .footer p {
-    max-width: 64ch;
+    max-width: 1240px;
+    margin-inline: auto;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
   }
 
   .footer a {

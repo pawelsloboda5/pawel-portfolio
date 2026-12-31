@@ -9,8 +9,8 @@ import { generateResponse } from '../utils/responseEngine';
 const written = quickActions.map((action) => ({ ...action, answer: generateResponse(action.prompt) }));
 ---
 
-<section class="paper" id="assistant" aria-labelledby="assistant-heading">
-  <div class="paper-in split">
+<section class="band" id="assistant" aria-labelledby="assistant-heading">
+  <div class="band-in split">
     <div class="prose">
       <h2 id="assistant-heading">Ask the assistant</h2>
       <p>{chatbotConfig.welcomeMessage}</p>
@@ -146,7 +146,7 @@ const written = quickActions.map((action) => ({ ...action, answer: generateRespo
     padding: 0 var(--space-3);
     border: 1px solid var(--edge);
     border-radius: var(--radius);
-    background: var(--paper);
+    background: var(--sheet);
     min-width: 0;
   }
 

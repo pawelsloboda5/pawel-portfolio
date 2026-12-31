@@ -14,7 +14,7 @@ export const profile = {
 
   hero: {
     tagline: 'I build AI systems, then I measure whether they work.',
-    intro: 'I’m a Senior AI Systems Engineer at ChainIT. Where a project went wrong, you can turn it over.'
+    intro: 'I’m a Senior AI Systems Engineer at ChainIT. Before you read my results, call one.'
   },
 
   bio: [

@@ -1,15 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
-import TopNav from '../components/TopNav.astro';
+import SiteHeader from '../components/SiteHeader.astro';
 ---
 
 <Base title="Page not found | Pawel Sloboda" noindex>
-  <header class="top">
-    <TopNav />
-  </header>
-  <main id="content" class="paper">
-    <div class="paper-in">
-      <h1 class="paper-heading">Page not found</h1>
+  <SiteHeader />
+  <main id="content" class="band">
+    <div class="band-in">
+      <h1>Page not found</h1>
       <p>There’s no page here. The projects are on the home page.</p>
       <p><a class="button" href="/">Go to the home page</a></p>
     </div>
@@ -17,10 +15,7 @@ import TopNav from '../components/TopNav.astro';
 </Base>
 
 <style>
-  .top {
-    display: flex;
-    align-items: center;
-    min-height: 56px;
-    padding-inline: var(--gutter);
+  h1 {
+    font-size: clamp(1.85rem, 1.1rem + 3.15vw, 3.9rem);
   }
 </style>

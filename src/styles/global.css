@@ -1,12 +1,21 @@
-/* Tokens and the few rules every page shares. Plate colours are not here: they live in src/data/work.ts. */
+/*
+ * Tokens and the few rules every page shares.
+ * Two colours carry meaning: yellow (--guess) is a guess and cobalt (--measured) is a
+ * measurement. Neither is used for anything else, except that the focus ring is cobalt.
+ */
 
 :root {
-  --paper: #ffffff;
-  --ink: #111a3a;
-  --ink-hover: #2a3560;
-  --soft: #46506e;
-  --line: #111a3a33;
-  --edge: #6b7391;
+  --page: #d9e6ee;
+  --sheet: #eef4f8;
+  --ink: #0f1d29;
+  --ink-hover: #2b4256;
+  --soft: #41525f;
+  --rest: #a9bcc8;
+  --edge: #6b8190;
+  --line: #0f1d2933;
+  --white: #ffffff;
+  --guess: #ffc61a;
+  --measured: #1a3ecf;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -14,16 +23,14 @@
   --space-4: 20px;
   --space-5: 28px;
   --space-6: 40px;
-  --space-7: 64px;
-  --space-8: 96px;
+  --space-7: 56px;
+  --space-8: 72px;
 
-  --turn: 620ms;
   --quick: 160ms;
-  --ease-turn: cubic-bezier(0.5, 0, 0.2, 1);
   --radius: 0;
 
-  --display: Anybody, 'Arial Narrow', Impact, sans-serif;
-  --text: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display: Besley, 'Besley fallback', Georgia, serif;
+  --text: Atkinson, 'Atkinson fallback', system-ui, -apple-system, sans-serif;
 
   --gutter: 20px;
   color-scheme: light;
@@ -32,12 +39,6 @@
 @media (min-width: 600px) {
   :root {
     --gutter: 40px;
-  }
-}
-
-@media (min-width: 900px) {
-  :root {
-    --gutter: 48px;
   }
 }
 
@@ -53,11 +54,10 @@
 
 html {
   font: 400 1.0625rem/1.5 var(--text);
-  background: var(--paper);
+  background: var(--page);
   color: var(--ink);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding-top: 0;
 }
 
 @media (min-width: 900px) {
@@ -82,6 +82,16 @@ img {
   height: auto;
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 640;
+  letter-spacing: -0.018em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
 a {
   color: inherit;
   text-decoration-thickness: 1px;
@@ -94,19 +104,23 @@ a {
   }
 }
 
-button {
+button,
+input {
   font: inherit;
   color: inherit;
+  border-radius: var(--radius);
+}
+
+button {
   border: 0;
   background: none;
   padding: 0;
   cursor: pointer;
   text-align: left;
-  border-radius: var(--radius);
 }
 
 :focus-visible {
-  outline: 3px solid currentColor;
+  outline: 3px solid var(--measured);
   outline-offset: 3px;
 }
 
@@ -135,7 +149,7 @@ button {
   z-index: 10;
   padding: 12px 16px;
   background: var(--ink);
-  color: var(--paper);
+  color: var(--white);
   font-weight: 650;
   transform: translateY(-120%);
 }
@@ -144,41 +158,44 @@ button {
   transform: none;
 }
 
-/* Paper: everything between plates. */
+/* A band is a full-width section. It sits on the page colour, or on the sheet where evidence is shown. */
 
-.paper {
+.band {
   padding: var(--space-7) var(--gutter);
 }
 
-.paper-in {
+.band.sheet {
+  background: var(--sheet);
+}
+
+/* Two bands on the same background share one gap. */
+.band:not(.sheet) + .band:not(.sheet) {
+  padding-top: 0;
+}
+
+.band-in {
   max-width: 1240px;
   margin-inline: auto;
   display: grid;
   gap: var(--space-5);
 }
 
-.paper h2,
-.paper-heading {
-  font-family: var(--display);
-  font-weight: 760;
-  font-stretch: 72%;
-  font-size: clamp(2.35rem, 1.5rem + 3.6vw, 4rem);
-  line-height: 0.95;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
+.band h2,
+.section-heading {
+  font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem);
 }
 
-.paper h3 {
-  font-family: var(--display);
-  font-weight: 700;
-  font-stretch: 85%;
-  font-size: 1.4rem;
-  line-height: 1.1;
+.band h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.3;
 }
 
-.paper p,
-.paper li {
-  max-width: 60ch;
+.band p,
+.band li,
+.band dd {
+  max-width: 58ch;
 }
 
 .prose {
@@ -192,7 +209,7 @@ button {
 
 .caption {
   font-size: 0.9375rem;
-  line-height: 1.45;
+  line-height: 1.5;
   color: var(--soft);
 }
 
@@ -212,7 +229,7 @@ button {
   content: '';
   position: absolute;
   left: 0;
-  top: 0.62em;
+  top: 0.7em;
   width: 0.5em;
   height: 2px;
   background: currentColor;
@@ -239,7 +256,7 @@ button {
   min-height: 52px;
   padding: 0 var(--space-5);
   background: var(--ink);
-  color: var(--paper);
+  color: var(--white);
   font-weight: 650;
   text-decoration: none;
 }
@@ -270,13 +287,13 @@ button {
 }
 
 @media (min-width: 900px) {
-  .paper {
+  .band {
     padding-block: var(--space-8);
   }
 
-  .paper-in.split {
+  .band-in.split {
     grid-template-columns: 5fr 7fr;
-    gap: var(--space-7);
+    gap: var(--space-8);
     align-items: start;
   }
 }
@@ -288,10 +305,7 @@ button {
     navigation: auto;
   }
 
-  ::view-transition-group(*) {
-    animation-duration: var(--quick);
-  }
-
+  ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation-duration: var(--quick);
@@ -303,7 +317,17 @@ button {
 }
 
 @media print {
+  html {
+    background: var(--white);
+  }
+
   .no-print {
     display: none !important;
+  }
+
+  /* A closed panel prints open. The script in Base.astro does the same for older browsers. */
+  details::details-content {
+    content-visibility: visible !important;
+    display: block !important;
   }
 }
